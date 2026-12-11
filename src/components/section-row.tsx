@@ -1,17 +1,18 @@
 import { AnimeCard } from "@/components/anime-card";
+import { Rail } from "@/components/rail";
 import type { HomeSection } from "@/lib/anime/types";
 
 export function SectionRow({ section }: { section: HomeSection }) {
   return (
-    <section className="space-y-3">
-      <h2 className="px-1 font-display text-xl font-semibold tracking-tight text-balance">
-        {section.title}
-      </h2>
-      <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section className="space-y-2">
+      <h2 className="px-[var(--gutter)] text-[20px] font-semibold text-balance">{section.title}</h2>
+      <Rail label={section.title}>
         {section.items.map((anime) => (
-          <AnimeCard key={`${section.id}-${anime.slug}`} anime={anime} />
+          <div key={`${section.id}-${anime.slug}`} className="snap-start">
+            <AnimeCard anime={anime} />
+          </div>
         ))}
-      </div>
+      </Rail>
     </section>
   );
 }

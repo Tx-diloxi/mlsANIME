@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Search as SearchIcon } from "lucide-react";
@@ -16,12 +16,17 @@ export const Route = createFileRoute("/search")({
   component: SearchPage,
 });
 
-const GRID = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-1";
+const GRID = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7";
 
 function SearchPage() {
   const { q: initial } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(initial);
+  // Le focus automatique n'a de sens qu'avec un clavier : sur mobile il ferait surgir le clavier virtuel.
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+  }, []);
   const debounced = useDebounced(query, 350);
   const searching = debounced.trim().length > 1;
 
@@ -40,9 +45,10 @@ function SearchPage() {
   });
 
   return (
-    <div className="px-6 py-8 max-md:px-4">
-      <div className="relative max-w-xl">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-subtle" />
+    <div className="px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
+      <h1 className="mb-5 text-[34px]">Explorer</h1>
+      <div className="relative max-w-2xl">
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
         <Input
           value={query}
           onChange={(event) => {
@@ -50,14 +56,14 @@ function SearchPage() {
             setQuery(next);
             void navigate({ search: { q: next }, replace: true });
           }}
-          placeholder="Titre d’anime…"
+          placeholder="Rechercher un anime"
           className="pl-11"
-          autoFocus
+          ref={inputRef}
         />
       </div>
 
       {searching ? (
-        <div className="mt-8">
+        <div className="mt-10">
           {results.isFetching ? <GridSkeleton /> : null}
           {results.isError ? (
             <p className="text-sm text-muted">La recherche a échoué. Réessaie dans un instant.</p>
@@ -75,11 +81,11 @@ function SearchPage() {
           ) : null}
         </div>
       ) : (
-        <div className="mt-8">
-          <h2 className="mb-3 px-1 font-display text-xl font-semibold tracking-tight">Catalogue</h2>
+        <div className="mt-10">
+          <h2 className="mb-5 text-[20px] font-semibold">Catalogue</h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}
           {catalogue.isError ? (
-            <p className="text-sm text-muted">Impossible de charger le catalogue.</p>
+            <p className="text-sm text-muted">Impossible de charger le catalogue</p>
           ) : null}
           <div className={GRID}>
             {catalogue.data?.pages
@@ -91,7 +97,7 @@ function SearchPage() {
           {catalogue.hasNextPage ? (
             <Button
               variant="subtle"
-              className="mt-6"
+              className="mt-10"
               disabled={catalogue.isFetchingNextPage}
               onClick={() => void catalogue.fetchNextPage()}
             >
@@ -108,7 +114,7 @@ function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 10 }).map((_, i) => (
-        <Skeleton key={i} className="h-64 w-full rounded-xl" />
+        <Skeleton key={i} className="aspect-[2/3] w-full rounded-[14px]" />
       ))}
     </div>
   );

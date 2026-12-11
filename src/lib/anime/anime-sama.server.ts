@@ -7,6 +7,7 @@ import type {
   Episode,
   HomeSection,
   Lang,
+  ScanBook,
   Season,
   StreamSource,
 } from "./types";
@@ -256,19 +257,20 @@ export async function searchAnime(query: string): Promise<AnimeCard[]> {
 interface Panel {
   label: string;
   path: string;
+  scan: boolean;
 }
 
 function parseSeasonPanels(html: string): Panel[] {
   const panels: Panel[] = [];
   const seen = new Set<string>();
   const source = html.replace(/<!--([\s\S]*?)-->|\/\*[\s\S]*?\*\//g, "");
-  const re = /panneauAnime\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)/gi;
+  const re = /panneau(Anime|Scan)\(\s*"([^"]+)"\s*,\s*"([^"]+)"\s*\)/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(source))) {
-    const path = m[2].replace(/^\/+|\/+$/g, "");
+    const path = m[3].replace(/^\/+|\/+$/g, "");
     if (!path || path === "url" || seen.has(path)) continue;
     seen.add(path);
-    panels.push({ label: cleanText(m[1]), path });
+    panels.push({ label: cleanText(m[2]), path, scan: m[1] === "Scan" });
   }
   return panels;
 }
@@ -283,7 +285,7 @@ function seasonsFromPanels(panels: Panel[]): Season[] {
     const lang = p.path.slice(base.length + 1);
     const known = seasons.find((s) => s.base === base);
     if (known) known.langs.push(lang);
-    else seasons.push({ base, label: p.label, langs: [lang] });
+    else seasons.push({ base, label: p.label, langs: [lang], kind: p.scan ? "scan" : "anime" });
   }
   return seasons;
 }
@@ -337,23 +339,61 @@ function parseEpsArrays(js: string): EpsArrays {
     const urls: string[] = [];
     const urlRe = /['"]([^'"]*)['"]/g;
     let u: RegExpExecArray | null;
-    while ((u = urlRe.exec(m[2]))) urls.push(/^https?:\/\//i.test(u[1]) ? u[1] : "");
+    // Depuis le 12/11/2026 la page ne publie plus que des repères « lien:<n°> » (adresse demandée à l'API du site).
+    while ((u = urlRe.exec(m[2]))) urls.push(/^(?:https?:\/\/|lien:\d+$)/i.test(u[1]) ? u[1] : "");
     if (urls.length) out[m[1].toLowerCase()] = urls;
   }
   return out;
 }
 
+/** Repère publié à la place de l'adresse d'un lecteur ; l'API du site le traduit en lien. */
+const LIEN = /^lien:/i;
+
 const countOf = (arrays: EpsArrays) => Math.max(0, ...Object.values(arrays).map((a) => a.length));
+
+/** Page d'une saison (une seule requête, partagée par les tableaux epsN et le jeton de l'API). */
+function panelHtml(slug: string, panelPath: string): Promise<string> {
+  return cached(`panel:${slug}:${panelPath}`, 5 * 60_000, async () => {
+    const root = `${SITE}/catalogue/${slug}/`;
+    return (await getText(`${root}${panelPath}/`, root, 8000)).text;
+  });
+}
 
 function arraysFor(slug: string, panelPath: string): Promise<EpsArrays> {
   return cached(`eps:${slug}:${panelPath}`, 5 * 60_000, async () => {
     const root = `${SITE}/catalogue/${slug}/`;
-    const res = await getText(`${root}${panelPath}/episodes.js`, root, 8000);
-    return parseEpsArrays(res.text);
+    // Les tableaux epsN sont désormais dans la page de la saison ; episodes.js (404) reste un repli.
+    const inline = parseEpsArrays(await panelHtml(slug, panelPath));
+    if (Object.keys(inline).length) return inline;
+    const legacy = await getText(`${root}${panelPath}/episodes.js`, root, 8000);
+    return parseEpsArrays(legacy.text);
   });
 }
 
-/** Numéros d'épisode affichés par la page (creerListe / newSP / finirListe). */
+/** Jeton `epsJeton` publié par la page de saison : il autorise les appels à /api/lien.php. */
+async function jetonFor(slug: string, panelPath: string): Promise<string | null> {
+  const html = await panelHtml(slug, panelPath);
+  return html.match(/epsJeton\s*=\s*["']([^"']+)["']/)?.[1] ?? null;
+}
+
+/** Traduit un repère `lien:<n°>` en adresse de lecteur intégré, comme le fait le site lui-même. */
+function resolveLien(jeton: string, token: string): Promise<string | null> {
+  return cached(`lien:${jeton}:${token}`, 5 * 60_000, async () => {
+    const id = token.replace(LIEN, "");
+    const res = await getText(
+      `${SITE}/api/lien.php?j=${encodeURIComponent(jeton)}&l=${encodeURIComponent(id)}`,
+      SITE + "/",
+      8000,
+    );
+    try {
+      const u = (JSON.parse(res.text) as { u?: unknown }).u;
+      return typeof u === "string" && /^https:\/\//i.test(u) ? u : null;
+    } catch {
+      return null;
+    }
+  });
+}
+
 function sourceEpisodeLabels(html: string, count: number): string[] {
   const source = html.replace(/\/\*[\s\S]*?\*\//g, "");
   const labels: string[] = [];
@@ -423,6 +463,35 @@ export async function getEpisodes(slug: string, base: string): Promise<Episode[]
       });
     }
     return episodes;
+  });
+}
+
+/* ───────────────────────────── scans ───────────────────────────── */
+
+/** Chapitres d'un scan : le nom de l'œuvre vient de la page, les nombres de planches d'un endpoint public. */
+export async function getScanBook(slug: string, base: string): Promise<ScanBook> {
+  if (!/^[a-z0-9-]+$/i.test(slug) || !/^[a-z0-9_-]+$/i.test(base)) throw new Error("Scan invalide");
+  return cached(`scan:${slug}:${base}`, 10 * 60_000, async () => {
+    const root = `${SITE}/catalogue/${slug}/`;
+    const page = await getText(`${root}${base}/vf/`, root, 12000);
+    const name = cleanText(page.text.match(/id="titreOeuvre"[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
+    if (!name) throw new Error("Scan introuvable");
+    const res = await getText(
+      `${SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre=${encodeURIComponent(name)}`,
+      root,
+      12000,
+    );
+    let data: Record<string, number> = {};
+    try {
+      data = JSON.parse(res.text) as Record<string, number>;
+    } catch {
+      // Réponse vide ou erreur : aucun chapitre.
+    }
+    const chapters = Object.entries(data)
+      .map(([key, pages]) => ({ number: Number.parseInt(key, 10), pages: Number(pages) }))
+      .filter((c) => c.number > 0 && c.pages > 0)
+      .sort((a, b) => a.number - b.number);
+    return { name, chapters };
   });
 }
 
@@ -559,23 +628,35 @@ export async function resolveStreams(id: string, lang: Lang): Promise<StreamSour
   const desired = sourceLabels[index - 1];
 
   const wanted = lang === "dub" ? DUB_LANGS : ["vostfr"];
-  const candidates: { url: string; host: string; lang: string }[] = [];
-  for (const l of wanted) {
-    const arrays = await arraysFor(slug, `${base}/${l}`);
-    const labels = await labelsFor(slug, `${base}/${l}`, countOf(arrays));
-    const at = l === sourceLang ? index - 1 : labels.indexOf(desired);
-    if (at < 0 || (l !== sourceLang && labels.lastIndexOf(desired) !== at)) continue;
-    const row = Object.values(arrays)
-      .map((a) => a[at])
-      .filter(Boolean)
-      .map((url) => ({
-        url,
-        host: (url.match(/^https?:\/\/([^/]+)/i)?.[1] ?? "").toLowerCase(),
-        lang: l,
-      }))
-      .sort((a, b) => hostRank(a.host) - hostRank(b.host));
-    candidates.push(...row);
-  }
+  // Les langues sont indépendantes : leurs requêtes partent ensemble, l'ordre des résultats est conservé.
+  const rows = await Promise.all(
+    wanted.map(async (l) => {
+      const arrays = await arraysFor(slug, `${base}/${l}`);
+      const labels = await labelsFor(slug, `${base}/${l}`, countOf(arrays));
+      const at = l === sourceLang ? index - 1 : labels.indexOf(desired);
+      if (at < 0 || (l !== sourceLang && labels.lastIndexOf(desired) !== at)) return [];
+      const jeton = await jetonFor(slug, `${base}/${l}`);
+      const row = (
+        await Promise.all(
+          Object.values(arrays)
+            .map((a) => a[at])
+            .filter(Boolean)
+            .map(async (raw) =>
+              LIEN.test(raw) ? (jeton ? await resolveLien(jeton, raw) : null) : raw,
+            ),
+        )
+      )
+        .filter((url): url is string => Boolean(url))
+        .map((url) => ({
+          url,
+          host: (url.match(/^https?:\/\/([^/]+)/i)?.[1] ?? "").toLowerCase(),
+          lang: l,
+        }))
+        .sort((a, b) => hostRank(a.host) - hostRank(b.host));
+      return row;
+    }),
+  );
+  const candidates = rows.flat();
 
   const resolved = await Promise.all(candidates.map((c) => resolveCandidate(c)));
   const direct: StreamSource[] = [];

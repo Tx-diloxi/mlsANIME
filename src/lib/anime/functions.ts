@@ -40,3 +40,10 @@ export const fetchStreams = createServerFn({ method: "GET" })
     const { resolveStreams } = await import("./anime-sama.server");
     return resolveStreams(data.id, data.lang);
   });
+
+export const fetchScans = createServerFn({ method: "GET" })
+  .validator((data: { slug: string; base: string }) => data)
+  .handler(async ({ data }) => {
+    const { getScanBook } = await import("./anime-sama.server");
+    return getScanBook(data.slug, data.base);
+  });

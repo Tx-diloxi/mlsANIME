@@ -1,0 +1,343 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { Download, FileUp, Smartphone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { parseAnimeSamaBackup } from "@/lib/anime/import-anime-sama";
+import type { Lang } from "@/lib/anime/types";
+import { useSettingsStore, type Theme } from "@/lib/settings-store";
+import { useHydrated } from "@/lib/use-hydrated";
+import { cn, plural } from "@/lib/utils";
+
+export const Route = createFileRoute("/settings")({ component: SettingsPage });
+
+/** Événement non standard de Chrome et d'Edge : permet de proposer l'installation depuis la page. */
+type InstallPrompt = Event & { prompt: () => Promise<void> };
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-2">
+      <h2 className="px-1 text-[20px]">{title}</h2>
+      <div className="divide-y divide-border overflow-hidden rounded-xl bg-surface">{children}</div>
+    </section>
+  );
+}
+
+function Row({ label, hint, children }: { label: string; hint?: string; children?: ReactNode }) {
+  return (
+    <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+      <div className="min-w-0 flex-1 basis-48">
+        <p className="text-[14px] font-medium">{label}</p>
+        {hint ? <p className="mt-0.5 text-[14px] text-muted">{hint}</p> : null}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-[10px] bg-elevated p-0.5" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={cn(
+            "h-10 min-w-11 rounded-lg px-4 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+            value === option.value
+              ? "bg-seg-on text-seg-on-fg shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
+              : "text-muted hover:text-fg",
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Switch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className="relative flex h-11 w-14 shrink-0 items-center justify-center"
+    >
+      <span
+        className={cn(
+          "relative h-8 w-13 rounded-full transition-colors duration-[var(--motion-quick)]",
+          checked ? "bg-accent" : "bg-elevated",
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-1 left-1 size-6 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.3)] transition-transform duration-[var(--motion-quick)] ease-[var(--ease-smooth-out)]",
+            checked && "translate-x-5",
+          )}
+        />
+      </span>
+    </button>
+  );
+}
+
+/** Bouton qui demande une seconde pression avant une suppression définitive. */
+function ConfirmButton({
+  children,
+  confirmLabel,
+  disabled,
+  onConfirm,
+}: {
+  children: ReactNode;
+  confirmLabel: string;
+  disabled?: boolean;
+  onConfirm: () => void;
+}) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = window.setTimeout(() => setArmed(false), 4000);
+    return () => window.clearTimeout(id);
+  }, [armed]);
+  return (
+    <Button
+      variant="outline"
+      disabled={disabled}
+      className={armed ? "text-danger" : undefined}
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          onConfirm();
+        } else setArmed(true);
+      }}
+    >
+      {armed ? confirmLabel : children}
+    </Button>
+  );
+}
+
+/** Importe la sauvegarde « Mon compte » d'anime-sama : favoris, watchlist et historique. Rien n'est écrasé, tout s'ajoute. */
+function ImportRow() {
+  const input = useRef<HTMLInputElement>(null);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const result = parseAnimeSamaBackup(await file.text());
+      const store = useLibraryStore.getState();
+      const favorites = { ...store.favorites };
+      let added = 0;
+      for (const card of result.favorites) {
+        if (!favorites[card.slug]) added++;
+        favorites[card.slug] ??= card;
+      }
+      const progress = { ...store.progress };
+      let history = 0;
+      for (const entry of result.history) {
+        if (progress[entry.episodeId]) continue;
+        // Une œuvre déjà suivie ici garde sa progression réelle : on n'ajoute que ce qui manque.
+        progress[entry.episodeId] = entry;
+        history++;
+      }
+      useLibraryStore.setState({ favorites, progress });
+      setMessage({
+        ok: true,
+        text: `${plural(added, "favori")} et ${plural(history, "épisode")} ajouté${history > 1 ? "s" : ""}${result.skipped ? `, ${plural(result.skipped, "ignoré")}` : ""}`,
+      });
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : "Import impossible" });
+    } finally {
+      if (input.current) input.current.value = "";
+    }
+  };
+
+  return (
+    <Row
+      label="Importer depuis anime-sama"
+      hint="Choisis le fichier anime-sama_sauvegarde.json exporté depuis ton profil : favoris, watchlist et historique."
+    >
+      <input
+        ref={input}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(event) => void onFile(event.target.files?.[0])}
+      />
+      <Button variant="outline" onClick={() => input.current?.click()}>
+        <FileUp className="size-5" />
+        Importer
+      </Button>
+      {message ? (
+        <p
+          role="status"
+          className={cn("w-full text-[14px]", message.ok ? "text-muted" : "text-danger")}
+        >
+          {message.text}
+        </p>
+      ) : null}
+    </Row>
+  );
+}
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: "system", label: "Auto" },
+  { value: "dark", label: "Sombre" },
+  { value: "light", label: "Clair" },
+];
+
+const LANGS: { value: Lang; label: string }[] = [
+  { value: "sub", label: "VOSTFR" },
+  { value: "dub", label: "VF" },
+];
+
+function InstallRow() {
+  const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [ios, setIos] = useState(false);
+
+  useEffect(() => {
+    setInstalled(
+      window.matchMedia("(display-mode: standalone)").matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true,
+    );
+    setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
+    const onPrompt = (event: Event) => {
+      event.preventDefault();
+      setPrompt(event as InstallPrompt);
+    };
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  if (installed)
+    return <Row label="Application installée" hint="mlsANIME s’ouvre en plein écran." />;
+  if (prompt)
+    return (
+      <Row label="Installer l’application" hint="Ajoute mlsANIME à l’écran d’accueil ou au bureau.">
+        <Button
+          onClick={() => {
+            void prompt.prompt();
+            setPrompt(null);
+          }}
+        >
+          <Download className="size-5" />
+          Installer
+        </Button>
+      </Row>
+    );
+  return (
+    <Row
+      label="Installer l’application"
+      hint={
+        ios
+          ? "Dans Safari, touche Partager puis « Sur l’écran d’accueil »."
+          : "Utilise le menu du navigateur, puis « Installer l’application »."
+      }
+    >
+      <Smartphone className="size-5 text-muted" aria-hidden="true" />
+    </Row>
+  );
+}
+
+function SettingsPage() {
+  const hydrated = useHydrated();
+  const theme = useSettingsStore((s) => s.theme);
+  const setTheme = useSettingsStore((s) => s.setTheme);
+  const heroAutoplay = useSettingsStore((s) => s.heroAutoplay);
+  const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
+  const lang = useLibraryStore((s) => s.lang);
+  const setLang = useLibraryStore((s) => s.setLang);
+  const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
+  const historyCount = useLibraryStore((s) => Object.keys(s.progress).length);
+
+  if (!hydrated) return <div className="px-[var(--gutter)] py-8" />;
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-8 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
+      <h1 className="text-[34px]">Réglages</h1>
+
+      <Group title="Apparence">
+        <Row label="Thème" hint="Auto suit le réglage de ton appareil.">
+          <Segmented label="Thème" value={theme} options={THEMES} onChange={setTheme} />
+        </Row>
+        <Row label="Défilement de la une" hint="Fait avancer les cartes de la page À découvrir.">
+          <Switch label="Défilement de la une" checked={heroAutoplay} onChange={setHeroAutoplay} />
+        </Row>
+      </Group>
+
+      <Group title="Lecture">
+        <Row label="Langue par défaut" hint="Appliquée aux listes d’épisodes et au lecteur.">
+          <Segmented label="Langue par défaut" value={lang} options={LANGS} onChange={setLang} />
+        </Row>
+      </Group>
+
+      <Group title="Bibliothèque">
+        <ImportRow />
+        <Row
+          label="Historique de lecture"
+          hint={`${plural(historyCount, "épisode")} enregistré${historyCount > 1 ? "s" : ""}`}
+        >
+          <ConfirmButton
+            disabled={historyCount === 0}
+            confirmLabel="Confirmer"
+            onConfirm={() => useLibraryStore.setState({ progress: {} })}
+          >
+            Effacer
+          </ConfirmButton>
+        </Row>
+        <Row
+          label="Favoris"
+          hint={`${plural(favoriteCount, "anime")} enregistré${favoriteCount > 1 ? "s" : ""}`}
+        >
+          <ConfirmButton
+            disabled={favoriteCount === 0}
+            confirmLabel="Confirmer"
+            onConfirm={() => useLibraryStore.setState({ favorites: {} })}
+          >
+            Effacer
+          </ConfirmButton>
+        </Row>
+      </Group>
+
+      <Group title="Application">
+        <InstallRow />
+      </Group>
+
+      <Group title="À propos">
+        <Row label="mlsANIME" hint="Les données restent sur cet appareil." />
+        <Row
+          label="Contenu"
+          hint="Ce projet n’héberge aucun contenu vidéo. Il relaie des liens publiés par des sites tiers."
+        />
+      </Group>
+    </div>
+  );
+}

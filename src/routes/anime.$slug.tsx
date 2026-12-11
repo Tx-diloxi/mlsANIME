@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Heart } from "lucide-react";
 import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchAnime, fetchEpisodes } from "@/lib/anime/functions";
+import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { LangToggle } from "@/components/lang-toggle";
 import { cn } from "@/lib/utils";
+import { useHydrated } from "@/lib/use-hydrated";
 
 export const Route = createFileRoute("/anime/$slug")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -33,7 +34,14 @@ function AnimePage() {
   const episodes = useQuery({
     queryKey: ["episodes", slug, season?.base],
     queryFn: () => fetchEpisodes({ data: { slug, base: season!.base } }),
-    enabled: Boolean(season),
+    enabled: Boolean(season) && season?.kind !== "scan",
+  });
+
+  const isScan = season?.kind === "scan";
+  const scans = useQuery({
+    queryKey: ["scans", slug, season?.base],
+    queryFn: () => fetchScans({ data: { slug, base: season!.base } }),
+    enabled: isScan,
   });
 
   const lang = useLibraryStore((s) => s.lang);
@@ -42,8 +50,7 @@ function AnimePage() {
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const progress = useLibraryStore((s) => s.progress);
 
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  const hydrated = useHydrated();
 
   const list = useMemo(
     () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
@@ -52,16 +59,16 @@ function AnimePage() {
 
   if (anime.isLoading) {
     return (
-      <div className="space-y-4 px-6 py-8 max-md:px-4">
-        <Skeleton className="h-64 w-full rounded-xl" />
+      <div className="space-y-4 px-[var(--gutter)] py-8">
+        <Skeleton className="h-64 w-full rounded-3xl" />
         <Skeleton className="h-8 w-72" />
       </div>
     );
   }
   if (anime.isError || !anime.data) {
     return (
-      <div className="px-6 py-8 max-md:px-4">
-        <p className="font-medium">Anime introuvable.</p>
+      <div className="px-[var(--gutter)] py-8">
+        <p className="font-medium">Anime introuvable</p>
         <p className="mt-1 text-sm text-muted">
           {anime.error instanceof Error ? anime.error.message : "Réessaie dans un instant."}
         </p>
@@ -76,29 +83,29 @@ function AnimePage() {
 
   return (
     <div>
-      <div className="relative h-56 overflow-hidden max-md:h-44">
+      <div className="relative h-80 overflow-hidden max-md:h-52">
         <img
           src={data.banner}
           alt=""
           referrerPolicy="no-referrer"
-          className="size-full object-cover opacity-50"
+          className="size-full scale-110 object-cover opacity-60 blur-2xl saturate-150"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-transparent" />
       </div>
 
-      <div className="-mt-24 flex gap-6 px-6 max-md:flex-col max-md:px-4">
+      <div className="-mt-44 flex gap-8 px-[var(--gutter)] max-md:flex-col">
         <CoverImage
           src={data.image}
           alt={data.title}
           seed={slug}
-          className="relative aspect-[2/3] w-44 shrink-0 shadow-xl max-md:w-32"
+          className="relative aspect-[2/3] w-52 shrink-0 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
         />
-        <div className="min-w-0 self-end">
-          <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-            {data.title}
-          </h1>
-          <p className="mt-3 line-clamp-5 max-w-2xl text-sm text-muted">{data.description}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 self-end">
+          <h1 className="text-[34px] md:text-[40px]">{data.title}</h1>
+          <p className="mt-3 line-clamp-5 max-w-2xl text-[14px] leading-relaxed text-muted">
+            {data.description}
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button
               variant={hydrated && favorite ? "accent" : "outline"}
               onClick={() =>
@@ -118,7 +125,7 @@ function AnimePage() {
         </div>
       </div>
 
-      <div className="px-6 py-8 max-md:px-4">
+      <div className="px-[var(--gutter)] py-8">
         {seasons.length > 1 ? (
           <div className="mb-5 flex flex-wrap gap-2">
             {seasons.map((s) => (
@@ -127,10 +134,10 @@ function AnimePage() {
                 type="button"
                 onClick={() => void navigate({ search: { season: s.base }, replace: true })}
                 className={cn(
-                  "rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-[var(--motion-quick)]",
+                  "inline-flex min-h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
                   s.base === season?.base
                     ? "bg-fg text-bg"
-                    : "bg-elevated text-muted hover:bg-hover hover:text-fg",
+                    : "bg-fill text-muted hover:bg-fill-hover hover:text-fg",
                 )}
               >
                 {s.label}
@@ -140,31 +147,53 @@ function AnimePage() {
         ) : null}
 
         {!seasons.length ? (
-          <p className="text-sm text-muted">Aucun épisode publié pour le moment.</p>
+          <p className="text-sm text-muted">Aucun épisode publié pour le moment</p>
         ) : null}
-        {episodes.isLoading ? (
+        {!isScan && episodes.isLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-14 w-full rounded-lg" />
+              <Skeleton key={i} className="h-14 w-full rounded-xl" />
             ))}
           </div>
         ) : null}
-        {episodes.data && !list.length ? (
+        {!isScan && episodes.data && !list.length ? (
           <p className="text-sm text-muted">
-            Aucun épisode en {lang === "dub" ? "VF" : "VOSTFR"} pour cette saison.
+            Aucun épisode en {lang === "dub" ? "VF" : "VOSTFR"} pour cette saison
           </p>
         ) : null}
 
-        <ul className="divide-y divide-border/60">
+        {isScan ? (
+          <div>
+            {scans.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
+            {scans.isError ? <p className="text-sm text-muted">Scans indisponibles</p> : null}
+            {scans.data && !scans.data.chapters.length ? (
+              <p className="text-sm text-muted">Aucun chapitre publié pour le moment</p>
+            ) : null}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
+              {scans.data?.chapters.map((c) => (
+                <Link
+                  key={c.number}
+                  to="/read"
+                  search={{ slug, base: season!.base, chapter: c.number }}
+                  className="flex h-11 items-center justify-center rounded-xl bg-fill text-sm tabular-nums text-muted transition-colors hover:bg-fill-hover hover:text-fg active:scale-[0.96]"
+                >
+                  {c.number}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        <ul className={cn("grid gap-x-8 md:grid-cols-2", isScan && "hidden")}>
           {list.map((ep) => {
             const p = hydrated ? progress[ep.id] : undefined;
             const done = p && p.duration > 0 && p.time >= p.duration * 0.95;
             return (
-              <li key={ep.id}>
+              <li key={ep.id} className="border-b border-border">
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-14 items-center gap-4 rounded-lg px-3 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-hover"
+                  className="flex min-h-14 items-center gap-4 px-4 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
                 >
                   <span className="w-8 text-right text-sm tabular-nums text-subtle">
                     {ep.label}
@@ -172,15 +201,15 @@ function AnimePage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{ep.title}</span>
                     {p && !done && p.duration > 0 ? (
-                      <span className="mt-1.5 block h-1 w-full max-w-48 overflow-hidden rounded-full bg-elevated">
+                      <span className="mt-1.5 block h-1 w-full max-w-48 overflow-hidden rounded-full bg-fill-hover">
                         <span
-                          className="block h-full bg-accent"
+                          className="block h-full bg-fg"
                           style={{ width: `${Math.min(100, (p.time / p.duration) * 100)}%` }}
                         />
                       </span>
                     ) : null}
                   </span>
-                  {done ? <Check className="size-4 text-accent" aria-label="Vu" /> : null}
+                  {done ? <Check className="size-5 text-accent" aria-label="Vu" /> : null}
                 </Link>
               </li>
             );

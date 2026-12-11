@@ -48,7 +48,7 @@ export function VideoPlayer({
 
     if (source.kind === "iframe") return;
 
-    if (source.kind === "hls" &&!video.canPlayType("application/vnd.apple.mpegurl")) {
+    if (source.kind === "hls" && !video.canPlayType("application/vnd.apple.mpegurl")) {
       void import("hls.js").then(({ default: Hls }) => {
         if (cancelled) return;
         if (!Hls.isSupported()) {
@@ -90,7 +90,7 @@ export function VideoPlayer({
         title={source.host}
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
-        className="aspect-video w-full rounded-xl bg-black max-md:rounded-none"
+        className="aspect-video w-full rounded-2xl bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
       />
     );
   }
@@ -101,7 +101,7 @@ export function VideoPlayer({
       controls
       autoPlay
       playsInline
-      className="aspect-video w-full rounded-xl bg-black"
+      className="aspect-video w-full rounded-2xl bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
     />
   );
 }

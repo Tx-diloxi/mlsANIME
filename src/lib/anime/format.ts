@@ -9,13 +9,6 @@ export function formatTime(seconds?: number): string {
     : `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function greetingForHour(hour: number): string {
-  if (hour < 6) return "Bonne nuit";
-  if (hour < 12) return "Bonjour";
-  if (hour < 18) return "Bon après-midi";
-  return "Bonsoir";
-}
-
 export function hashHue(input: string): number {
   let hash = 0;
   for (let i = 0; i < input.length; i++) hash = (hash * 31 + input.charCodeAt(i)) | 0;

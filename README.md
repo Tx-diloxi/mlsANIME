@@ -1,4 +1,4 @@
-# anime-web
+# mlsANIME
 
 Site de streaming d'animes en français (VOSTFR et VF), construit avec TanStack Start. Le catalogue et les lecteurs vidéo proviennent d'anime-sama.to, récupérés côté serveur par scraping : il n'existe pas d'API officielle, donc le site peut casser si la source change.
 

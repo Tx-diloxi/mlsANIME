@@ -10,6 +10,19 @@ export interface Season {
   base: string;
   label: string;
   langs: string[];
+  /** "scan" : planches de manga au lieu d'épisodes vidéo. */
+  kind?: "anime" | "scan";
+}
+
+export interface ScanChapter {
+  number: number;
+  pages: number;
+}
+
+export interface ScanBook {
+  /** Nom exact de l'œuvre côté source, utilisé dans l'adresse des planches. */
+  name: string;
+  chapters: ScanChapter[];
 }
 
 export interface AnimeDetails extends AnimeCard {

@@ -72,8 +72,8 @@ function WatchPage() {
 
   if (!parsed) {
     return (
-      <div className="px-6 py-8 max-md:px-4">
-        <p className="font-medium">Épisode invalide.</p>
+      <div className="px-[var(--gutter)] py-8">
+        <p className="font-medium">Épisode invalide</p>
         <Button asChild className="mt-4">
           <Link to="/">Retour à l’accueil</Link>
         </Button>
@@ -85,10 +85,10 @@ function WatchPage() {
   const label = current?.label ?? String(parsed.index);
 
   return (
-    <div className="px-6 py-6 max-md:px-0 max-md:py-0">
-      <div className="mx-auto max-w-5xl">
+    <div className="px-[var(--gutter)] pt-6 pb-12 max-md:px-0 max-md:pt-0">
+      <div className="mx-auto w-full max-w-[max(640px,calc((100dvh-200px)*16/9))]">
         {streams.isLoading ? (
-          <div className="flex aspect-video w-full items-center justify-center rounded-xl bg-black max-md:rounded-none">
+          <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-black max-md:rounded-none">
             <p className="text-sm text-muted">Recherche d’une source vidéo…</p>
           </div>
         ) : null}
@@ -124,9 +124,9 @@ function WatchPage() {
         ) : null}
 
         {streams.isError || (streams.isSuccess && !sources.length) || playerError ? (
-          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl bg-elevated px-6 text-center max-md:rounded-none">
+          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-surface px-6 text-center max-md:rounded-none">
             <TriangleAlert className="size-8 text-accent" />
-            <p className="font-medium">Aucune source ne répond pour cet épisode.</p>
+            <p className="font-medium">Aucune source ne répond pour cet épisode</p>
             <p className="max-w-md text-sm text-muted">
               {playerError ??
                 "Les lecteurs d’Anime-Sama sont indisponibles ou ont changé. Réessaie, ou essaie l’autre langue."}
@@ -144,9 +144,7 @@ function WatchPage() {
         ) : null}
 
         <div className="px-4 py-5 md:px-0">
-          <p className="text-xs font-medium tracking-wide text-muted uppercase">
-            {active?.host ?? " "}
-          </p>
+          <p className="text-[14px] font-medium text-muted">{active?.host ?? " "}</p>
           {sources.length > 1 ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               {sources.map((src, i) => (
@@ -164,12 +162,12 @@ function WatchPage() {
               ))}
             </div>
           ) : null}
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
+          <h1 className="mt-1 text-[28px]">
             <Link
               to="/anime/$slug"
               params={{ slug: parsed.slug }}
               search={{ season: "" }}
-              className="hover:text-accent"
+              className="transition-colors hover:text-accent"
             >
               {title}
             </Link>
@@ -178,12 +176,12 @@ function WatchPage() {
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button variant="subtle" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-5" />
               Précédent
             </Button>
             <Button variant="accent" disabled={!next} onClick={() => next && goTo(next.id)}>
               Suivant
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-5" />
             </Button>
             <LangToggle
               lang={lang}
@@ -196,10 +194,10 @@ function WatchPage() {
           </div>
         </div>
 
-        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-xl md:mx-0" /> : null}
+        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-2xl md:mx-0" /> : null}
         {list.length > 1 ? (
           <div className="px-4 pb-8 md:px-0">
-            <h2 className="mb-3 font-display text-lg font-semibold tracking-tight">Épisodes</h2>
+            <h2 className="mb-3 text-[20px] font-semibold">Épisodes</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2">
               {list.map((ep) => (
                 <Link
@@ -209,8 +207,8 @@ function WatchPage() {
                   aria-current={ep.id === id ? "true" : undefined}
                   className={
                     ep.id === id
-                      ? "flex h-11 items-center justify-center rounded-lg bg-accent text-sm font-semibold text-accent-fg"
-                      : "flex h-11 items-center justify-center rounded-lg bg-elevated text-sm text-muted hover:bg-hover hover:text-fg"
+                      ? "flex h-11 items-center justify-center rounded-xl bg-accent text-sm font-semibold text-accent-fg"
+                      : "flex h-11 items-center justify-center rounded-xl bg-fill text-sm text-muted transition-colors hover:bg-fill-hover hover:text-fg active:scale-[0.96]"
                   }
                 >
                   {ep.label}

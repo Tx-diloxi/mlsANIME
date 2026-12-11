@@ -1,58 +1,139 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0d0b12;
-  --color-surface: #17141f;
-  --color-elevated: #1f1b2a;
-  --color-hover: #2b2639;
-  --color-fg: #f5f3fa;
-  --color-muted: #a7a1b8;
-  --color-subtle: #766f89;
-  --color-accent: #ff4d6d;
-  --color-accent-fg: #240812;
-  --color-accent-hover: #ff7189;
-  --color-border: color-mix(in oklab, #f5f3fa 12%, transparent);
-  --color-danger: #f43f5e;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Syne", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* Palette de l'app web Apple Musique : fond #1f1f1f, barre latérale translucide, texte clair. */
+  --color-bg: #1f1f1f;
+  --color-sidebar: rgba(38, 38, 40, 0.72);
+  --color-surface: #2a2a2c;
+  --color-elevated: #333336;
+  --color-hover: #3d3d40;
+  --color-fg: #f2f2f5;
+  --color-muted: #a2a2a8;
+  --color-subtle: #8e8e93;
+  --color-accent: #0a84ff;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #409cff;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-fill: rgba(255, 255, 255, 0.1);
+  --color-fill-hover: rgba(255, 255, 255, 0.16);
+  --color-fill-soft: rgba(255, 255, 255, 0.06);
+  --color-seg-on: #636366;
+  --color-seg-on-fg: #ffffff;
+  --color-danger: #ff453a;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI",
+    system-ui, sans-serif;
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display",
+    "Segoe UI", system-ui, sans-serif;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --radius-xl: 24px;
 }
 
 :root {
-  --shadow-border: 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-border-hover: 0 0 0 1px rgba(255, 255, 255, 0.13);
+  --shadow-border: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-border-hover: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
   --motion-quick: 150ms;
-  --motion-fast: 250ms;
-  --motion-slow: 400ms;
-  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 300ms;
+  --motion-slow: 500ms;
+  /* Courbes proches d'un ressort amorti : pas de rebond, arrivée douce. */
+  --ease-smooth-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --nav-h: 52px;
+  --sidebar-w: 260px;
+  /* Marge latérale fluide : serrée sur mobile, ample sur grand écran, jamais sous l'encoche. */
+  --gutter: max(
+    round(down, clamp(16px, 3.5vw, 88px), 4px),
+    env(safe-area-inset-left),
+    env(safe-area-inset-right)
+  );
+  --rail-gap: round(down, clamp(12px, 1.2vw, 24px), 4px);
+}
+
+/* Mode clair : choisi dans les réglages, ou suivi depuis l'appareil (voir theme-sync.tsx). */
+:root[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-sidebar: rgba(245, 245, 247, 0.8);
+  --color-surface: #f5f5f7;
+  --color-elevated: #e8e8ed;
+  --color-hover: #d2d2d7;
+  --color-fg: #1d1d1f;
+  --color-muted: #6e6e73;
+  --color-subtle: #6e6e73;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-border: rgba(0, 0, 0, 0.1);
+  --color-fill: rgba(0, 0, 0, 0.06);
+  --color-fill-hover: rgba(0, 0, 0, 0.1);
+  --color-fill-soft: rgba(0, 0, 0, 0.04);
+  --color-seg-on: #ffffff;
+  --color-seg-on-fg: #1d1d1f;
+  --color-danger: #e30000;
+}
+:root[data-theme="light"] .glass {
+  background: rgba(255, 255, 255, 0.8);
+}
+:root[data-theme="light"] .poster {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.12),
+    0 8px 24px -8px rgba(0, 0, 0, 0.25);
+}
+:root[data-theme="light"] .poster-card:hover .poster {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.14),
+    0 22px 44px -12px rgba(0, 0, 0, 0.35);
 }
 
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
   min-height: 100dvh;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0;
 }
 
+/* Titres : tracking négatif et interlignage serré, plus le texte est grand. */
 h1,
 h2,
 h3 {
+  font-family: var(--font-display);
   text-wrap: balance;
+}
+
+h1 {
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+h2,
+h3 {
+  line-height: 1.12;
+  letter-spacing: -0.003em;
+  font-weight: 600;
 }
 
 p {
   text-wrap: pretty;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 45%, transparent);
 }
 
 @layer base {
@@ -62,40 +143,71 @@ p {
   }
 }
 
+/* ─────────── Matériaux : verre translucide ─────────── */
+
+.glass {
+  background: rgba(38, 38, 40, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+.glass-thin {
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-thin {
+    background: rgba(60, 60, 62, 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ─────────── Logo ─────────── */
+
 .logo-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #0a84ff
+    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cpath d=%22M156 360V240a50 50 0 0 1 100 0V360M256 240a50 50 0 0 1 100 0V360%22 transform=%22translate%280 -30%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2244%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")
+    center / 100% no-repeat;
 }
 
-.logo-mark::after {
-  content: "";
-  width: 0;
-  height: 0;
-  margin-left: 2px;
-  border-top: 6px solid transparent;
-  border-bottom: 6px solid transparent;
-  border-left: 9px solid var(--color-accent-fg);
+/* ─────────── Affiches ─────────── */
+
+.poster {
+  transition:
+    transform var(--motion-fast) var(--ease-smooth-out),
+    box-shadow var(--motion-fast) var(--ease-smooth-out);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 24px -8px rgba(0, 0, 0, 0.6);
 }
 
-.stagger-in > * {
-  animation: rise-in var(--motion-slow) var(--ease-smooth-out) both;
-}
-.stagger-in > *:nth-child(2) {
-  animation-delay: 60ms;
-}
-.stagger-in > *:nth-child(3) {
-  animation-delay: 120ms;
-}
-.stagger-in > *:nth-child(4) {
-  animation-delay: 180ms;
+.poster-card:hover .poster {
+  transform: scale(1.03);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.4),
+    0 22px 44px -12px rgba(0, 0, 0, 0.8);
 }
 
-@keyframes rise-in {
+/* Retour immédiat au toucher : la pression se voit dès le pointer-down. */
+.poster-card:active .poster {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+/* ─────────── Apparition ─────────── */
+
+@keyframes page-in {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -106,8 +218,18 @@ p {
   }
 }
 
+.page-in {
+  animation: page-in 380ms var(--ease-smooth-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .stagger-in > * {
+  .page-in {
     animation: none !important;
+  }
+  .poster,
+  .poster-card:hover .poster,
+  .poster-card:active .poster {
+    transition: none;
+    transform: none;
   }
 }
