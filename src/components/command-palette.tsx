@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, Palette, Search, Settings } from "lucide-react";
+import { CalendarDays, Palette as PaletteIcon, Search, Settings } from "lucide-react";
 import { fetchSearch } from "@/lib/anime/functions";
-import { continueWatching, useLibraryStore } from "@/lib/anime/library-store";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { resumeItems, resumeTarget } from "@/lib/anime/resume";
 import { useSettingsStore } from "@/lib/settings-store";
 import { useDebounced } from "@/lib/use-debounced";
 import { cn } from "@/lib/utils";
@@ -12,17 +13,7 @@ type Entry = { key: string; label: string; hint?: string; icon?: typeof Search; 
 
 /** Palette façon Spotlight : Ctrl K (ou Cmd K) la présente, Échap la ferme. */
 export function CommandPalette() {
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("");
-  const [cursor, setCursor] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const debounced = useDebounced(value, 250);
-  const query = debounced.trim();
-
-  const progress = useLibraryStore((s) => s.progress);
-  const setTheme = useSettingsStore((s) => s.setTheme);
-  const theme = useSettingsStore((s) => s.theme);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -35,68 +26,66 @@ export function CommandPalette() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Le contenu n'existe que ouvert : ses abonnements au stockage ne tournent pas le reste du temps.
+  return open ? <PaletteDialog close={() => setOpen(false)} /> : null;
+}
+
+function PaletteDialog({ close }: { close: () => void }) {
+  const navigate = useNavigate();
+  const [value, setValue] = useState("");
+  const [cursor, setCursor] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const debounced = useDebounced(value, 250);
+  const query = debounced.trim();
+
+  const progress = useLibraryStore((s) => s.progress);
+  const reading = useLibraryStore((s) => s.reading);
+  const setTheme = useSettingsStore((s) => s.setTheme);
+  const theme = useSettingsStore((s) => s.theme);
+
   useEffect(() => {
-    if (open) {
-      setValue("");
-      setCursor(0);
-      requestAnimationFrame(() => input.current?.focus());
-    }
-  }, [open]);
+    requestAnimationFrame(() => input.current?.focus());
+  }, []);
 
   const results = useQuery({
     queryKey: ["search", query],
     queryFn: () => fetchSearch({ data: { query } }),
-    enabled: open && query.length > 1,
+    enabled: query.length > 1,
   });
 
-  const close = () => setOpen(false);
   const go = (fn: () => void) => () => {
     close();
     fn();
   };
 
-  const entries = useMemo<Entry[]>(() => {
-    if (query.length > 1) {
-      return (results.data ?? []).slice(0, 6).map((a) => {
-        const last = continueWatching(progress).find((p) => p.slug === a.slug);
-        return {
-          key: a.slug,
-          label: a.title,
-          hint: last ? `Reprendre E${last.label}` : undefined,
-          run: go(() =>
-            last
-              ? void navigate({ to: "/watch", search: { id: last.episodeId, lang: last.lang } })
-              : void navigate({ to: "/anime/$slug", params: { slug: a.slug }, search: { season: "" } }),
-          ),
-        };
-      });
-    }
-    const recents = continueWatching(progress)
-      .slice(0, 4)
-      .map<Entry>((p) => ({
-        key: `r-${p.slug}`,
-        label: p.animeTitle,
-        hint: `Reprendre E${p.label}`,
-        run: go(() => void navigate({ to: "/watch", search: { id: p.episodeId, lang: p.lang } })),
-      }));
-    const actions: Entry[] = [
-      { key: "a-search", label: "Explorer le catalogue", icon: Search, run: go(() => void navigate({ to: "/search", search: { q: "" } })) },
-      { key: "a-plan", label: "Voir le planning", icon: CalendarDays, run: go(() => void navigate({ to: "/planning" })) },
-      { key: "a-import", label: "Importer une sauvegarde", icon: Settings, run: go(() => void navigate({ to: "/settings" })) },
-      {
-        key: "a-theme",
-        label: "Changer de thème",
-        icon: Palette,
-        run: go(() => setTheme(theme === "light" ? "dark" : "light")),
-      },
-    ];
-    return [...recents, ...actions];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, results.data, progress, theme]);
-
-  useEffect(() => setCursor(0), [query]);
-
-  if (!open) return null;
+  const resumable = resumeItems(progress, reading);
+  const entries: Entry[] =
+    query.length > 1
+      ? (results.data ?? []).slice(0, 6).map((a) => {
+          const last = resumable.find((r) => r.slug === a.slug);
+          return {
+            key: a.slug,
+            label: a.title,
+            hint: last ? `Reprendre ${last.caption}` : undefined,
+            run: go(() =>
+              last
+                ? void navigate(resumeTarget(last))
+                : void navigate({ to: "/anime/$slug", params: { slug: a.slug }, search: { season: "" } }),
+            ),
+          };
+        })
+      : [
+          ...resumable.slice(0, 4).map<Entry>((r) => ({
+            key: `r-${r.key}`,
+            label: r.title,
+            hint: `Reprendre ${r.caption}`,
+            run: go(() => void navigate(resumeTarget(r))),
+          })),
+          { key: "a-search", label: "Explorer le catalogue", icon: Search, run: go(() => void navigate({ to: "/search", search: { q: "" } })) },
+          { key: "a-plan", label: "Voir le planning", icon: CalendarDays, run: go(() => void navigate({ to: "/planning" })) },
+          { key: "a-import", label: "Importer une sauvegarde", icon: Settings, run: go(() => void navigate({ to: "/settings" })) },
+          { key: "a-theme", label: "Changer de thème", icon: PaletteIcon, run: go(() => setTheme(theme === "light" ? "dark" : "light")) },
+        ];
 
   return (
     <div
@@ -114,7 +103,10 @@ export function CommandPalette() {
         <input
           ref={input}
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setCursor(0);
+          }}
           onKeyDown={(event) => {
             if (event.key === "Escape") close();
             if (event.key === "ArrowDown") {

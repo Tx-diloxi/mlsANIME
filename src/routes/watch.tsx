@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LangToggle } from "@/components/lang-toggle";
@@ -9,7 +9,7 @@ import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { useLibraryStore } from "@/lib/anime/library-store";
-import { episodeState, seenIndex } from "@/lib/anime/progress";
+import { seenIndex } from "@/lib/anime/progress";
 import { cn } from "@/lib/utils";
 import type { Lang } from "@/lib/anime/types";
 
@@ -52,6 +52,7 @@ function WatchPage() {
   const active = sources[pick];
 
   useEffect(() => {
+    setCountdown(false);
     setPick(0);
     setPlayerError(null);
   }, [id, lang, attempt]);
@@ -60,8 +61,8 @@ function WatchPage() {
   const saved = useLibraryStore((s) => s.progress[id]);
   const setLang = useLibraryStore((s) => s.setLang);
   const markStarted = useLibraryStore((s) => s.markStarted);
-  const progress = useLibraryStore((s) => s.progress);
-  const [upNext, setUpNext] = useState<number | null>(null);
+  const seen = useLibraryStore((s) => (parsed ? seenIndex(s.progress, parsed.slug, parsed.base) : 0));
+  const [countdown, setCountdown] = useState(false);
 
   const list = useMemo(
     () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
@@ -80,30 +81,16 @@ function WatchPage() {
   const seriesImage = anime.data?.image ?? "";
   const episodeLabel = current?.label;
   useEffect(() => {
-    if (!parsed || !seriesTitle) return;
+    if (!parsed || !seriesTitle || !episodeLabel) return;
     markStarted({
       episodeId: id,
       slug: parsed.slug,
       animeTitle: seriesTitle,
       image: seriesImage,
-      label: episodeLabel ?? String(parsed.index),
+      label: episodeLabel,
       lang,
     });
   }, [id, lang, parsed, seriesTitle, seriesImage, episodeLabel, markStarted]);
-
-  // Compte à rebours avant l'épisode suivant quand une vidéo directe se termine.
-  useEffect(() => {
-    if (upNext === null) return;
-    if (upNext <= 0) {
-      setUpNext(null);
-      if (next) goTo(next.id);
-      return;
-    }
-    const timer = window.setTimeout(() => setUpNext(upNext - 1), 1000);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [upNext]);
-  useEffect(() => setUpNext(null), [id]);
 
   if (!parsed) {
     return (
@@ -148,7 +135,7 @@ function WatchPage() {
               });
             }}
             onEnded={() => {
-              if (next) setUpNext(10);
+              if (next) setCountdown(true);
             }}
             onError={(message) => {
               // Un lecteur en échec : on bascule sur le suivant avant d'abandonner.
@@ -178,15 +165,8 @@ function WatchPage() {
           </div>
         ) : null}
 
-        {upNext !== null && next ? (
-          <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 md:mx-0">
-            <p className="text-[14px]">
-              Épisode suivant dans <span className="tabular-nums">{upNext}</span> s
-            </p>
-            <Button variant="subtle" onClick={() => setUpNext(null)}>
-              Annuler
-            </Button>
-          </div>
+        {countdown && next ? (
+          <UpNext key={id} onGo={() => goTo(next.id)} onCancel={() => setCountdown(false)} />
         ) : null}
 
         <div className="px-4 py-5 md:px-0">
@@ -248,10 +228,7 @@ function WatchPage() {
             <h2 className="mb-3 text-[20px] font-semibold">Épisodes</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2">
               {list.map((ep) => {
-                const state = episodeState(
-                  parseEpisodeId(ep.id)?.index ?? 0,
-                  seenIndex(progress, parsed.slug, parsed.base),
-                );
+                const isSeen = (parseEpisodeId(ep.id)?.index ?? 0) < seen;
                 return (
                   <Link
                     key={ep.id}
@@ -262,11 +239,12 @@ function WatchPage() {
                       "flex h-11 items-center justify-center rounded-xl text-sm transition-colors active:scale-[0.96]",
                       ep.id === id
                         ? "bg-accent font-semibold text-accent-fg"
-                        : state === "seen"
-                          ? "bg-elevated text-muted hover:bg-hover"
+                        : isSeen
+                          ? "bg-success/15 text-success hover:bg-success/25"
                           : "bg-fill text-fg hover:bg-fill-hover",
                     )}
                   >
+                    {isSeen && ep.id !== id ? <Check className="mr-1 size-4" /> : null}
                     {ep.label}
                   </Link>
                 );
@@ -275,6 +253,28 @@ function WatchPage() {
           </div>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** Compte à rebours avant l'épisode suivant ; la clé sur l'épisode le remet à zéro. */
+function UpNext({ onGo, onCancel }: { onGo: () => void; onCancel: () => void }) {
+  const [left, setLeft] = useState(10);
+  const go = useRef(onGo);
+  go.current = onGo;
+  useEffect(() => {
+    if (left <= 0) return go.current();
+    const timer = window.setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [left]);
+  return (
+    <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 md:mx-0">
+      <p className="text-[14px]">
+        Épisode suivant dans <span className="tabular-nums">{left}</span> s
+      </p>
+      <Button variant="subtle" onClick={onCancel}>
+        Annuler
+      </Button>
     </div>
   );
 }

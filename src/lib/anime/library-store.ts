@@ -53,6 +53,9 @@ export const useLibraryStore = create<LibraryState>()(
         set((state) => {
           const key = readingKey(entry.slug, entry.base);
           const known = state.reading[key];
+          if (known && known.chapter === entry.chapter && known.animeTitle === entry.animeTitle) {
+            return state;
+          }
           return {
             reading: {
               ...state.reading,

@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { CoverImage } from "@/components/cover-image";
-import type { AnimeCard as AnimeCardData, Lang } from "@/lib/anime/types";
+import { ResumeLink } from "@/components/resume-link";
+import type { ResumeItem } from "@/lib/anime/resume";
+import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
 import { cn } from "@/lib/utils";
 
 const CARD = "poster-card group flex flex-col gap-3 rounded-[10px] outline-none";
@@ -12,7 +14,7 @@ export function AnimeCard({
   landscape = false,
   caption,
   progress,
-  watch,
+  resume,
 }: {
   anime: AnimeCardData;
   /** Remplit la cellule d'une grille au lieu d'une largeur fixe (rangées horizontales). */
@@ -22,8 +24,8 @@ export function AnimeCard({
   caption?: string;
   /** Avancement 0..1 affiché en barre sous l'affiche. */
   progress?: number;
-  /** Si présent, la carte ouvre directement cet épisode au lieu de la fiche. */
-  watch?: { id: string; lang: Lang };
+  /** Si présent, la carte relance cet épisode ou ce chapitre au lieu d'ouvrir la fiche. */
+  resume?: ResumeItem;
 }) {
   const size = cn(
     CARD,
@@ -33,6 +35,8 @@ export function AnimeCard({
         ? "w-[clamp(240px,22vw,460px)] shrink-0"
         : "w-[clamp(140px,11vw,240px)] shrink-0",
   );
+  const ratio = progress ?? resume?.ratio;
+  const text = caption ?? resume?.caption;
   const hasBanner = Boolean(anime.banner) && anime.banner !== anime.image;
   const body = (
     <>
@@ -69,11 +73,11 @@ export function AnimeCard({
         <span className="glass-thin absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full text-white opacity-0 transition-opacity duration-[var(--motion-fast)] group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden">
           <Play className="ml-0.5 size-5 fill-current" />
         </span>
-        {progress != null ? (
+        {ratio ? (
           <span className="absolute inset-x-3 bottom-3 h-1 overflow-hidden rounded-full bg-white/25 group-hover:hidden">
             <span
               className="block h-full rounded-full bg-white"
-              style={{ width: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+              style={{ width: `${Math.min(100, Math.max(0, (ratio ?? 0) * 100))}%` }}
             />
           </span>
         ) : null}
@@ -81,15 +85,15 @@ export function AnimeCard({
       </div>
       <div className="min-w-0 px-0.5">
         <p className="line-clamp-2 text-[14px] leading-[1.3] font-semibold">{anime.title}</p>
-        {caption ? <p className="mt-0.5 truncate text-[14px] text-muted">{caption}</p> : null}
+        {text ? <p className="mt-0.5 truncate text-[14px] text-muted">{text}</p> : null}
       </div>
     </>
   );
 
-  return watch ? (
-    <Link to="/watch" search={{ id: watch.id, lang: watch.lang }} className={size}>
+  return resume ? (
+    <ResumeLink item={resume} className={size}>
       {body}
-    </Link>
+    </ResumeLink>
   ) : (
     <Link to="/anime/$slug" params={{ slug: anime.slug }} search={{ season: "" }} className={size}>
       {body}

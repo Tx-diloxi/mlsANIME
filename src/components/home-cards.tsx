@@ -1,41 +1,39 @@
 import { useMemo } from "react";
-import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
+import { ResumeLink } from "@/components/resume-link";
 import { Button } from "@/components/ui/button";
-import { useLibraryStore, type WatchProgress } from "@/lib/anime/library-store";
+import { useLibraryStore } from "@/lib/anime/library-store";
 import { weekRecap } from "@/lib/anime/progress";
+import type { ResumeItem } from "@/lib/anime/resume";
 import { plural } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
 
-/** Grande carte de reprise : le dernier épisode commencé, prêt à être relancé. */
-export function ResumeCard({ entry }: { entry: WatchProgress }) {
-  const ratio = entry.duration > 0 ? Math.min(1, entry.time / entry.duration) : 0;
+/** Grande carte de reprise : le dernier épisode ou chapitre commencé, prêt à être relancé. */
+export function ResumeCard({ item }: { item: ResumeItem }) {
   return (
     <section className="px-[var(--gutter)]" aria-label="Reprendre">
-      <div className="flex items-center gap-4 rounded-2xl bg-surface p-3 md:gap-6 md:p-4">
+      <div className="flex items-center gap-3 rounded-2xl bg-surface p-3 sm:gap-4 md:gap-6 md:p-4">
         <img
-          src={entry.image}
+          src={item.image}
           alt=""
           referrerPolicy="no-referrer"
-          className="aspect-video h-20 shrink-0 rounded-xl bg-elevated object-cover md:h-24"
+          className="h-20 w-14 shrink-0 rounded-xl bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
         />
         <div className="min-w-0 flex-1">
           <p className="text-[12px] text-muted">Reprendre</p>
-          <p className="truncate text-[17px] font-semibold">{entry.animeTitle}</p>
-          <p className="truncate text-[14px] text-muted">
-            Épisode {entry.label} · {entry.lang === "dub" ? "VF" : "VOSTFR"}
-          </p>
-          {ratio > 0 ? (
+          <p className="truncate text-[17px] font-semibold">{item.title}</p>
+          <p className="truncate text-[14px] text-muted">{item.meta}</p>
+          {item.ratio > 0 ? (
             <div className="mt-2 h-1 max-w-xs overflow-hidden rounded-full bg-fill-hover">
-              <div className="h-full bg-accent" style={{ width: `${ratio * 100}%` }} />
+              <div className="h-full bg-accent" style={{ width: `${item.ratio * 100}%` }} />
             </div>
           ) : null}
         </div>
         <Button asChild className="shrink-0">
-          <Link to="/watch" search={{ id: entry.episodeId, lang: entry.lang }}>
+          <ResumeLink item={item}>
             <Play className="size-4 fill-current" />
-            Lire
-          </Link>
+            {item.kind === "scan" ? "Lire" : "Reprendre"}
+          </ResumeLink>
         </Button>
       </div>
     </section>
@@ -45,15 +43,20 @@ export function ResumeCard({ entry }: { entry: WatchProgress }) {
 /** Récap des sept derniers jours, à plat : un chiffre et deux faits. */
 export function RecapCard() {
   const progress = useLibraryStore((s) => s.progress);
+  const reading = useLibraryStore((s) => s.reading);
   const hydrated = useHydrated();
-  const recap = useMemo(() => weekRecap(progress), [progress]);
-  if (!hydrated || recap.episodes === 0) return null;
+  const recap = useMemo(() => weekRecap(progress, reading), [progress, reading]);
+  if (!hydrated || recap.episodes + recap.chapters === 0) return null;
+  const parts = [
+    recap.episodes ? plural(recap.episodes, "épisode") : "",
+    recap.chapters ? plural(recap.chapters, "chapitre") : "",
+  ].filter(Boolean);
   return (
     <section className="px-[var(--gutter)]" aria-label="Ta semaine">
       <div className="rounded-2xl bg-surface p-6 md:p-8">
         <p className="text-[14px] text-muted">Ta semaine</p>
-        <p className="mt-1 text-[40px] leading-tight font-semibold tabular-nums">
-          {plural(recap.episodes, "épisode")}
+        <p className="mt-1 text-[28px] leading-tight font-semibold tabular-nums md:text-[40px]">
+          {parts.join(" et ")}
         </p>
         <p className="mt-2 text-[17px] text-muted">
           sur {plural(recap.series, "série")}

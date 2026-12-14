@@ -6,24 +6,28 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchPlanning } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
+import { followedSlugs } from "@/lib/anime/progress";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/planning")({ component: PlanningPage });
 
 function PlanningPage() {
-  const planning = useQuery({ queryKey: ["planning"], queryFn: () => fetchPlanning() });
+  const planning = useQuery({
+    queryKey: ["planning"], queryFn: () => fetchPlanning(),
+    staleTime: 10 * 60_000,
+  });
   const progress = useLibraryStore((s) => s.progress);
   const favorites = useLibraryStore((s) => s.favorites);
   const hydrated = useHydrated();
   const [picked, setPicked] = useState<number | null>(null);
 
   // « Suivi » : ajouté aux favoris ou déjà commencé.
-  const followed = useMemo(() => {
-    const set = new Set(Object.keys(favorites));
-    for (const p of Object.values(progress)) set.add(p.slug);
-    return set;
-  }, [favorites, progress]);
+  const reading = useLibraryStore((s) => s.reading);
+  const followed = useMemo(
+    () => followedSlugs(favorites, progress, reading),
+    [favorites, progress, reading],
+  );
 
   const days = planning.data ?? [];
   const todayIndex = Math.max(
@@ -73,7 +77,7 @@ function PlanningPage() {
           {day.items.map((item) => {
             const tracked = hydrated && followed.has(item.slug);
             return (
-              <li key={`${item.slug}-${item.time}`} className="border-b border-border">
+              <li key={`${item.slug}-${item.time}-${item.lang}-${item.label}`} className="border-b border-border">
                 <Link
                   to="/anime/$slug"
                   params={{ slug: item.slug }}

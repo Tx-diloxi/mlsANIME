@@ -6,9 +6,9 @@ import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
-import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
+import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/library-store";
 import { parseEpisodeId } from "@/lib/anime/format";
-import { episodeState, seenIndex } from "@/lib/anime/progress";
+import { seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -86,9 +86,10 @@ function AnimePage() {
 
   // Dernier épisode ouvert de cette série : c'est lui que le bouton principal reprend.
   const last = hydrated
-    ? Object.values(progress)
-        .filter((p) => p.slug === slug)
-        .sort((a, b) => b.updatedAt - a.updatedAt)[0]
+    ? Object.values(progress).reduce<WatchProgress | undefined>(
+        (best, p) => (p.slug === slug && (!best || p.updatedAt > best.updatedAt) ? p : best),
+        undefined,
+      )
     : undefined;
   const lastParsed = last ? parseEpisodeId(last.episodeId) : null;
   const lastSeason = lastParsed ? seasons.find((s) => s.base === lastParsed.base) : undefined;
@@ -225,7 +226,7 @@ function AnimePage() {
                     read?.chapter === c.number
                       ? "bg-accent font-semibold text-accent-fg"
                       : read && c.number < read.max
-                        ? "bg-elevated text-muted hover:bg-hover"
+                        ? "bg-success/15 text-success hover:bg-success/25"
                         : "bg-fill text-fg hover:bg-fill-hover",
                   )}
                 >
@@ -239,7 +240,7 @@ function AnimePage() {
         <ul className={cn("grid gap-x-8 md:grid-cols-2", isScan && "hidden")}>
           {list.map((ep) => {
             const p = hydrated ? progress[ep.id] : undefined;
-            const state = hydrated ? episodeState(parseEpisodeId(ep.id)?.index ?? 0, seen) : "todo";
+            const isSeen = hydrated && (parseEpisodeId(ep.id)?.index ?? 0) < seen;
             const isLast = hydrated && last?.episodeId === ep.id;
             return (
               <li key={ep.id} className="border-b border-border">
@@ -252,7 +253,7 @@ function AnimePage() {
                     {ep.label}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate text-sm font-medium", state === "seen" && "text-muted")}>
+                    <span className="block truncate text-sm font-medium">
                       {ep.title}
                     </span>
                     {p && p.duration > 0 && p.time < p.duration * 0.95 ? (
@@ -266,8 +267,8 @@ function AnimePage() {
                   </span>
                   {isLast ? (
                     <span className="text-[12px] font-medium text-accent">En cours</span>
-                  ) : state === "seen" ? (
-                    <Check className="size-5 text-muted" aria-label="Vu" />
+                  ) : isSeen ? (
+                    <Check className="size-5 text-success" aria-label="Vu" />
                   ) : null}
                 </Link>
               </li>

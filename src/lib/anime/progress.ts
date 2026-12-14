@@ -1,7 +1,5 @@
 import { parseEpisodeId } from "./format";
-import type { WatchProgress } from "./library-store";
-
-export type EpisodeState = "seen" | "current" | "todo";
+import type { ReadingProgress, WatchProgress } from "./library-store";
 
 /** Plus grand numéro d'épisode ouvert pour une saison : tout ce qui précède est considéré comme vu. */
 export function seenIndex(
@@ -17,21 +15,34 @@ export function seenIndex(
   return max;
 }
 
-export function episodeState(index: number, seen: number): EpisodeState {
-  return index < seen ? "seen" : index === seen ? "current" : "todo";
+/** Slugs déjà suivis : favoris, épisodes ouverts et scans lus. */
+export function followedSlugs(
+  favorites: Record<string, unknown>,
+  progress: Record<string, WatchProgress>,
+  reading: Record<string, ReadingProgress>,
+): Set<string> {
+  const set = new Set(Object.keys(favorites));
+  for (const p of Object.values(progress)) set.add(p.slug);
+  for (const r of Object.values(reading)) set.add(r.slug);
+  return set;
 }
 
 const WEEK = 7 * 24 * 3600 * 1000;
 
-/** Résumé des sept derniers jours à partir de l'historique. */
-export function weekRecap(progress: Record<string, WatchProgress>, now = Date.now()) {
-  const recent = Object.values(progress).filter((p) => now - p.updatedAt < WEEK);
+/** Résumé des sept derniers jours à partir de l'historique de vidéos et de scans. */
+export function weekRecap(
+  progress: Record<string, WatchProgress>,
+  reading: Record<string, ReadingProgress>,
+  now = Date.now(),
+) {
+  const episodes = Object.values(progress).filter((p) => now - p.updatedAt < WEEK);
+  const chapters = Object.values(reading).filter((r) => now - r.updatedAt < WEEK);
   const bySlug = new Map<string, { title: string; count: number }>();
-  for (const p of recent) {
-    const entry = bySlug.get(p.slug) ?? { title: p.animeTitle, count: 0 };
+  for (const { slug, animeTitle } of [...episodes.map((p) => ({ slug: p.slug, animeTitle: p.animeTitle })), ...chapters]) {
+    const entry = bySlug.get(slug) ?? { title: animeTitle, count: 0 };
     entry.count++;
-    bySlug.set(p.slug, entry);
+    bySlug.set(slug, entry);
   }
   const top = [...bySlug.values()].sort((a, b) => b.count - a.count)[0];
-  return { episodes: recent.length, series: bySlug.size, top };
+  return { episodes: episodes.length, chapters: chapters.length, series: bySlug.size, top };
 }

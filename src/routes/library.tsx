@@ -4,7 +4,8 @@ import { Trash2 } from "lucide-react";
 import { AnimeCard } from "@/components/anime-card";
 import { Button } from "@/components/ui/button";
 import { SeriesRing } from "@/components/progress-ring";
-import { continueWatching, useLibraryStore } from "@/lib/anime/library-store";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { resumeItems } from "@/lib/anime/resume";
 import { useHydrated } from "@/lib/use-hydrated";
 
 export const Route = createFileRoute("/library")({ component: LibraryPage });
@@ -16,7 +17,8 @@ function LibraryPage() {
   const hydrated = useHydrated();
 
   const favoriteList = useMemo(() => Object.values(favorites).reverse(), [favorites]);
-  const resume = useMemo(() => continueWatching(progress), [progress]);
+  const reading = useLibraryStore((s) => s.reading);
+  const resume = useMemo(() => resumeItems(progress, reading), [progress, reading]);
   const history = useMemo(
     () =>
       Object.values(progress)
@@ -51,7 +53,7 @@ function LibraryPage() {
           <h2 className="text-[20px] font-semibold">Où tu en es</h2>
           <div className="flex flex-wrap gap-2">
             {resume.slice(0, 12).map((p) => (
-              <SeriesRing key={p.episodeId} entry={p} />
+              <SeriesRing key={p.key} item={p} />
             ))}
           </div>
         </section>
@@ -61,13 +63,11 @@ function LibraryPage() {
         <h2 className="text-[20px] font-semibold">Reprendre la lecture</h2>
         {resume.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7">
-            {resume.map((p) => (
+            {resume.map((item) => (
               <AnimeCard
-                key={p.episodeId}
-                anime={{ slug: p.slug, title: p.animeTitle, image: p.image, banner: p.image }}
-                watch={{ id: p.episodeId, lang: p.lang }}
-                caption={`Épisode ${p.label}`}
-                progress={p.duration > 0 ? p.time / p.duration : undefined}
+                key={item.key}
+                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                resume={item}
                 fluid
               />
             ))}

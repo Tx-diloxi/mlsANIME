@@ -20,6 +20,7 @@
   --color-seg-on: #636366;
   --color-seg-on-fg: #ffffff;
   --color-danger: #ff453a;
+  --color-success: #30d158;
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI",
     system-ui, sans-serif;
@@ -72,6 +73,7 @@
   --color-seg-on: #ffffff;
   --color-seg-on-fg: #1d1d1f;
   --color-danger: #e30000;
+  --color-success: #1a8f3c;
 }
 :root[data-theme="light"] .glass {
   background: rgba(255, 255, 255, 0.8);

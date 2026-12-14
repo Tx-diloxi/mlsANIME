@@ -1,13 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { fetchEpisodes } from "@/lib/anime/functions";
-import { parseEpisodeId } from "@/lib/anime/format";
-import type { WatchProgress } from "@/lib/anime/library-store";
+import { ResumeLink } from "@/components/resume-link";
+import { fetchEpisodes, fetchScans } from "@/lib/anime/functions";
+import type { ResumeItem } from "@/lib/anime/resume";
 
 const R = 38;
 const C = 2 * Math.PI * R;
 
-export function Ring({ ratio, label }: { ratio: number; label: string }) {
+function Ring({ ratio, label }: { ratio: number; label: string }) {
   const value = Math.min(1, Math.max(0, ratio));
   return (
     <svg viewBox="0 0 96 96" className="size-24" role="img" aria-label={label}>
@@ -36,27 +35,37 @@ export function Ring({ ratio, label }: { ratio: number; label: string }) {
   );
 }
 
-/** Anneau d'avancement d'une série : épisode atteint sur le nombre d'épisodes de la saison. */
-export function SeriesRing({ entry }: { entry: WatchProgress }) {
-  const parsed = parseEpisodeId(entry.episodeId);
+/** Anneau d'avancement d'une série : numéro atteint sur le nombre d'épisodes ou de chapitres de la saison. */
+export function SeriesRing({ item }: { item: ResumeItem }) {
+  const isScan = item.kind === "scan";
+  // Mêmes clés que la fiche et le lecteur : le cache est partagé, seul le nombre est gardé ici.
   const episodes = useQuery({
-    queryKey: ["episodes", parsed?.slug, parsed?.base],
-    queryFn: () => fetchEpisodes({ data: { slug: parsed!.slug, base: parsed!.base } }),
-    enabled: Boolean(parsed),
+    queryKey: ["episodes", item.slug, item.base],
+    queryFn: () => fetchEpisodes({ data: { slug: item.slug, base: item.base } }),
+    select: (list) => list.length,
+    enabled: !isScan && Boolean(item.base),
+    staleTime: 10 * 60_000,
   });
-  const total = episodes.data?.length ?? 0;
-  const ratio = parsed && total ? parsed.index / total : 0;
+  const scans = useQuery({
+    queryKey: ["scans", item.slug, item.base],
+    queryFn: () => fetchScans({ data: { slug: item.slug, base: item.base } }),
+    select: (book) => book.chapters.length,
+    enabled: isScan,
+    staleTime: 10 * 60_000,
+  });
+  const total = (isScan ? scans.data : episodes.data) ?? 0;
+  const ratio = total ? item.index / total : 0;
+  const unit = isScan ? "Ch." : "E";
   return (
-    <Link
-      to="/watch"
-      search={{ id: entry.episodeId, lang: entry.lang }}
+    <ResumeLink
+      item={item}
       className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
     >
-      <Ring ratio={ratio} label={`${entry.animeTitle}, ${Math.round(ratio * 100)} %`} />
-      <span className="line-clamp-2 text-[14px] font-semibold">{entry.animeTitle}</span>
+      <Ring ratio={ratio} label={`${item.title}, ${Math.round(ratio * 100)} %`} />
+      <span className="line-clamp-2 text-[14px] font-semibold">{item.title}</span>
       <span className="text-[12px] text-muted tabular-nums">
-        {total ? `E ${parsed?.index} sur ${total}` : `Épisode ${entry.label}`}
+        {total ? `${unit} ${item.index} sur ${total}` : item.caption}
       </span>
-    </Link>
+    </ResumeLink>
   );
 }

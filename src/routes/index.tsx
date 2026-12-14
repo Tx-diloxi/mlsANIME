@@ -9,7 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { RecapCard, ResumeCard } from "@/components/home-cards";
 import { fetchHome } from "@/lib/anime/functions";
-import { continueWatching, useLibraryStore } from "@/lib/anime/library-store";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { resumeItems } from "@/lib/anime/resume";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -19,7 +20,8 @@ const HERO_COUNT = 6;
 function Home() {
   const home = useQuery({ queryKey: ["home"], queryFn: () => fetchHome() });
   const progress = useLibraryStore((s) => s.progress);
-  const resume = useMemo(() => continueWatching(progress).slice(0, 12), [progress]);
+  const reading = useLibraryStore((s) => s.reading);
+  const resume = useMemo(() => resumeItems(progress, reading).slice(0, 12), [progress, reading]);
 
   // Les cartes éditoriales n'acceptent que de vraies bannières : une affiche portrait y serait rognée.
   const featured = useMemo(() => {
@@ -39,7 +41,7 @@ function Home() {
     <div className="space-y-10 pt-8 max-md:pt-4">
       <h1 className="px-[var(--gutter)] text-[34px]">{resume.length ? "Bon retour" : "À découvrir"}</h1>
 
-      {resume[0] ? <ResumeCard entry={resume[0]} /> : null}
+      {resume[0] ? <ResumeCard item={resume[0]} /> : null}
 
       {featured.length ? (
         <Hero items={featured} />
@@ -54,13 +56,11 @@ function Home() {
         <section className="space-y-2">
           <h2 className="px-[var(--gutter)] text-[20px] font-semibold">Tes animes en cours</h2>
           <Rail label="Tes animes en cours">
-            {resume.slice(1).map((p) => (
+            {resume.slice(1).map((item) => (
               <AnimeCard
-                key={p.episodeId}
-                anime={{ slug: p.slug, title: p.animeTitle, image: p.image, banner: p.image }}
-                watch={{ id: p.episodeId, lang: p.lang }}
-                caption={`Épisode ${p.label}`}
-                progress={p.duration > 0 ? p.time / p.duration : undefined}
+                key={item.key}
+                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                resume={item}
               />
             ))}
           </Rail>

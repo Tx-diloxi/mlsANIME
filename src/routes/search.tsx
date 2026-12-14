@@ -42,6 +42,7 @@ function SearchPage() {
     queryKey: ["genre", genre],
     queryFn: () => fetchGenre({ data: { genre } }),
     enabled: !searching && Boolean(genre),
+    staleTime: 10 * 60_000,
   });
 
   const catalogue = useInfiniteQuery({
