@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchScans } from "@/lib/anime/functions";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/read")({
   component: ReadPage,
 });
 
-const SCAN_ORIGIN = "https://anime-sama.to/s2/scans";
+const SCAN_ORIGIN = `${SITE}/s2/scans`;
 
 /** Lecteur de scans : planches en défilement vertical, chapitre précédent et suivant. */
 function ReadPage() {

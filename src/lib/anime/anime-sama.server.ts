@@ -1,5 +1,6 @@
 import { POPULAR } from "./popular";
 import { parseEpisodeId } from "./format";
+import { SITE } from "./site";
 import type {
   AnimeCard,
   AnimeDetails,
@@ -12,8 +13,7 @@ import type {
   StreamSource,
 } from "./types";
 
-// Port serveur du module Anime-Sama v1.1.2 : scraping de anime-sama.to, pas d'API officielle.
-const SITE = "https://anime-sama.to";
+// Port serveur du module Anime-Sama v1.1.2 : scraping d'anime-sama, pas d'API officielle.
 const ANILIST_URL = "https://graphql.anilist.co";
 const SIBNET_HOST = "https://video.sibnet.ru";
 const USER_AGENT =
