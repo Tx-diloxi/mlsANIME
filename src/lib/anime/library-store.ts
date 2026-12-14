@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { parseEpisodeId } from "./format";
 import type { AnimeCard, Lang } from "./types";
 
 export interface WatchProgress {
@@ -30,6 +31,9 @@ export interface ReadingProgress {
 export const readingKey = (slug: string, base: string) => `${slug}|${base}`;
 
 type LibraryState = {
+  /** Dernier lecteur qui a servi pour chaque anime (nom d'hôte). */
+  sources: Record<string, string>;
+  rememberSource: (slug: string, host: string) => void;
   reading: Record<string, ReadingProgress>;
   markRead: (entry: Omit<ReadingProgress, "max" | "updatedAt" | "page">) => void;
   setReadingPage: (slug: string, base: string, page: number) => void;
@@ -42,6 +46,8 @@ type LibraryState = {
   /** Note qu'un épisode a été ouvert, même si le lecteur ne donne pas de position (lecteurs intégrés). */
   markStarted: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
   clearProgress: (episodeId: string) => void;
+  /** Déplace le repère de lecture d'une saison : les épisodes à partir de celui-ci redeviennent « à voir ». */
+  moveCursor: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
   setLang: (lang: Lang) => void;
 };
 
@@ -51,6 +57,9 @@ export const useLibraryStore = create<LibraryState>()(
       favorites: {},
       progress: {},
       reading: {},
+      sources: {},
+      rememberSource: (slug, host) =>
+        set((state) => (state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } })),
       lang: "sub",
       setReadingPage: (slug, base, page) =>
         set((state) => {
@@ -112,6 +121,18 @@ export const useLibraryStore = create<LibraryState>()(
             },
           },
         })),
+      moveCursor: (entry) => {
+        const target = parseEpisodeId(entry.episodeId);
+        const progress = { ...get().progress };
+        for (const [key, p] of Object.entries(progress)) {
+          const parsed = parseEpisodeId(p.episodeId);
+          if (parsed && target && parsed.slug === target.slug && parsed.base === target.base && parsed.index >= target.index) {
+            delete progress[key];
+          }
+        }
+        progress[entry.episodeId] = { ...entry, time: 0, duration: 0, updatedAt: Date.now() };
+        set({ progress });
+      },
       clearProgress: (episodeId) => {
         const progress = { ...get().progress };
         delete progress[episodeId];

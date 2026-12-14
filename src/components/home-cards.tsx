@@ -20,8 +20,8 @@ export function ResumeCard({ item }: { item: ResumeItem }) {
           className="h-20 w-14 shrink-0 rounded-xl bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-muted">Reprendre</p>
-          <p className="truncate text-[17px] font-semibold">{item.title}</p>
+          <p className="text-[12px] text-muted">Où tu en es</p>
+          <p className="truncate text-[17px] font-medium">{item.title}</p>
           <p className="truncate text-[14px] text-muted">{item.meta}</p>
           {item.ratio > 0 ? (
             <div className="mt-2 h-1 max-w-xs overflow-hidden rounded-full bg-fill-hover">
@@ -55,7 +55,7 @@ export function RecapCard() {
     <section className="px-[var(--gutter)]" aria-label="Ta semaine">
       <div className="rounded-2xl bg-surface p-6 md:p-8">
         <p className="text-[14px] text-muted">Ta semaine</p>
-        <p className="mt-1 text-[28px] leading-tight font-semibold tabular-nums md:text-[40px]">
+        <p className="mt-1 text-[28px] leading-tight font-medium tabular-nums md:text-[40px]">
           {parts.join(" et ")}
         </p>
         <p className="mt-2 text-[17px] text-muted">

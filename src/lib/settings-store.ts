@@ -7,9 +7,18 @@ type SettingsState = {
   theme: Theme;
   /** Fait défiler automatiquement les cartes « À découvrir ». */
   heroAutoplay: boolean;
+  /** Saute le générique tout seul au début d'une vidéo directe (les lecteurs intégrés ne le permettent pas). */
+  autoSkipIntro: boolean;
+  /** Lecteur de scans : défilement vertical ou une planche à la fois. */
+  scanMode: "scroll" | "pages";
+  setScanMode: (mode: "scroll" | "pages") => void;
+  setAutoSkipIntro: (value: boolean) => void;
   setTheme: (theme: Theme) => void;
   setHeroAutoplay: (value: boolean) => void;
 };
+
+/** Durée d'un générique : le bouton avance d'autant. */
+export const INTRO_SECONDS = 85;
 
 export const SETTINGS_KEY = "mlsanime.settings.v1";
 
@@ -18,6 +27,10 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       theme: "system",
       heroAutoplay: true,
+      autoSkipIntro: false,
+      scanMode: "scroll",
+      setScanMode: (scanMode) => set({ scanMode }),
+      setAutoSkipIntro: (autoSkipIntro) => set({ autoSkipIntro }),
       setTheme: (theme) => set({ theme }),
       setHeroAutoplay: (heroAutoplay) => set({ heroAutoplay }),
     }),

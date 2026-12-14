@@ -221,7 +221,7 @@ function EditorialCard({ item, index, total }: { item: AnimeCard; index: number;
       aria-label={`${item.title}, ${index + 1} sur ${total}`}
       className="poster-card group block w-[calc(100%-var(--gutter))] shrink-0 outline-none md:w-[calc((100%-var(--rail-gap))/2)]"
     >
-      <p className="truncate text-[17px] font-semibold">{item.title}</p>
+      <p className="truncate text-[17px] font-medium">{item.title}</p>
       <p className="min-h-6 truncate text-[17px] text-muted">
         {seasons ? `${seasons} saison${seasons > 1 ? "s" : ""}` : ""}
       </p>

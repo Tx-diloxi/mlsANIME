@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, GalleryVertical, Maximize2, Minimize2, Rows3 } from "lucide-react";
 import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchScans } from "@/lib/anime/functions";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
+import { useSettingsStore } from "@/lib/settings-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/read")({
@@ -29,6 +30,8 @@ function ReadPage() {
   const [fullscreen, setFullscreen] = useState(false);
   const markRead = useLibraryStore((s) => s.markRead);
   const setReadingPage = useLibraryStore((s) => s.setReadingPage);
+  const mode = useSettingsStore((s) => s.scanMode);
+  const setMode = useSettingsStore((s) => s.setScanMode);
 
   // Planche où tu t'étais arrêté dans ce chapitre, lue une seule fois à l'ouverture.
   const resumePage = useMemo(() => {
@@ -42,8 +45,16 @@ function ReadPage() {
     loaded.current = new Set();
   }, [slug, base, chapter]);
 
+  const [page, setPage] = useState(resumePage);
+  useEffect(() => setPage(resumePage), [resumePage]);
+  const paged = mode === "pages";
+
   const restoreIfReady = () => {
     if (restored.current) return;
+    if (paged) {
+      restored.current = true;
+      return;
+    }
     for (let p = 1; p <= resumePage; p++) if (!loaded.current.has(p)) return;
     restored.current = true;
     if (resumePage > 1) {
@@ -55,7 +66,7 @@ function ReadPage() {
   useEffect(() => {
     let timer: number | undefined;
     const onScroll = (event: Event) => {
-      if (!restored.current || !(event.target instanceof HTMLElement)) return;
+      if (paged || !restored.current || !(event.target instanceof HTMLElement)) return;
       const scroller = event.target;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -74,7 +85,11 @@ function ReadPage() {
       window.clearTimeout(timer);
       document.removeEventListener("scroll", onScroll, true);
     };
-  }, [slug, base, setReadingPage]);
+  }, [slug, base, paged, setReadingPage]);
+
+  useEffect(() => {
+    if (paged) setReadingPage(slug, base, page);
+  }, [paged, page, slug, base, setReadingPage]);
 
   // Plein écran : on tente l'API native, mais la page couvre l'écran dans tous les cas (iPhone, navigateurs intégrés).
   useEffect(() => {
@@ -131,6 +146,32 @@ function ReadPage() {
   }, [chapter]);
 
   const go = (n: number) => void navigate({ search: { slug, base, chapter: n } });
+  const pages = current?.pages ?? 0;
+
+  const step = (direction: 1 | -1) => {
+    if (paged) {
+      const to = page + direction;
+      if (to >= 1 && to <= pages) return setPage(to);
+    }
+    const target = direction === 1 ? next : prev;
+    if (target) go(target.number);
+  };
+
+  // Clavier : flèches pour tourner la page (ou changer de chapitre en défilement), F pour le plein écran.
+  const keys = useRef({ step, toggleFullscreen });
+  keys.current = { step, toggleFullscreen };
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const el = event.target;
+      if (el instanceof Element && el.closest("input, select, textarea")) return;
+      if (event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowRight") keys.current.step(1);
+      else if (event.key === "ArrowLeft") keys.current.step(-1);
+      else if (event.key.toLowerCase() === "f") keys.current.toggleFullscreen();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!slug) {
     return (
@@ -159,10 +200,20 @@ function ReadPage() {
         </Link>
         <div className="mt-1 flex items-center justify-between gap-3">
           <h1 className="text-[28px]">Chapitre {chapter}</h1>
+          <div className="flex items-center gap-2">
+          <Button
+            variant="subtle"
+            aria-label={paged ? "Passer au défilement vertical" : "Passer en mode page par page"}
+            onClick={() => setMode(paged ? "scroll" : "pages")}
+          >
+            {paged ? <GalleryVertical className="size-5" /> : <Rows3 className="size-5" />}
+            {paged ? "Défilement" : "Page par page"}
+          </Button>
           <Button variant="subtle" onClick={toggleFullscreen}>
             {fullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
             {fullscreen ? "Quitter le plein écran" : "Plein écran"}
           </Button>
+          </div>
         </div>
       </div>
 
@@ -181,7 +232,7 @@ function ReadPage() {
                 src={`${SCAN_ORIGIN}/${encodeURIComponent(book.data!.name)}/${chapter}/${i + 1}.jpg`}
                 alt={`Chapitre ${chapter}, page ${i + 1}`}
                 data-page={i + 1}
-                loading={i < Math.max(2, resumePage) ? "eager" : "lazy"}
+                loading={paged || i < Math.max(2, resumePage) ? "eager" : "lazy"}
                 onLoad={() => {
                   loaded.current.add(i + 1);
                   restoreIfReady();
@@ -192,12 +243,29 @@ function ReadPage() {
                 }}
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="block h-auto w-full min-h-[40vh] bg-surface"
+                onClick={
+                  paged
+                    ? (event) => {
+                        const box = event.currentTarget.getBoundingClientRect();
+                        step(event.clientX < box.left + box.width / 2 ? -1 : 1);
+                      }
+                    : undefined
+                }
+                className={cn(
+                  "block h-auto w-full min-h-[40vh] bg-surface",
+                  paged && "cursor-pointer",
+                  paged && i + 1 !== page && "hidden",
+                )}
               />
             ))
           : null}
       </div>
 
+      {paged && pages ? (
+        <p className="py-3 text-center text-[14px] text-muted tabular-nums" aria-live="polite">
+          Planche {page} sur {pages}
+        </p>
+      ) : null}
       <Nav prev={prev?.number} next={next?.number} go={go} />
     </div>
   );

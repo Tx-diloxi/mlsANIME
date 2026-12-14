@@ -27,7 +27,7 @@ function Ring({ ratio, label }: { ratio: number; label: string }) {
         x="48"
         y="54"
         textAnchor="middle"
-        className="fill-fg text-[18px] font-semibold tabular-nums"
+        className="fill-fg text-[17px] font-medium tabular-nums"
       >
         {value >= 1 ? "Fini" : `${Math.round(value * 100)} %`}
       </text>
@@ -62,7 +62,7 @@ export function SeriesRing({ item }: { item: ResumeItem }) {
       className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
     >
       <Ring ratio={ratio} label={`${item.title}, ${Math.round(ratio * 100)} %`} />
-      <span className="line-clamp-2 text-[14px] font-semibold">{item.title}</span>
+      <span className="line-clamp-2 text-[14px] font-medium">{item.title}</span>
       <span className="text-[12px] text-muted tabular-nums">
         {total ? `${unit} ${item.index} sur ${total}` : item.caption}
       </span>

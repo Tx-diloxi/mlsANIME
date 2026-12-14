@@ -34,7 +34,7 @@ function LibraryPage() {
       <h1 className="text-[34px]">Bibliothèque</h1>
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-semibold">Favoris</h2>
+        <h2 className="text-[20px] font-medium">Favoris</h2>
         {favoriteList.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7">
             {favoriteList.map((anime) => (
@@ -50,7 +50,7 @@ function LibraryPage() {
 
       {resume.length ? (
         <section className="space-y-4">
-          <h2 className="text-[20px] font-semibold">Où tu en es</h2>
+          <h2 className="text-[20px] font-medium">Où tu en es</h2>
           <div className="flex flex-wrap gap-2">
             {resume.slice(0, 12).map((p) => (
               <SeriesRing key={p.key} item={p} />
@@ -60,7 +60,7 @@ function LibraryPage() {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-semibold">Reprendre la lecture</h2>
+        <h2 className="text-[20px] font-medium">Reprendre la lecture</h2>
         {resume.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7">
             {resume.map((item) => (
@@ -78,7 +78,7 @@ function LibraryPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-semibold">Historique</h2>
+        <h2 className="text-[20px] font-medium">Historique</h2>
         {history.length ? (
           <ul className="grid gap-x-8 md:grid-cols-2">
             {history.map((p) => (

@@ -61,7 +61,7 @@ function PlanningPage() {
               aria-selected={i === index}
               onClick={() => setPicked(i)}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
                 i === index ? "bg-fg text-bg" : "bg-fill text-muted hover:bg-fill-hover hover:text-fg",
               )}
             >
@@ -91,7 +91,7 @@ function PlanningPage() {
                     className="aspect-[2/3] w-12 shrink-0 rounded-lg"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-semibold">{item.title}</span>
+                    <span className="block truncate text-[17px] font-medium">{item.title}</span>
                     <span className="block truncate text-[14px] text-muted">
                       {item.label} · {item.lang === "dub" ? "VF" : "VOSTFR"}
                     </span>

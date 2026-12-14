@@ -120,14 +120,14 @@ h3 {
 h1 {
   line-height: 1.1;
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 h2,
 h3 {
   line-height: 1.12;
   letter-spacing: -0.003em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 p {

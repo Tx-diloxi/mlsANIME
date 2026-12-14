@@ -32,7 +32,7 @@ export function ResumeBar() {
           className="size-11 shrink-0 rounded-lg bg-elevated object-cover"
         />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold">{last.title}</span>
+          <span className="block truncate text-[14px] font-medium">{last.title}</span>
           <span className="block truncate text-[14px] text-muted">
             {last.meta}
           </span>

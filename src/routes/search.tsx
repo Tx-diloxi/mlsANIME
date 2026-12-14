@@ -91,14 +91,14 @@ function SearchPage() {
         </div>
       ) : (
         <div className="mt-10">
-          <h2 className="mb-4 text-[20px] font-semibold">Parcourir par ambiance</h2>
+          <h2 className="mb-4 text-[20px] font-medium">Parcourir par ambiance</h2>
           <MoodTiles active={genre} onPick={setGenre} />
         </div>
       )}
 
       {!searching && genre ? (
         <div className="mt-10">
-          <h2 className="mb-5 text-[20px] font-semibold">
+          <h2 className="mb-5 text-[20px] font-medium">
             {MOODS.find((m) => m.genre === genre)?.label ?? genre}
           </h2>
           {byGenre.isLoading ? <GridSkeleton /> : null}
@@ -115,7 +115,7 @@ function SearchPage() {
 
       {!searching && !genre ? (
         <div className="mt-10">
-          <h2 className="mb-5 text-[20px] font-semibold">Catalogue</h2>
+          <h2 className="mb-5 text-[20px] font-medium">Catalogue</h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}
           {catalogue.isError ? (
             <p className="text-sm text-muted">Impossible de charger le catalogue</p>

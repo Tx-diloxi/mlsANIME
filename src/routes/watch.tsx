@@ -51,6 +51,14 @@ function WatchPage() {
   const sources = streams.data ?? [];
   const active = sources[pick];
 
+  // Les sources arrivent : on reprend celle qui avait servi la dernière fois pour cet anime.
+  useEffect(() => {
+    if (!parsed || !streams.data?.length) return;
+    const host = useLibraryStore.getState().sources[parsed.slug];
+    const preferred = streams.data.findIndex((src) => src.host === host);
+    if (preferred > 0) setPick(preferred);
+  }, [streams.data, parsed]);
+
   useEffect(() => {
     setCountdown(false);
     setPick(0);
@@ -61,6 +69,7 @@ function WatchPage() {
   const saved = useLibraryStore((s) => s.progress[id]);
   const setLang = useLibraryStore((s) => s.setLang);
   const markStarted = useLibraryStore((s) => s.markStarted);
+  const rememberSource = useLibraryStore((s) => s.rememberSource);
   const seen = useLibraryStore((s) => (parsed ? seenIndex(s.progress, parsed.slug, parsed.base) : 0));
   const [countdown, setCountdown] = useState(false);
 
@@ -178,7 +187,9 @@ function WatchPage() {
                 value={pick}
                 onChange={(event) => {
                   setPlayerError(null);
-                  setPick(Number(event.target.value));
+                  const chosen = Number(event.target.value);
+                  setPick(chosen);
+                  rememberSource(parsed.slug, sources[chosen].host);
                 }}
                 className="h-11 rounded-lg bg-elevated px-3 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
               >
@@ -225,7 +236,7 @@ function WatchPage() {
         {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-2xl md:mx-0" /> : null}
         {list.length > 1 ? (
           <div className="px-4 pb-8 md:px-0">
-            <h2 className="mb-3 text-[20px] font-semibold">Épisodes</h2>
+            <h2 className="mb-3 text-[20px] font-medium">Épisodes</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2">
               {list.map((ep) => {
                 const isSeen = (parseEpisodeId(ep.id)?.index ?? 0) < seen;
@@ -238,7 +249,7 @@ function WatchPage() {
                     className={cn(
                       "flex h-11 items-center justify-center rounded-xl text-sm transition-colors active:scale-[0.96]",
                       ep.id === id
-                        ? "bg-accent font-semibold text-accent-fg"
+                        ? "bg-accent font-medium text-accent-fg"
                         : isSeen
                           ? "bg-success/15 text-success hover:bg-success/25"
                           : "bg-fill text-fg hover:bg-fill-hover",

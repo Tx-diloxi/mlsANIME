@@ -1,7 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Heart, Play } from "lucide-react";
+import { Check, Heart, RotateCcw, Play } from "lucide-react";
 import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -52,8 +52,10 @@ function AnimePage() {
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const progress = useLibraryStore((s) => s.progress);
   const reading = useLibraryStore((s) => s.reading);
+  const moveCursor = useLibraryStore((s) => s.moveCursor);
 
   const hydrated = useHydrated();
+  const [expanded, setExpanded] = useState(false);
 
   const list = useMemo(
     () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
@@ -115,7 +117,11 @@ function AnimePage() {
           src={data.banner}
           alt=""
           referrerPolicy="no-referrer"
-          className="size-full scale-110 object-cover opacity-60 blur-2xl saturate-150"
+          className={cn(
+            "size-full object-cover",
+            // Une vraie bannière reste nette ; une affiche portrait est floutée pour servir de fond.
+            data.banner !== data.image ? "object-top opacity-80" : "scale-110 opacity-60 blur-2xl saturate-150",
+          )}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-transparent" />
       </div>
@@ -129,9 +135,23 @@ function AnimePage() {
         />
         <div className="relative min-w-0 self-end">
           <h1 className="text-[34px] md:text-[40px]">{data.title}</h1>
-          <p className="mt-3 line-clamp-5 max-w-2xl text-[14px] leading-relaxed text-muted">
+          <p
+            className={cn(
+              "mt-3 max-w-2xl text-[14px] leading-relaxed text-muted",
+              !expanded && "line-clamp-3",
+            )}
+          >
             {data.description}
           </p>
+          {data.description.length > 180 ? (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-1 min-h-11 text-[14px] font-medium text-accent"
+            >
+              {expanded ? "Réduire" : "Lire la suite"}
+            </button>
+          ) : null}
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {scanTarget?.chapter != null && season ? (
               <Button asChild>
@@ -180,7 +200,7 @@ function AnimePage() {
                 type="button"
                 onClick={() => void navigate({ search: { season: s.base }, replace: true })}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+                  "inline-flex min-h-11 items-center rounded-full px-5 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
                   s.base === season?.base
                     ? "bg-fg text-bg"
                     : "bg-fill text-muted hover:bg-fill-hover hover:text-fg",
@@ -224,7 +244,7 @@ function AnimePage() {
                   className={cn(
                     "flex h-11 items-center justify-center rounded-xl text-sm tabular-nums transition-colors active:scale-[0.96]",
                     read?.chapter === c.number
-                      ? "bg-accent font-semibold text-accent-fg"
+                      ? "bg-accent font-medium text-accent-fg"
                       : read && c.number < read.max
                         ? "bg-success/15 text-success hover:bg-success/25"
                         : "bg-fill text-fg hover:bg-fill-hover",
@@ -238,16 +258,16 @@ function AnimePage() {
         ) : null}
 
         <ul className={cn("grid gap-x-8 md:grid-cols-2", isScan && "hidden")}>
-          {list.map((ep) => {
+          {list.map((ep, i) => {
             const p = hydrated ? progress[ep.id] : undefined;
             const isSeen = hydrated && (parseEpisodeId(ep.id)?.index ?? 0) < seen;
             const isLast = hydrated && last?.episodeId === ep.id;
             return (
-              <li key={ep.id} className="border-b border-border">
+              <li key={ep.id} className="flex items-center border-b border-border">
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-14 items-center gap-4 px-4 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
+                  className="flex min-h-14 min-w-0 flex-1 items-center gap-4 px-4 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
                 >
                   <span className="w-8 text-right text-sm tabular-nums text-subtle">
                     {ep.label}
@@ -271,6 +291,29 @@ function AnimePage() {
                     <Check className="size-5 text-success" aria-label="Vu" />
                   ) : null}
                 </Link>
+                {hydrated && anime.data ? (
+                  <button
+                    type="button"
+                    aria-label={isSeen ? `Revoir à partir de l’épisode ${ep.label}` : `Marquer vu jusqu’à l’épisode ${ep.label}`}
+                    title={isSeen ? "Revoir à partir d’ici" : "Marquer vu jusqu’ici"}
+                    onClick={() => {
+                      // Vu jusqu'ici : le repère passe à l'épisode suivant. Revoir : il revient sur celui-ci.
+                      const target = isSeen ? ep : list[i + 1];
+                      if (!target) return;
+                      moveCursor({
+                        episodeId: target.id,
+                        slug,
+                        animeTitle: anime.data.title,
+                        image: anime.data.image,
+                        label: target.label,
+                        lang,
+                      });
+                    }}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-fill hover:text-fg"
+                  >
+                    {isSeen ? <RotateCcw className="size-5" /> : <Check className="size-5" />}
+                  </button>
+                ) : null}
               </li>
             );
           })}

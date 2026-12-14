@@ -11,7 +11,7 @@ export function LangToggle({ lang, onChange }: { lang: Lang; onChange: (l: Lang)
           aria-pressed={lang === value}
           onClick={() => onChange(value)}
           className={cn(
-            "h-11 rounded-lg px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+            "h-11 rounded-lg px-5 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
             lang === value
               ? "bg-seg-on text-seg-on-fg shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
               : "text-muted hover:text-fg",

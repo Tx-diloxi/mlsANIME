@@ -4,6 +4,7 @@ import { Download, FileUp, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { parseAnimeSamaBackup } from "@/lib/anime/import-anime-sama";
+import { buildBackup, parseBackup } from "@/lib/anime/backup";
 import type { Lang } from "@/lib/anime/types";
 import { useSettingsStore, type Theme } from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -55,7 +56,7 @@ function Segmented<T extends string>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-10 min-w-11 rounded-lg px-4 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+            "h-10 min-w-11 rounded-lg px-4 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
             value === option.value
               ? "bg-seg-on text-seg-on-fg shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
               : "text-muted hover:text-fg",
@@ -139,6 +140,31 @@ function ConfirmButton({
 }
 
 /** Importe la sauvegarde « Mon compte » d'anime-sama : favoris, watchlist et historique. Rien n'est écrasé, tout s'ajoute. */
+function ExportRow() {
+  const download = () => {
+    const { favorites, progress, reading } = useLibraryStore.getState();
+    const url = URL.createObjectURL(
+      new Blob([buildBackup({ favorites, progress, reading })], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mlsanime_sauvegarde_${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <Row
+      label="Exporter ma bibliothèque"
+      hint="Télécharge un fichier avec tes favoris, ta progression et tes scans. Réimporte-le ici pour tout retrouver."
+    >
+      <Button variant="outline" onClick={download}>
+        <Download className="size-5" />
+        Exporter
+      </Button>
+    </Row>
+  );
+}
+
 function ImportRow() {
   const input = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -146,7 +172,16 @@ function ImportRow() {
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const result = parseAnimeSamaBackup(await file.text());
+      const text = await file.text();
+      const own = parseBackup(text);
+      const result = own
+        ? {
+            favorites: Object.values(own.favorites),
+            history: Object.values(own.progress),
+            reading: Object.values(own.reading),
+            skipped: 0,
+          }
+        : parseAnimeSamaBackup(text);
       const store = useLibraryStore.getState();
       const favorites = { ...store.favorites };
       let added = 0;
@@ -185,7 +220,7 @@ function ImportRow() {
   return (
     <Row
       label="Importer depuis anime-sama"
-      hint="Choisis le fichier anime-sama_sauvegarde.json exporté depuis ton profil : favoris, watchlist et historique."
+      hint="Choisis le fichier exporté depuis ton profil anime-sama, ou une sauvegarde mlsANIME : favoris, watchlist, historique et scans."
     >
       <input
         ref={input}
@@ -281,6 +316,8 @@ function SettingsPage() {
   const setTheme = useSettingsStore((s) => s.setTheme);
   const heroAutoplay = useSettingsStore((s) => s.heroAutoplay);
   const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
+  const autoSkipIntro = useSettingsStore((s) => s.autoSkipIntro);
+  const setAutoSkipIntro = useSettingsStore((s) => s.setAutoSkipIntro);
   const lang = useLibraryStore((s) => s.lang);
   const setLang = useLibraryStore((s) => s.setLang);
   const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
@@ -305,9 +342,16 @@ function SettingsPage() {
         <Row label="Langue par défaut" hint="Appliquée aux listes d’épisodes et au lecteur.">
           <Segmented label="Langue par défaut" value={lang} options={LANGS} onChange={setLang} />
         </Row>
+        <Row
+          label="Passer le générique automatiquement"
+          hint="Saute 1 min 25 au début d’un épisode. Ne fonctionne qu’avec les lecteurs directs, pas avec les lecteurs intégrés."
+        >
+          <Switch label="Passer le générique automatiquement" checked={autoSkipIntro} onChange={setAutoSkipIntro} />
+        </Row>
       </Group>
 
       <Group title="Bibliothèque">
+        <ExportRow />
         <ImportRow />
         <Row
           label="Historique de lecture"

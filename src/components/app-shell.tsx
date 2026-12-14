@@ -14,6 +14,10 @@ export function AppShell() {
   useEffect(() => {
     void useLibraryStore.persist.rehydrate();
     void useSettingsStore.persist.rehydrate();
+    // Hors ligne : seulement en production, pour ne pas figer les fichiers du serveur de développement.
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
   }, []);
 
   return (

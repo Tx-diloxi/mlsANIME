@@ -11,6 +11,8 @@ import { RecapCard, ResumeCard } from "@/components/home-cards";
 import { fetchHome } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems } from "@/lib/anime/resume";
+import { useTodayFollowed } from "@/lib/use-today";
+import { useHydrated } from "@/lib/use-hydrated";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -21,6 +23,8 @@ function Home() {
   const home = useQuery({ queryKey: ["home"], queryFn: () => fetchHome() });
   const progress = useLibraryStore((s) => s.progress);
   const reading = useLibraryStore((s) => s.reading);
+  const today = useTodayFollowed();
+  const hydrated = useHydrated();
   const resume = useMemo(() => resumeItems(progress, reading).slice(0, 12), [progress, reading]);
 
   // Les cartes éditoriales n'acceptent que de vraies bannières : une affiche portrait y serait rognée.
@@ -39,9 +43,15 @@ function Home() {
 
   return (
     <div className="space-y-10 pt-8 max-md:pt-4">
-      <h1 className="px-[var(--gutter)] text-[34px]">{resume.length ? "Bon retour" : "À découvrir"}</h1>
+      <h1 className="px-[var(--gutter)] text-[34px]">À découvrir</h1>
 
-      {resume[0] ? <ResumeCard item={resume[0]} /> : null}
+      {resume[0] ? (
+        <ResumeCard item={resume[0]} />
+      ) : hydrated ? (
+        <p className="px-[var(--gutter)] text-[17px] text-muted">
+          Ouvre un anime pour le suivre : ta progression et ce que tu reprends apparaissent ici.
+        </p>
+      ) : null}
 
       {featured.length ? (
         <Hero items={featured} />
@@ -52,9 +62,24 @@ function Home() {
         </div>
       ) : null}
 
+      {today.length ? (
+        <section className="space-y-2">
+          <h2 className="px-[var(--gutter)] text-[20px] font-medium">Sort aujourd’hui</h2>
+          <Rail label="Sort aujourd’hui">
+            {today.map((item) => (
+              <AnimeCard
+                key={`${item.slug}-${item.time}-${item.lang}`}
+                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                caption={`${item.label} · ${item.time}`}
+              />
+            ))}
+          </Rail>
+        </section>
+      ) : null}
+
       {resume.length > 1 ? (
         <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[20px] font-semibold">Tes animes en cours</h2>
+          <h2 className="px-[var(--gutter)] text-[20px] font-medium">Tes animes en cours</h2>
           <Rail label="Tes animes en cours">
             {resume.slice(1).map((item) => (
               <AnimeCard
