@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { MobileHeader, MobileNav, Sidebar } from "@/components/sidebar";
+import { CommandPalette } from "@/components/command-palette";
 import { ResumeBar } from "@/components/resume-bar";
 import { ThemeSync } from "@/components/theme-sync";
 import { useLibraryStore } from "@/lib/anime/library-store";
@@ -30,6 +31,7 @@ export function AppShell() {
         <MobileNav />
       </div>
       <ResumeBar />
+      <CommandPalette />
     </div>
   );
 }

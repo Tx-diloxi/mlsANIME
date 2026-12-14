@@ -1,12 +1,22 @@
 import { useState, type FormEvent } from "react";
-import { Heart, Home, LayoutGrid, Library, Search, Settings, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  Heart,
+  Home,
+  LayoutGrid,
+  Library,
+  Search,
+  Settings,
+  type LucideIcon,
+} from "lucide-react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { cn } from "@/lib/utils";
 
-const NAV: { to: "/" | "/search" | "/library" | "/settings"; label: string; icon: LucideIcon }[] = [
+const NAV: { to: "/" | "/search" | "/planning" | "/library" | "/settings"; label: string; icon: LucideIcon }[] = [
   { to: "/", label: "À découvrir", icon: Home },
   { to: "/search", label: "Explorer", icon: LayoutGrid },
+  { to: "/planning", label: "Planning", icon: CalendarDays },
   { to: "/library", label: "Bibliothèque", icon: Library },
   { to: "/settings", label: "Réglages", icon: Settings },
 ];
@@ -113,7 +123,7 @@ export function MobileHeader() {
 export function MobileNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav className="glass grid shrink-0 grid-cols-4 border-t border-border px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+    <nav className="glass grid shrink-0 grid-cols-5 border-t border-border px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
       {NAV.map(({ to, label, icon: Icon }) => {
         const active = pathname === to;
         return (

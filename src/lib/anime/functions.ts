@@ -47,3 +47,15 @@ export const fetchScans = createServerFn({ method: "GET" })
     const { getScanBook } = await import("./anime-sama.server");
     return getScanBook(data.slug, data.base);
   });
+
+export const fetchPlanning = createServerFn({ method: "GET" }).handler(async () => {
+  const { getPlanning } = await import("./anime-sama.server");
+  return getPlanning();
+});
+
+export const fetchGenre = createServerFn({ method: "GET" })
+  .validator((data: { genre: string }) => data)
+  .handler(async ({ data }) => {
+    const { getByGenre } = await import("./anime-sama.server");
+    return getByGenre(data.genre);
+  });

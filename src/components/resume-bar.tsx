@@ -6,7 +6,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Barre flottante façon lecteur d'Apple Musique : le dernier épisode commencé, sa progression
- * et un bouton pour reprendre. Masquée sur la page de lecture et tant qu'il n'y a rien à reprendre.
+ * et un bouton pour reprendre. Masquée sur la lecture, sur l'accueil (qui a sa propre carte) et tant qu'il n'y a rien à reprendre.
  */
 export function ResumeBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -14,7 +14,7 @@ export function ResumeBar() {
   const hydrated = useHydrated();
   const last = useMemo(() => continueWatching(progress)[0], [progress]);
 
-  if (!hydrated || !last || pathname === "/watch") return null;
+  if (!hydrated || !last || pathname === "/watch" || pathname === "/") return null;
   const ratio = last.duration > 0 ? Math.min(1, last.time / last.duration) : 0;
 
   return (

@@ -2,6 +2,7 @@ import { POPULAR } from "./popular";
 import { parseEpisodeId } from "./format";
 import { SITE } from "./site";
 import type {
+  PlanningDay,
   AnimeCard,
   AnimeDetails,
   CataloguePage,
@@ -683,4 +684,50 @@ export async function resolveStreams(id: string, lang: Lang): Promise<StreamSour
     }
   });
   return [...direct, ...embeds];
+}
+
+/* ───────────────────────────── planning et genres ───────────────────────────── */
+
+export async function getPlanning(): Promise<PlanningDay[]> {
+  return cached("planning", 10 * 60_000, async () => {
+    const res = await getText(`${SITE}/planning/`);
+    const days: PlanningDay[] = [];
+    const dayRe = /<div id="(\d)" class="selectedRow([^"]*)">([\s\S]*?)(?=<div id="\d" class="selectedRow|$)/g;
+    let m: RegExpExecArray | null;
+    while ((m = dayRe.exec(res.text))) {
+      const block = m[3];
+      const name = cleanText(block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1]);
+      const date = cleanText(block.match(/<p[^>]*>(\d{1,2}\/\d{1,2})<\/p>/i)?.[1]);
+      const items: PlanningDay["items"] = [];
+      const cardRe = /<div class="as-carte as-carte-anime planning-card[^"]*"([^>]*)>([\s\S]*?)<span class="as-carte-temps">([^<]*)<\/span>/g;
+      let c: RegExpExecArray | null;
+      while ((c = cardRe.exec(block))) {
+        const attrs = c[1];
+        const slug = attrs.match(/data-url="\/catalogue\/([^/"]+)/)?.[1];
+        if (!slug) continue;
+        const nom = cleanText(attrs.match(/data-nom="([^"]*)"/)?.[1]);
+        const lang = /planning-card[^"]*\bVF\b/.test(c[0]) ? "dub" : "sub";
+        const label = cleanText([...c[2].matchAll(/<span>([^<]+)<\/span>/g)].pop()?.[1]).replace(/\s+/g, " ");
+        items.push({
+          slug,
+          title: nom || titleFromSlug(slug),
+          image: thumb(slug),
+          time: cleanText(c[3]),
+          label,
+          lang,
+        });
+      }
+      days.push({ name, date, today: /pl-aujourdhui/.test(m[2]), items });
+    }
+    return days;
+  });
+}
+
+export async function getByGenre(genre: string): Promise<AnimeCard[]> {
+  const g = genre.trim().slice(0, 40);
+  if (!g) return [];
+  return cached(`genre:${g}`, 10 * 60_000, async () => {
+    const res = await getText(`${SITE}/catalogue/?genre%5B%5D=${encodeURIComponent(g)}`);
+    return parseCards(res.text).slice(0, 48);
+  });
 }

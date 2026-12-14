@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { AnimeCard } from "@/components/anime-card";
 import { Button } from "@/components/ui/button";
+import { SeriesRing } from "@/components/progress-ring";
 import { continueWatching, useLibraryStore } from "@/lib/anime/library-store";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -45,6 +46,17 @@ function LibraryPage() {
         )}
       </section>
 
+      {resume.length ? (
+        <section className="space-y-4">
+          <h2 className="text-[20px] font-semibold">Où tu en es</h2>
+          <div className="flex flex-wrap gap-2">
+            {resume.slice(0, 12).map((p) => (
+              <SeriesRing key={p.episodeId} entry={p} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section className="space-y-4">
         <h2 className="text-[20px] font-semibold">Reprendre la lecture</h2>
         {resume.length ? (
@@ -55,7 +67,7 @@ function LibraryPage() {
                 anime={{ slug: p.slug, title: p.animeTitle, image: p.image, banner: p.image }}
                 watch={{ id: p.episodeId, lang: p.lang }}
                 caption={`Épisode ${p.label}`}
-                progress={p.time / p.duration}
+                progress={p.duration > 0 ? p.time / p.duration : undefined}
                 fluid
               />
             ))}

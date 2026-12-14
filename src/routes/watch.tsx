@@ -9,6 +9,8 @@ import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { useLibraryStore } from "@/lib/anime/library-store";
+import { episodeState, seenIndex } from "@/lib/anime/progress";
+import { cn } from "@/lib/utils";
 import type { Lang } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/watch")({
@@ -57,6 +59,9 @@ function WatchPage() {
   const saveProgress = useLibraryStore((s) => s.saveProgress);
   const saved = useLibraryStore((s) => s.progress[id]);
   const setLang = useLibraryStore((s) => s.setLang);
+  const markStarted = useLibraryStore((s) => s.markStarted);
+  const progress = useLibraryStore((s) => s.progress);
+  const [upNext, setUpNext] = useState<number | null>(null);
 
   const list = useMemo(
     () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
@@ -69,6 +74,36 @@ function WatchPage() {
 
   const goTo = (episodeId: string) =>
     void navigate({ to: "/watch", search: { id: episodeId, lang } });
+
+  // Ouvrir un épisode suffit à le noter : les lecteurs intégrés ne donnent pas de position.
+  const seriesTitle = anime.data?.title;
+  const seriesImage = anime.data?.image ?? "";
+  const episodeLabel = current?.label;
+  useEffect(() => {
+    if (!parsed || !seriesTitle) return;
+    markStarted({
+      episodeId: id,
+      slug: parsed.slug,
+      animeTitle: seriesTitle,
+      image: seriesImage,
+      label: episodeLabel ?? String(parsed.index),
+      lang,
+    });
+  }, [id, lang, parsed, seriesTitle, seriesImage, episodeLabel, markStarted]);
+
+  // Compte à rebours avant l'épisode suivant quand une vidéo directe se termine.
+  useEffect(() => {
+    if (upNext === null) return;
+    if (upNext <= 0) {
+      setUpNext(null);
+      if (next) goTo(next.id);
+      return;
+    }
+    const timer = window.setTimeout(() => setUpNext(upNext - 1), 1000);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upNext]);
+  useEffect(() => setUpNext(null), [id]);
 
   if (!parsed) {
     return (
@@ -113,7 +148,7 @@ function WatchPage() {
               });
             }}
             onEnded={() => {
-              if (next) goTo(next.id);
+              if (next) setUpNext(10);
             }}
             onError={(message) => {
               // Un lecteur en échec : on bascule sur le suivant avant d'abandonner.
@@ -143,24 +178,37 @@ function WatchPage() {
           </div>
         ) : null}
 
+        {upNext !== null && next ? (
+          <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 md:mx-0">
+            <p className="text-[14px]">
+              Épisode suivant dans <span className="tabular-nums">{upNext}</span> s
+            </p>
+            <Button variant="subtle" onClick={() => setUpNext(null)}>
+              Annuler
+            </Button>
+          </div>
+        ) : null}
+
         <div className="px-4 py-5 md:px-0">
           <p className="text-[14px] font-medium text-muted">{active?.host ?? " "}</p>
           {sources.length > 1 ? (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {sources.map((src, i) => (
-                <Button
-                  key={src.url}
-                  variant={i === pick ? "accent" : "subtle"}
-                  onClick={() => {
-                    setPlayerError(null);
-                    setPick(i);
-                  }}
-                >
-                  {src.host}
-                  {src.kind === "iframe" ? " (intégré)" : ""}
-                </Button>
-              ))}
-            </div>
+            <label className="mt-2 inline-flex items-center gap-2 text-[14px] text-muted">
+              Source
+              <select
+                value={pick}
+                onChange={(event) => {
+                  setPlayerError(null);
+                  setPick(Number(event.target.value));
+                }}
+                className="h-11 rounded-lg bg-elevated px-3 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+              >
+                {sources.map((src, i) => (
+                  <option key={src.url} value={i}>
+                    {i + 1} sur {sources.length} · {src.host}
+                  </option>
+                ))}
+              </select>
+            </label>
           ) : null}
           <h1 className="mt-1 text-[28px]">
             <Link
@@ -199,21 +247,30 @@ function WatchPage() {
           <div className="px-4 pb-8 md:px-0">
             <h2 className="mb-3 text-[20px] font-semibold">Épisodes</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2">
-              {list.map((ep) => (
-                <Link
-                  key={ep.id}
-                  to="/watch"
-                  search={{ id: ep.id, lang }}
-                  aria-current={ep.id === id ? "true" : undefined}
-                  className={
-                    ep.id === id
-                      ? "flex h-11 items-center justify-center rounded-xl bg-accent text-sm font-semibold text-accent-fg"
-                      : "flex h-11 items-center justify-center rounded-xl bg-fill text-sm text-muted transition-colors hover:bg-fill-hover hover:text-fg active:scale-[0.96]"
-                  }
-                >
-                  {ep.label}
-                </Link>
-              ))}
+              {list.map((ep) => {
+                const state = episodeState(
+                  parseEpisodeId(ep.id)?.index ?? 0,
+                  seenIndex(progress, parsed.slug, parsed.base),
+                );
+                return (
+                  <Link
+                    key={ep.id}
+                    to="/watch"
+                    search={{ id: ep.id, lang }}
+                    aria-current={ep.id === id ? "true" : undefined}
+                    className={cn(
+                      "flex h-11 items-center justify-center rounded-xl text-sm transition-colors active:scale-[0.96]",
+                      ep.id === id
+                        ? "bg-accent font-semibold text-accent-fg"
+                        : state === "seen"
+                          ? "bg-elevated text-muted hover:bg-hover"
+                          : "bg-fill text-fg hover:bg-fill-hover",
+                    )}
+                  >
+                    {ep.label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         ) : null}

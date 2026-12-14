@@ -7,6 +7,7 @@ import { Rail } from "@/components/rail";
 import { SectionRow } from "@/components/section-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { RecapCard, ResumeCard } from "@/components/home-cards";
 import { fetchHome } from "@/lib/anime/functions";
 import { continueWatching, useLibraryStore } from "@/lib/anime/library-store";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
@@ -36,7 +37,9 @@ function Home() {
 
   return (
     <div className="space-y-10 pt-8 max-md:pt-4">
-      <h1 className="px-[var(--gutter)] text-[34px]">À découvrir</h1>
+      <h1 className="px-[var(--gutter)] text-[34px]">{resume.length ? "Bon retour" : "À découvrir"}</h1>
+
+      {resume[0] ? <ResumeCard entry={resume[0]} /> : null}
 
       {featured.length ? (
         <Hero items={featured} />
@@ -47,17 +50,17 @@ function Home() {
         </div>
       ) : null}
 
-      {resume.length ? (
+      {resume.length > 1 ? (
         <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[20px] font-semibold">Reprendre la lecture</h2>
-          <Rail label="Reprendre la lecture">
-            {resume.map((p) => (
+          <h2 className="px-[var(--gutter)] text-[20px] font-semibold">Tes animes en cours</h2>
+          <Rail label="Tes animes en cours">
+            {resume.slice(1).map((p) => (
               <AnimeCard
                 key={p.episodeId}
                 anime={{ slug: p.slug, title: p.animeTitle, image: p.image, banner: p.image }}
                 watch={{ id: p.episodeId, lang: p.lang }}
                 caption={`Épisode ${p.label}`}
-                progress={p.time / p.duration}
+                progress={p.duration > 0 ? p.time / p.duration : undefined}
               />
             ))}
           </Rail>
@@ -81,6 +84,8 @@ function Home() {
       {home.data?.map((section) => (
         <SectionRow key={section.id} section={section} />
       ))}
+
+      <RecapCard />
     </div>
   );
 }

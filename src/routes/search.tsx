@@ -6,7 +6,8 @@ import { AnimeCard } from "@/components/anime-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchCatalogue, fetchSearch } from "@/lib/anime/functions";
+import { fetchCatalogue, fetchGenre, fetchSearch } from "@/lib/anime/functions";
+import { MOODS, MoodTiles } from "@/components/mood-tiles";
 import { useDebounced } from "@/lib/use-debounced";
 
 export const Route = createFileRoute("/search")({
@@ -27,6 +28,7 @@ function SearchPage() {
   useEffect(() => {
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, []);
+  const [genre, setGenre] = useState("");
   const debounced = useDebounced(query, 350);
   const searching = debounced.trim().length > 1;
 
@@ -36,12 +38,18 @@ function SearchPage() {
     enabled: searching,
   });
 
+  const byGenre = useQuery({
+    queryKey: ["genre", genre],
+    queryFn: () => fetchGenre({ data: { genre } }),
+    enabled: !searching && Boolean(genre),
+  });
+
   const catalogue = useInfiniteQuery({
     queryKey: ["catalogue"],
     initialPageParam: 1,
     queryFn: ({ pageParam }) => fetchCatalogue({ data: { page: pageParam } }),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
-    enabled: !searching,
+    enabled: !searching && !genre,
   });
 
   return (
@@ -82,6 +90,30 @@ function SearchPage() {
         </div>
       ) : (
         <div className="mt-10">
+          <h2 className="mb-4 text-[20px] font-semibold">Parcourir par ambiance</h2>
+          <MoodTiles active={genre} onPick={setGenre} />
+        </div>
+      )}
+
+      {!searching && genre ? (
+        <div className="mt-10">
+          <h2 className="mb-5 text-[20px] font-semibold">
+            {MOODS.find((m) => m.genre === genre)?.label ?? genre}
+          </h2>
+          {byGenre.isLoading ? <GridSkeleton /> : null}
+          {byGenre.isError ? (
+            <p className="text-sm text-muted">Impossible de charger ce genre</p>
+          ) : null}
+          <div className={GRID}>
+            {byGenre.data?.map((anime) => (
+              <AnimeCard key={anime.slug} anime={anime} fluid />
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {!searching && !genre ? (
+        <div className="mt-10">
           <h2 className="mb-5 text-[20px] font-semibold">Catalogue</h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}
           {catalogue.isError ? (
@@ -105,7 +137,7 @@ function SearchPage() {
             </Button>
           ) : null}
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

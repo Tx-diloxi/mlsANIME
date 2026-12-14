@@ -1,12 +1,14 @@
 import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Check, Heart } from "lucide-react";
+import { Check, Heart, Play } from "lucide-react";
 import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
+import { parseEpisodeId } from "@/lib/anime/format";
+import { episodeState, seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -81,6 +83,22 @@ function AnimePage() {
 
   const data = anime.data;
 
+  // Dernier épisode ouvert de cette série : c'est lui que le bouton principal reprend.
+  const last = hydrated
+    ? Object.values(progress)
+        .filter((p) => p.slug === slug)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0]
+    : undefined;
+  const lastParsed = last ? parseEpisodeId(last.episodeId) : null;
+  const lastSeason = lastParsed ? seasons.find((s) => s.base === lastParsed.base) : undefined;
+  const seen = season && hydrated ? seenIndex(progress, slug, season.base) : 0;
+  const firstEpisode = list[0];
+  const playTarget = last
+    ? { id: last.episodeId, lang: last.lang, text: `Reprendre ${lastSeason ? `${lastSeason.label} · ` : ""}E${last.label}` }
+    : firstEpisode
+      ? { id: firstEpisode.id, lang, text: "Lire l’épisode 1" }
+      : null;
+
   return (
     <div>
       <div className="relative h-80 overflow-hidden max-md:h-52">
@@ -106,6 +124,14 @@ function AnimePage() {
             {data.description}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            {playTarget ? (
+              <Button asChild>
+                <Link to="/watch" search={{ id: playTarget.id, lang: playTarget.lang }}>
+                  <Play className="size-4 fill-current" />
+                  {playTarget.text}
+                </Link>
+              </Button>
+            ) : null}
             <Button
               variant={hydrated && favorite ? "accent" : "outline"}
               onClick={() =>
@@ -187,7 +213,8 @@ function AnimePage() {
         <ul className={cn("grid gap-x-8 md:grid-cols-2", isScan && "hidden")}>
           {list.map((ep) => {
             const p = hydrated ? progress[ep.id] : undefined;
-            const done = p && p.duration > 0 && p.time >= p.duration * 0.95;
+            const state = hydrated ? episodeState(parseEpisodeId(ep.id)?.index ?? 0, seen) : "todo";
+            const isLast = hydrated && last?.episodeId === ep.id;
             return (
               <li key={ep.id} className="border-b border-border">
                 <Link
@@ -199,8 +226,10 @@ function AnimePage() {
                     {ep.label}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{ep.title}</span>
-                    {p && !done && p.duration > 0 ? (
+                    <span className={cn("block truncate text-sm font-medium", state === "seen" && "text-muted")}>
+                      {ep.title}
+                    </span>
+                    {p && p.duration > 0 && p.time < p.duration * 0.95 ? (
                       <span className="mt-1.5 block h-1 w-full max-w-48 overflow-hidden rounded-full bg-fill-hover">
                         <span
                           className="block h-full bg-fg"
@@ -209,7 +238,11 @@ function AnimePage() {
                       </span>
                     ) : null}
                   </span>
-                  {done ? <Check className="size-5 text-accent" aria-label="Vu" /> : null}
+                  {isLast ? (
+                    <span className="text-[12px] font-medium text-accent">En cours</span>
+                  ) : state === "seen" ? (
+                    <Check className="size-5 text-muted" aria-label="Vu" />
+                  ) : null}
                 </Link>
               </li>
             );

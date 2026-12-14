@@ -21,6 +21,8 @@ type LibraryState = {
   toggleFavorite: (card: AnimeCard) => void;
   isFavorite: (slug: string) => boolean;
   saveProgress: (entry: WatchProgress) => void;
+  /** Note qu'un épisode a été ouvert, même si le lecteur ne donne pas de position (lecteurs intégrés). */
+  markStarted: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
   clearProgress: (episodeId: string) => void;
   setLang: (lang: Lang) => void;
 };
@@ -52,6 +54,18 @@ export const useLibraryStore = create<LibraryState>()(
         }
         set({ progress });
       },
+      markStarted: (entry) =>
+        set((state) => ({
+          progress: {
+            ...state.progress,
+            [entry.episodeId]: {
+              ...entry,
+              time: state.progress[entry.episodeId]?.time ?? 0,
+              duration: state.progress[entry.episodeId]?.duration ?? 0,
+              updatedAt: Date.now(),
+            },
+          },
+        })),
       clearProgress: (episodeId) => {
         const progress = { ...get().progress };
         delete progress[episodeId];
@@ -71,6 +85,7 @@ export function continueWatching(progress: Record<string, WatchProgress>): Watch
     if (!known || p.updatedAt > known.updatedAt) latest.set(p.slug, p);
   }
   return [...latest.values()]
-    .filter((p) => p.duration > 0 && p.time > 10 && p.time < p.duration * 0.95)
+    // Sans position (lecteur intégré, import), l'épisode ouvert compte comme « en cours ».
+    .filter((p) => p.duration === 0 || (p.time > 10 && p.time < p.duration * 0.95))
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }

@@ -61,3 +61,22 @@ export interface CataloguePage {
   page: number;
   hasMore: boolean;
 }
+
+export interface PlanningItem {
+  slug: string;
+  title: string;
+  image: string;
+  /** Heure de sortie, ex. "13h50". */
+  time: string;
+  /** Ex. "Saison 1 · Épisode 11". */
+  label: string;
+  lang: Lang;
+}
+
+export interface PlanningDay {
+  name: string;
+  /** Ex. "14/12". */
+  date: string;
+  today: boolean;
+  items: PlanningItem[];
+}
