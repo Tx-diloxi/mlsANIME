@@ -1,82 +1,107 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette de l'app web Apple Musique : fond #1f1f1f, barre latérale translucide, texte clair. */
-  --color-bg: #1f1f1f;
-  --color-sidebar: rgba(38, 38, 40, 0.72);
-  --color-surface: #2a2a2c;
-  --color-elevated: #333336;
-  --color-hover: #3d3d40;
-  --color-fg: #f2f2f5;
-  --color-muted: #a2a2a8;
-  --color-subtle: #8e8e93;
-  --color-accent: #0a84ff;
-  --color-accent-fg: #ffffff;
-  --color-accent-hover: #409cff;
+  /* Direction « Claude Design » : fond quasi noir, accent rose, cyan pour les scans, verre partout. */
+  --color-bg: #0a0a0d;
+  --color-sidebar: rgba(30, 30, 36, 0.55);
+  --color-surface: #16161b;
+  --color-elevated: #202027;
+  --color-hover: #2b2b33;
+  --color-fg: #f5f5f7;
+  --color-muted: rgba(235, 235, 245, 0.72);
+  --color-subtle: rgba(235, 235, 245, 0.62);
+  --color-accent: #ff6b87;
+  --color-accent-fg: #0a0a0d;
+  --color-accent-hover: #ff8aa0;
+  --color-scan: rgba(255, 255, 255, 0.9);
+  --color-scan-fg: #0a0a0d;
   --color-border: rgba(255, 255, 255, 0.1);
-  --color-fill: rgba(255, 255, 255, 0.1);
-  --color-fill-hover: rgba(255, 255, 255, 0.16);
-  --color-fill-soft: rgba(255, 255, 255, 0.06);
-  --color-seg-on: #636366;
-  --color-seg-on-fg: #ffffff;
-  --color-danger: #ff453a;
-  --color-success: #30d158;
+  --color-fill: rgba(255, 255, 255, 0.12);
+  --color-fill-hover: rgba(255, 255, 255, 0.2);
+  --color-fill-soft: rgba(255, 255, 255, 0.07);
+  --color-seg-on: rgba(255, 255, 255, 0.2);
+  --color-seg-on-fg: #f5f5f7;
+  --color-danger: #ff6b6b;
+  --color-success: #5bdc96;
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI",
+    "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
     system-ui, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display",
+    "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
     "Segoe UI", system-ui, sans-serif;
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 24px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --radius-2xl: 32px;
+  --radius-3xl: 36px;
 }
 
 :root {
-  --shadow-border: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
-  --shadow-border-hover: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-border-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   --motion-quick: 150ms;
   --motion-fast: 300ms;
   --motion-slow: 500ms;
   /* Courbes proches d'un ressort amorti : pas de rebond, arrivée douce. */
   --ease-smooth-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
-  --nav-h: 52px;
-  --sidebar-w: 260px;
+  --nav-h: 56px;
+  --sidebar-w: 272px;
   /* Marge latérale fluide : serrée sur mobile, ample sur grand écran, jamais sous l'encoche. */
   --gutter: max(
-    round(down, clamp(16px, 3.5vw, 88px), 4px),
+    round(down, clamp(16px, 2.4vw, 48px), 4px),
     env(safe-area-inset-left),
     env(safe-area-inset-right)
   );
-  --rail-gap: round(down, clamp(12px, 1.2vw, 24px), 4px);
+  --rail-gap: round(down, clamp(12px, 1.2vw, 20px), 4px);
+}
+
+/* Tablette : barre latérale plus étroite pour laisser la place au contenu. */
+@media (max-width: 1023px) {
+  :root {
+    --sidebar-w: 236px;
+  }
 }
 
 /* Mode clair : choisi dans les réglages, ou suivi depuis l'appareil (voir theme-sync.tsx). */
 :root[data-theme="light"] {
-  --color-bg: #ffffff;
-  --color-sidebar: rgba(245, 245, 247, 0.8);
-  --color-surface: #f5f5f7;
-  --color-elevated: #e8e8ed;
-  --color-hover: #d2d2d7;
-  --color-fg: #1d1d1f;
-  --color-muted: #6e6e73;
-  --color-subtle: #6e6e73;
-  --color-accent: #0071e3;
-  --color-accent-hover: #0077ed;
+  --color-bg: #f4f4f7;
+  --color-sidebar: rgba(255, 255, 255, 0.6);
+  --color-surface: #ffffff;
+  --color-elevated: #e9e9ef;
+  --color-hover: #dcdce4;
+  --color-fg: #15151a;
+  --color-muted: rgba(21, 21, 26, 0.68);
+  --color-subtle: rgba(21, 21, 26, 0.6);
+  --color-accent: #c01f45;
+  --color-accent-fg: #ffffff;
+  --color-accent-hover: #a8193c;
+  --color-scan: #2b2b33;
+  --color-scan-fg: #ffffff;
   --color-border: rgba(0, 0, 0, 0.1);
-  --color-fill: rgba(0, 0, 0, 0.06);
-  --color-fill-hover: rgba(0, 0, 0, 0.1);
+  --color-fill: rgba(0, 0, 0, 0.07);
+  --color-fill-hover: rgba(0, 0, 0, 0.12);
   --color-fill-soft: rgba(0, 0, 0, 0.04);
   --color-seg-on: #ffffff;
-  --color-seg-on-fg: #1d1d1f;
-  --color-danger: #e30000;
+  --color-seg-on-fg: #15151a;
+  --color-danger: #d92d2d;
   --color-success: #1a8f3c;
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 :root[data-theme="light"] .glass {
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.62);
+}
+:root[data-theme="light"] .glass-pane {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    var(--glass-edge),
+    0 12px 40px rgba(20, 20, 40, 0.12);
+}
+:root[data-theme="light"] .glass-thin {
+  background: rgba(255, 255, 255, 0.5);
 }
 :root[data-theme="light"] .poster {
   box-shadow:
@@ -104,8 +129,8 @@ body {
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.43;
+  font-size: 15px;
+  line-height: 1.45;
   letter-spacing: 0;
 }
 
@@ -118,16 +143,16 @@ h3 {
 }
 
 h1 {
-  line-height: 1.1;
-  letter-spacing: 0;
-  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 700;
 }
 
 h2,
 h3 {
   line-height: 1.12;
-  letter-spacing: -0.003em;
-  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 p {
@@ -145,28 +170,61 @@ p {
   }
 }
 
-/* ─────────── Matériaux : verre translucide ─────────── */
+/* ─────────── Matériaux : verre liquide ─────────── */
+/* CSS de base (repli) ; liquidGL remplace le rendu des éléments marqués [data-liquid] quand il est chargé. */
 
 .glass {
-  background: rgba(38, 38, 40, 0.8);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
+  background: rgba(30, 30, 36, 0.55);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    var(--glass-edge),
+    0 12px 40px rgba(0, 0, 0, 0.45);
 }
 
 .glass-thin {
-  background: rgba(255, 255, 255, 0.12);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  backdrop-filter: saturate(180%) blur(16px);
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: var(--glass-edge);
+}
+
+/* Verre posé sur une image (affiche, lecteur) : reste sombre et lisible dans les deux thèmes. */
+.glass-media,
+:root[data-theme="light"] .glass-media {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.glass-pane {
+  background: rgba(30, 30, 36, 0.6);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  box-shadow:
+    var(--glass-edge),
+    0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
+  .glass-media,
+  :root[data-theme="light"] .glass-media {
+    background: rgba(40, 40, 46, 0.85);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass,
+  .glass-pane {
     background: var(--color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .glass-thin {
-    background: rgba(60, 60, 62, 0.92);
+    background: var(--color-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -174,13 +232,15 @@ p {
 
 /* ─────────── Logo ─────────── */
 
-.logo-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: #0a84ff
-    url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cpath d=%22M156 360V240a50 50 0 0 1 100 0V360M256 240a50 50 0 0 1 100 0V360%22 transform=%22translate%280 -30%29%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%2244%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")
-    center / 100% no-repeat;
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.wordmark > span {
+  font-weight: 500;
+  opacity: 0.8;
 }
 
 /* ─────────── Affiches ─────────── */
@@ -195,7 +255,7 @@ p {
 }
 
 .poster-card:hover .poster {
-  transform: scale(1.03);
+  transform: translateY(-2px);
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.4),
     0 22px 44px -12px rgba(0, 0, 0, 0.8);
@@ -233,5 +293,29 @@ p {
   .poster-card:active .poster {
     transition: none;
     transform: none;
+  }
+}
+
+/* Contraste renforcé : fonds quasi opaques et bordures nettes sur le verre, séparateurs plus visibles. */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: rgba(255, 255, 255, 0.4);
+    --color-muted: rgba(245, 245, 247, 0.92);
+    --color-subtle: rgba(245, 245, 247, 0.85);
+  }
+  :root[data-theme="light"] {
+    --color-border: rgba(0, 0, 0, 0.45);
+    --color-muted: rgba(21, 21, 26, 0.9);
+    --color-subtle: rgba(21, 21, 26, 0.85);
+  }
+  .glass,
+  .glass-thin,
+  .glass-pane,
+  .glass-media {
+    background: rgba(24, 24, 30, 0.94);
+    color: #f5f5f7;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
   }
 }

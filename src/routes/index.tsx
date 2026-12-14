@@ -42,8 +42,14 @@ function Home() {
   }, [home.data]);
 
   return (
-    <div className="space-y-10 pt-8 max-md:pt-4">
-      <h1 className="px-[var(--gutter)] text-[34px]">À découvrir</h1>
+    <div className="space-y-10 pt-2 max-md:pt-0">
+      {featured.length ? (
+        <Hero items={featured} />
+      ) : home.isLoading ? (
+        <div className="px-[var(--gutter)]">
+          <Skeleton className="h-[440px] w-full rounded-[36px]" />
+        </div>
+      ) : null}
 
       {resume[0] ? (
         <ResumeCard item={resume[0]} />
@@ -53,23 +59,19 @@ function Home() {
         </p>
       ) : null}
 
-      {featured.length ? (
-        <Hero items={featured} />
-      ) : home.isLoading ? (
-        <div className="flex gap-[var(--rail-gap)] px-[var(--gutter)]">
-          <Skeleton className="aspect-video w-full rounded-xl md:w-1/2" />
-          <Skeleton className="hidden aspect-video w-1/2 rounded-xl md:block" />
-        </div>
-      ) : null}
-
       {today.length ? (
         <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[20px] font-medium">Sort aujourd’hui</h2>
+          <h2 className="px-[var(--gutter)] text-[24px]">Sort aujourd’hui</h2>
           <Rail label="Sort aujourd’hui">
             {today.map((item) => (
               <AnimeCard
                 key={`${item.slug}-${item.time}-${item.lang}`}
-                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                anime={{
+                  slug: item.slug,
+                  title: item.title,
+                  image: item.image,
+                  banner: item.image,
+                }}
                 caption={`${item.label} · ${item.time}`}
               />
             ))}
@@ -79,12 +81,18 @@ function Home() {
 
       {resume.length > 1 ? (
         <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[20px] font-medium">Tes animes en cours</h2>
+          <h2 className="px-[var(--gutter)] text-[24px]">Tes animes en cours</h2>
           <Rail label="Tes animes en cours">
             {resume.slice(1).map((item) => (
               <AnimeCard
                 key={item.key}
-                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                anime={{
+                  slug: item.slug,
+                  title: item.title,
+                  image: item.image,
+                  banner: item.image,
+                }}
+                landscape
                 resume={item}
               />
             ))}
@@ -95,7 +103,7 @@ function Home() {
       {home.isLoading ? <HomeSkeleton /> : null}
 
       {home.isError ? (
-        <div className="mx-[var(--gutter)] rounded-2xl bg-surface px-6 py-6">
+        <div className="mx-[var(--gutter)] rounded-[28px] bg-surface px-6 py-6">
           <p className="font-medium">Impossible de charger le catalogue</p>
           <p className="mt-1 text-sm text-muted">
             {home.error instanceof Error ? home.error.message : "Réessaie dans un instant."}
@@ -120,12 +128,12 @@ function HomeSkeleton() {
     <div className="space-y-8 px-[var(--gutter)]">
       {Array.from({ length: 2 }).map((_, i) => (
         <div key={i} className="space-y-3">
-          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-7 w-48" />
           <div className="flex gap-4">
             {Array.from({ length: 6 }).map((__, j) => (
               <Skeleton
                 key={j}
-                className="aspect-[2/3] w-[clamp(140px,11vw,240px)] shrink-0 rounded-[10px]"
+                className="aspect-[2/3] w-[clamp(140px,11vw,240px)] shrink-0 rounded-[22px]"
               />
             ))}
           </div>

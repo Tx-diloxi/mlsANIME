@@ -104,15 +104,21 @@ function AnimePage() {
         text: read ? `Reprendre le chapitre ${read.chapter}` : "Lire le premier chapitre",
       }
     : null;
-  const playTarget = isScan ? null : last
-    ? { id: last.episodeId, lang: last.lang, text: `Reprendre ${lastSeason ? `${lastSeason.label} · ` : ""}E${last.label}` }
-    : firstEpisode
-      ? { id: firstEpisode.id, lang, text: "Lire l’épisode 1" }
-      : null;
+  const playTarget = isScan
+    ? null
+    : last
+      ? {
+          id: last.episodeId,
+          lang: last.lang,
+          text: `Reprendre ${lastSeason ? `${lastSeason.label} · ` : ""}E${last.label}`,
+        }
+      : firstEpisode
+        ? { id: firstEpisode.id, lang, text: "Lire l’épisode 1" }
+        : null;
 
   return (
     <div>
-      <div className="relative h-80 overflow-hidden max-md:h-52">
+      <div className="relative mx-[var(--gutter)] mt-2 h-80 overflow-hidden rounded-[36px] max-md:mx-0 max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:h-[288px] max-md:rounded-none">
         <img
           src={data.banner}
           alt=""
@@ -120,21 +126,24 @@ function AnimePage() {
           className={cn(
             "size-full object-cover",
             // Une vraie bannière reste nette ; une affiche portrait est floutée pour servir de fond.
-            data.banner !== data.image ? "object-top opacity-80" : "scale-110 opacity-60 blur-2xl saturate-150",
+            data.banner !== data.image
+              ? "object-top opacity-80"
+              : "scale-110 opacity-60 blur-2xl saturate-150",
           )}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent md:hidden" />
       </div>
 
-      <div className="-mt-44 flex gap-8 px-[var(--gutter)] max-md:flex-col">
+      <div className="-mt-44 flex gap-8 px-[calc(var(--gutter)+24px)] max-md:flex-col max-md:px-[calc(var(--gutter)+8px)]">
         <CoverImage
           src={data.image}
           alt={data.title}
           seed={slug}
-          className="relative aspect-[2/3] w-52 shrink-0 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
+          className="relative aspect-[2/3] w-52 shrink-0 rounded-[28px] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
         />
         <div className="relative min-w-0 self-end">
-          <h1 className="text-[34px] md:text-[40px]">{data.title}</h1>
+          <h1 className="text-[40px] md:text-[56px]">{data.title}</h1>
           <p
             className={cn(
               "mt-3 max-w-2xl text-[14px] leading-relaxed text-muted",
@@ -155,10 +164,7 @@ function AnimePage() {
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {scanTarget?.chapter != null && season ? (
               <Button asChild>
-                <Link
-                  to="/read"
-                  search={{ slug, base: season.base, chapter: scanTarget.chapter }}
-                >
+                <Link to="/read" search={{ slug, base: season.base, chapter: scanTarget.chapter }}>
                   <Play className="size-4 fill-current" />
                   {scanTarget.text}
                 </Link>
@@ -200,10 +206,10 @@ function AnimePage() {
                 type="button"
                 onClick={() => void navigate({ search: { season: s.base }, replace: true })}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-5 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
+                  "inline-flex h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
                   s.base === season?.base
-                    ? "bg-fg text-bg"
-                    : "bg-fill text-muted hover:bg-fill-hover hover:text-fg",
+                    ? "bg-fg font-semibold text-bg"
+                    : "bg-fill text-fg/85 hover:bg-fill-hover",
                 )}
               >
                 {s.label}
@@ -218,7 +224,7 @@ function AnimePage() {
         {!isScan && episodes.isLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-14 w-full rounded-xl" />
+              <Skeleton key={i} className="h-[76px] w-full rounded-[24px]" />
             ))}
           </div>
         ) : null}
@@ -230,7 +236,7 @@ function AnimePage() {
 
         {isScan ? (
           <div>
-            {scans.isLoading ? <Skeleton className="h-40 w-full rounded-2xl" /> : null}
+            {scans.isLoading ? <Skeleton className="h-40 w-full rounded-[24px]" /> : null}
             {scans.isError ? <p className="text-sm text-muted">Scans indisponibles</p> : null}
             {scans.data && !scans.data.chapters.length ? (
               <p className="text-sm text-muted">Aucun chapitre publié pour le moment</p>
@@ -242,12 +248,12 @@ function AnimePage() {
                   to="/read"
                   search={{ slug, base: season!.base, chapter: c.number }}
                   className={cn(
-                    "flex h-11 items-center justify-center rounded-xl text-sm tabular-nums transition-colors active:scale-[0.96]",
+                    "flex h-12 items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors active:scale-[0.96]",
                     read?.chapter === c.number
-                      ? "bg-accent font-medium text-accent-fg"
+                      ? "bg-scan font-semibold text-scan-fg"
                       : read && c.number < read.max
                         ? "bg-success/15 text-success hover:bg-success/25"
-                        : "bg-fill text-fg hover:bg-fill-hover",
+                        : "bg-fill-soft text-fg shadow-[var(--shadow-border)] hover:bg-fill",
                   )}
                 >
                   {c.number}
@@ -257,36 +263,41 @@ function AnimePage() {
           </div>
         ) : null}
 
-        <ul className={cn("grid gap-x-8 md:grid-cols-2", isScan && "hidden")}>
+        <ul
+          className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2", isScan && "hidden")}
+        >
           {list.map((ep, i) => {
             const p = hydrated ? progress[ep.id] : undefined;
             const isSeen = hydrated && (parseEpisodeId(ep.id)?.index ?? 0) < seen;
             const isLast = hydrated && last?.episodeId === ep.id;
             return (
-              <li key={ep.id} className="flex items-center border-b border-border">
+              <li
+                key={ep.id}
+                className="flex items-center rounded-[24px] bg-fill-soft pr-2 shadow-[var(--shadow-border)]"
+              >
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-14 min-w-0 flex-1 items-center gap-4 px-4 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
+                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-[24px] px-5 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
                 >
                   <span className="w-8 text-right text-sm tabular-nums text-subtle">
                     {ep.label}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">
-                      {ep.title}
-                    </span>
+                    <span className="block truncate text-[16px] font-semibold">{ep.title}</span>
                     {p && p.duration > 0 && p.time < p.duration * 0.95 ? (
-                      <span className="mt-1.5 block h-1 w-full max-w-48 overflow-hidden rounded-full bg-fill-hover">
+                      <span className="mt-2 block h-[5px] w-full max-w-48 overflow-hidden rounded-full bg-fill-hover">
                         <span
-                          className="block h-full bg-fg"
+                          className="block h-full bg-accent"
                           style={{ width: `${Math.min(100, (p.time / p.duration) * 100)}%` }}
                         />
                       </span>
                     ) : null}
                   </span>
                   {isLast ? (
-                    <span className="text-[12px] font-medium text-accent">En cours</span>
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-accent-fg">
+                      En cours
+                    </span>
                   ) : isSeen ? (
                     <Check className="size-5 text-success" aria-label="Vu" />
                   ) : null}
@@ -294,7 +305,11 @@ function AnimePage() {
                 {hydrated && anime.data ? (
                   <button
                     type="button"
-                    aria-label={isSeen ? `Revoir à partir de l’épisode ${ep.label}` : `Marquer vu jusqu’à l’épisode ${ep.label}`}
+                    aria-label={
+                      isSeen
+                        ? `Revoir à partir de l’épisode ${ep.label}`
+                        : `Marquer vu jusqu’à l’épisode ${ep.label}`
+                    }
                     title={isSeen ? "Revoir à partir d’ici" : "Marquer vu jusqu’ici"}
                     onClick={() => {
                       // Vu jusqu'ici : le repère passe à l'épisode suivant. Revoir : il revient sur celui-ci.

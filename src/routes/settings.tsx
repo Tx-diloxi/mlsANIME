@@ -18,17 +18,19 @@ type InstallPrompt = Event & { prompt: () => Promise<void> };
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="px-1 text-[20px]">{title}</h2>
-      <div className="divide-y divide-border overflow-hidden rounded-xl bg-surface">{children}</div>
+      <h2 className="px-2 text-[20px]">{title}</h2>
+      <div className="divide-y divide-border overflow-hidden rounded-[28px] bg-surface shadow-[var(--shadow-border)]">
+        {children}
+      </div>
     </section>
   );
 }
 
 function Row({ label, hint, children }: { label: string; hint?: string; children?: ReactNode }) {
   return (
-    <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+    <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3">
       <div className="min-w-0 flex-1 basis-48">
-        <p className="text-[14px] font-medium">{label}</p>
+        <p className="text-[15px] font-semibold">{label}</p>
         {hint ? <p className="mt-0.5 text-[14px] text-muted">{hint}</p> : null}
       </div>
       {children}
@@ -48,7 +50,11 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-[10px] bg-elevated p-0.5" role="group" aria-label={label}>
+    <div
+      className="inline-flex rounded-full bg-fill-soft p-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+      role="group"
+      aria-label={label}
+    >
       {options.map((option) => (
         <button
           key={option.value}
@@ -56,10 +62,8 @@ function Segmented<T extends string>({
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-10 min-w-11 rounded-lg px-4 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
-            value === option.value
-              ? "bg-seg-on text-seg-on-fg shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
-              : "text-muted hover:text-fg",
+            "h-10 min-w-11 rounded-full px-4 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+            value === option.value ? "bg-seg-on text-seg-on-fg" : "text-muted hover:text-fg",
           )}
         >
           {option.label}
@@ -314,6 +318,8 @@ function SettingsPage() {
   const hydrated = useHydrated();
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const liquidGlass = useSettingsStore((s) => s.liquidGlass);
+  const setLiquidGlass = useSettingsStore((s) => s.setLiquidGlass);
   const heroAutoplay = useSettingsStore((s) => s.heroAutoplay);
   const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
   const autoSkipIntro = useSettingsStore((s) => s.autoSkipIntro);
@@ -327,13 +333,19 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="text-[34px]">Réglages</h1>
+      <h1 className="text-[40px]">Réglages</h1>
 
       <Group title="Apparence">
         <Row label="Thème" hint="Auto suit le réglage de ton appareil.">
           <Segmented label="Thème" value={theme} options={THEMES} onChange={setTheme} />
         </Row>
-        <Row label="Défilement de la une" hint="Fait avancer les cartes de la page À découvrir.">
+        <Row
+          label="Verre liquide"
+          hint="Réfraction en temps réel sur la barre latérale et les barres flottantes (WebGL). Désactive-le si l’appareil rame."
+        >
+          <Switch label="Verre liquide" checked={liquidGlass} onChange={setLiquidGlass} />
+        </Row>
+        <Row label="Défilement de la une" hint="Fait défiler les affiches de la page d’accueil.">
           <Switch label="Défilement de la une" checked={heroAutoplay} onChange={setHeroAutoplay} />
         </Row>
       </Group>
@@ -346,7 +358,11 @@ function SettingsPage() {
           label="Passer le générique automatiquement"
           hint="Saute 1 min 25 au début d’un épisode. Ne fonctionne qu’avec les lecteurs directs, pas avec les lecteurs intégrés."
         >
-          <Switch label="Passer le générique automatiquement" checked={autoSkipIntro} onChange={setAutoSkipIntro} />
+          <Switch
+            label="Passer le générique automatiquement"
+            checked={autoSkipIntro}
+            onChange={setAutoSkipIntro}
+          />
         </Row>
       </Group>
 

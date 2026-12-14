@@ -5,7 +5,7 @@ import type { HomeSection } from "@/lib/anime/types";
 export function SectionRow({ section }: { section: HomeSection }) {
   return (
     <section className="space-y-2">
-      <h2 className="px-[var(--gutter)] text-[20px] font-medium text-balance">{section.title}</h2>
+      <h2 className="px-[var(--gutter)] text-[24px] text-balance">{section.title}</h2>
       <Rail label={section.title}>
         {section.items.map((anime) => (
           <div key={`${section.id}-${anime.slug}`} className="snap-start">

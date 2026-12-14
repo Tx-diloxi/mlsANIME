@@ -12,19 +12,19 @@ import { useHydrated } from "@/lib/use-hydrated";
 export function ResumeCard({ item }: { item: ResumeItem }) {
   return (
     <section className="px-[var(--gutter)]" aria-label="Reprendre">
-      <div className="flex items-center gap-3 rounded-2xl bg-surface p-3 sm:gap-4 md:gap-6 md:p-4">
+      <div className="flex items-center gap-3 rounded-[28px] bg-surface p-3 shadow-[var(--shadow-border)] sm:gap-4 md:gap-6 md:p-4">
         <img
           src={item.image}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-20 w-14 shrink-0 rounded-xl bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
+          className="h-20 w-14 shrink-0 rounded-2xl bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-muted">Où tu en es</p>
-          <p className="truncate text-[17px] font-medium">{item.title}</p>
+          <p className="text-[13px] font-semibold text-accent">Dernière lecture</p>
+          <p className="truncate text-[20px] font-semibold">{item.title}</p>
           <p className="truncate text-[14px] text-muted">{item.meta}</p>
           {item.ratio > 0 ? (
-            <div className="mt-2 h-1 max-w-xs overflow-hidden rounded-full bg-fill-hover">
+            <div className="mt-2 h-[5px] max-w-xs overflow-hidden rounded-full bg-fill-hover">
               <div className="h-full bg-accent" style={{ width: `${item.ratio * 100}%` }} />
             </div>
           ) : null}
@@ -53,7 +53,7 @@ export function RecapCard() {
   ].filter(Boolean);
   return (
     <section className="px-[var(--gutter)]" aria-label="Ta semaine">
-      <div className="rounded-2xl bg-surface p-6 md:p-8">
+      <div className="rounded-[28px] bg-surface p-6 md:p-8">
         <p className="text-[14px] text-muted">Ta semaine</p>
         <p className="mt-1 text-[28px] leading-tight font-medium tabular-nums md:text-[40px]">
           {parts.join(" et ")}

@@ -70,7 +70,9 @@ function WatchPage() {
   const setLang = useLibraryStore((s) => s.setLang);
   const markStarted = useLibraryStore((s) => s.markStarted);
   const rememberSource = useLibraryStore((s) => s.rememberSource);
-  const seen = useLibraryStore((s) => (parsed ? seenIndex(s.progress, parsed.slug, parsed.base) : 0));
+  const seen = useLibraryStore((s) =>
+    parsed ? seenIndex(s.progress, parsed.slug, parsed.base) : 0,
+  );
   const [countdown, setCountdown] = useState(false);
 
   const list = useMemo(
@@ -119,7 +121,7 @@ function WatchPage() {
     <div className="px-[var(--gutter)] pt-6 pb-12 max-md:px-0 max-md:pt-0">
       <div className="mx-auto w-full max-w-[max(640px,calc((100dvh-200px)*16/9))]">
         {streams.isLoading ? (
-          <div className="flex aspect-video w-full items-center justify-center rounded-2xl bg-black max-md:rounded-none">
+          <div className="flex aspect-video w-full items-center justify-center rounded-[36px] bg-black max-md:rounded-none">
             <p className="text-sm text-muted">Recherche d’une source vidéo…</p>
           </div>
         ) : null}
@@ -155,7 +157,7 @@ function WatchPage() {
         ) : null}
 
         {streams.isError || (streams.isSuccess && !sources.length) || playerError ? (
-          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl bg-surface px-6 text-center max-md:rounded-none">
+          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[36px] bg-surface px-6 text-center max-md:rounded-none">
             <TriangleAlert className="size-8 text-accent" />
             <p className="font-medium">Aucune source ne répond pour cet épisode</p>
             <p className="max-w-md text-sm text-muted">
@@ -181,7 +183,7 @@ function WatchPage() {
         <div className="px-4 py-5 md:px-0">
           <p className="text-[14px] font-medium text-muted">{active?.host ?? " "}</p>
           {sources.length > 1 ? (
-            <label className="mt-2 inline-flex items-center gap-2 text-[14px] text-muted">
+            <label className="mt-2 flex max-w-full items-center gap-2 text-[14px] text-muted">
               Source
               <select
                 value={pick}
@@ -191,7 +193,7 @@ function WatchPage() {
                   setPick(chosen);
                   rememberSource(parsed.slug, sources[chosen].host);
                 }}
-                className="h-11 rounded-lg bg-elevated px-3 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="h-11 min-w-0 max-w-full flex-1 truncate rounded-full bg-fill px-4 text-[14px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
               >
                 {sources.map((src, i) => (
                   <option key={src.url} value={i}>
@@ -201,7 +203,7 @@ function WatchPage() {
               </select>
             </label>
           ) : null}
-          <h1 className="mt-1 text-[28px]">
+          <h1 className="mt-1 text-[34px]">
             <Link
               to="/anime/$slug"
               params={{ slug: parsed.slug }}
@@ -211,14 +213,14 @@ function WatchPage() {
               {title}
             </Link>
           </h1>
-          <p className="mt-1 text-sm text-muted">Épisode {label}</p>
+          <p className="mt-1 text-[15px] font-semibold text-accent">Épisode {label}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button variant="subtle" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
+            <Button variant="outline" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
               <ChevronLeft className="size-5" />
               Précédent
             </Button>
-            <Button variant="accent" disabled={!next} onClick={() => next && goTo(next.id)}>
+            <Button variant="default" disabled={!next} onClick={() => next && goTo(next.id)}>
               Suivant
               <ChevronRight className="size-5" />
             </Button>
@@ -233,10 +235,10 @@ function WatchPage() {
           </div>
         </div>
 
-        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-2xl md:mx-0" /> : null}
+        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-[24px] md:mx-0" /> : null}
         {list.length > 1 ? (
           <div className="px-4 pb-8 md:px-0">
-            <h2 className="mb-3 text-[20px] font-medium">Épisodes</h2>
+            <h2 className="mb-3 text-[24px]">Épisodes</h2>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(56px,1fr))] gap-2">
               {list.map((ep) => {
                 const isSeen = (parseEpisodeId(ep.id)?.index ?? 0) < seen;
@@ -247,12 +249,12 @@ function WatchPage() {
                     search={{ id: ep.id, lang }}
                     aria-current={ep.id === id ? "true" : undefined}
                     className={cn(
-                      "flex h-11 items-center justify-center rounded-xl text-sm transition-colors active:scale-[0.96]",
+                      "flex h-11 items-center justify-center rounded-full text-sm font-semibold transition-colors active:scale-[0.96]",
                       ep.id === id
-                        ? "bg-accent font-medium text-accent-fg"
+                        ? "bg-accent font-semibold text-accent-fg"
                         : isSeen
                           ? "bg-success/15 text-success hover:bg-success/25"
-                          : "bg-fill text-fg hover:bg-fill-hover",
+                          : "bg-fill-soft text-fg shadow-[var(--shadow-border)] hover:bg-fill",
                     )}
                   >
                     {isSeen && ep.id !== id ? <Check className="mr-1 size-4" /> : null}
@@ -279,7 +281,7 @@ function UpNext({ onGo, onCancel }: { onGo: () => void; onCancel: () => void }) 
     return () => window.clearTimeout(timer);
   }, [left]);
   return (
-    <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3 md:mx-0">
+    <div className="glass mx-4 mt-4 flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 md:mx-0">
       <p className="text-[14px]">
         Épisode suivant dans <span className="tabular-nums">{left}</span> s
       </p>

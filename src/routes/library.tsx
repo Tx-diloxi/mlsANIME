@@ -31,10 +31,10 @@ function LibraryPage() {
 
   return (
     <div className="space-y-12 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="text-[34px]">Bibliothèque</h1>
+      <h1 className="text-[40px]">Suivi</h1>
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-medium">Favoris</h2>
+        <h2 className="text-[24px]">Favoris</h2>
         {favoriteList.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7">
             {favoriteList.map((anime) => (
@@ -50,7 +50,7 @@ function LibraryPage() {
 
       {resume.length ? (
         <section className="space-y-4">
-          <h2 className="text-[20px] font-medium">Où tu en es</h2>
+          <h2 className="text-[24px]">Où tu en es</h2>
           <div className="flex flex-wrap gap-2">
             {resume.slice(0, 12).map((p) => (
               <SeriesRing key={p.key} item={p} />
@@ -60,13 +60,18 @@ function LibraryPage() {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-medium">Reprendre la lecture</h2>
+        <h2 className="text-[24px]">Reprendre la lecture</h2>
         {resume.length ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7">
             {resume.map((item) => (
               <AnimeCard
                 key={item.key}
-                anime={{ slug: item.slug, title: item.title, image: item.image, banner: item.image }}
+                anime={{
+                  slug: item.slug,
+                  title: item.title,
+                  image: item.image,
+                  banner: item.image,
+                }}
                 resume={item}
                 fluid
               />
@@ -78,15 +83,18 @@ function LibraryPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-[20px] font-medium">Historique</h2>
+        <h2 className="text-[24px]">Historique</h2>
         {history.length ? (
-          <ul className="grid gap-x-8 md:grid-cols-2">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
             {history.map((p) => (
-              <li key={p.episodeId} className="flex items-center gap-2 border-b border-border">
+              <li
+                key={p.episodeId}
+                className="flex items-center gap-2 rounded-[24px] bg-fill-soft pr-2 shadow-[var(--shadow-border)]"
+              >
                 <Link
                   to="/watch"
                   search={{ id: p.episodeId, lang: p.lang }}
-                  className="flex min-h-14 min-w-0 flex-1 items-center gap-4 px-4 py-2 transition-colors hover:bg-fill-soft"
+                  className="flex min-h-14 min-w-0 flex-1 items-center gap-4 rounded-[24px] px-5 py-2 transition-colors hover:bg-fill-soft"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{p.animeTitle}</span>

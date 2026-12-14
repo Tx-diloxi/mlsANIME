@@ -70,7 +70,11 @@ function PaletteDialog({ close }: { close: () => void }) {
             run: go(() =>
               last
                 ? void navigate(resumeTarget(last))
-                : void navigate({ to: "/anime/$slug", params: { slug: a.slug }, search: { season: "" } }),
+                : void navigate({
+                    to: "/anime/$slug",
+                    params: { slug: a.slug },
+                    search: { season: "" },
+                  }),
             ),
           };
         })
@@ -81,15 +85,35 @@ function PaletteDialog({ close }: { close: () => void }) {
             hint: `Reprendre ${r.caption}`,
             run: go(() => void navigate(resumeTarget(r))),
           })),
-          { key: "a-search", label: "Explorer le catalogue", icon: Search, run: go(() => void navigate({ to: "/search", search: { q: "" } })) },
-          { key: "a-plan", label: "Voir le planning", icon: CalendarDays, run: go(() => void navigate({ to: "/planning" })) },
-          { key: "a-import", label: "Importer une sauvegarde", icon: Settings, run: go(() => void navigate({ to: "/settings" })) },
-          { key: "a-theme", label: "Changer de thème", icon: PaletteIcon, run: go(() => setTheme(theme === "light" ? "dark" : "light")) },
+          {
+            key: "a-search",
+            label: "Explorer le catalogue",
+            icon: Search,
+            run: go(() => void navigate({ to: "/search", search: { q: "" } })),
+          },
+          {
+            key: "a-plan",
+            label: "Voir le planning",
+            icon: CalendarDays,
+            run: go(() => void navigate({ to: "/planning" })),
+          },
+          {
+            key: "a-import",
+            label: "Importer une sauvegarde",
+            icon: Settings,
+            run: go(() => void navigate({ to: "/settings" })),
+          },
+          {
+            key: "a-theme",
+            label: "Changer de thème",
+            icon: PaletteIcon,
+            run: go(() => setTheme(theme === "light" ? "dark" : "light")),
+          },
         ];
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 px-4 pt-[15vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[15vh] backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -98,7 +122,7 @@ function PaletteDialog({ close }: { close: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Recherche rapide"
-        className="w-full max-w-[520px] overflow-hidden rounded-2xl border border-border bg-elevated shadow-[0_24px_64px_-12px_rgba(0,0,0,0.6)]"
+        className="w-full max-w-[520px] glass-pane overflow-hidden rounded-[32px]"
       >
         <input
           ref={input}
@@ -121,7 +145,7 @@ function PaletteDialog({ close }: { close: () => void }) {
           }}
           placeholder="Rechercher un anime ou une action"
           aria-label="Rechercher un anime ou une action"
-          className="h-14 w-full border-b border-border bg-transparent px-5 text-[17px] outline-none placeholder:text-muted"
+          className="h-16 w-full border-b border-border bg-transparent px-6 text-[17px] outline-none placeholder:text-muted"
         />
         <ul className="max-h-[50vh] overflow-y-auto p-2">
           {query.length > 1 && results.isFetching ? (
@@ -139,7 +163,7 @@ function PaletteDialog({ close }: { close: () => void }) {
                   onMouseEnter={() => setCursor(i)}
                   onClick={entry.run}
                   className={cn(
-                    "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px]",
+                    "flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-left text-[15px]",
                     i === cursor && "bg-fill",
                   )}
                 >

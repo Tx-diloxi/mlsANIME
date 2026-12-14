@@ -14,7 +14,8 @@ export const Route = createFileRoute("/planning")({ component: PlanningPage });
 
 function PlanningPage() {
   const planning = useQuery({
-    queryKey: ["planning"], queryFn: () => fetchPlanning(),
+    queryKey: ["planning"],
+    queryFn: () => fetchPlanning(),
     staleTime: 10 * 60_000,
   });
   const progress = useLibraryStore((s) => s.progress);
@@ -39,7 +40,7 @@ function PlanningPage() {
 
   return (
     <div className="px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="mb-5 text-[34px]">Planning</h1>
+      <h1 className="mb-5 text-[40px]">Calendrier</h1>
 
       {planning.isLoading ? <Skeleton className="h-11 w-full max-w-xl rounded-full" /> : null}
       {planning.isError ? (
@@ -52,7 +53,11 @@ function PlanningPage() {
       ) : null}
 
       {days.length ? (
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Jours">
+        <div
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+          role="tablist"
+          aria-label="Jours"
+        >
           {days.map((d, i) => (
             <button
               key={d.date}
@@ -61,8 +66,10 @@ function PlanningPage() {
               aria-selected={i === index}
               onClick={() => setPicked(i)}
               className={cn(
-                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-medium transition-colors duration-[var(--motion-quick)]",
-                i === index ? "bg-fg text-bg" : "bg-fill text-muted hover:bg-fill-hover hover:text-fg",
+                "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
+                i === index
+                  ? "bg-fg font-semibold text-bg"
+                  : "bg-fill text-fg/85 hover:bg-fill-hover",
               )}
             >
               {d.name}
@@ -73,35 +80,40 @@ function PlanningPage() {
       ) : null}
 
       {day ? (
-        <ul className="mt-6 grid gap-x-8 md:grid-cols-2">
+        <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
           {day.items.map((item) => {
             const tracked = hydrated && followed.has(item.slug);
             return (
-              <li key={`${item.slug}-${item.time}-${item.lang}-${item.label}`} className="border-b border-border">
+              <li
+                key={`${item.slug}-${item.time}-${item.lang}-${item.label}`}
+                className="rounded-[26px] bg-fill-soft shadow-[var(--shadow-border)]"
+              >
                 <Link
                   to="/anime/$slug"
                   params={{ slug: item.slug }}
                   search={{ season: "" }}
-                  className="flex min-h-[88px] items-center gap-4 px-2 py-3 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
+                  className="flex min-h-[88px] items-center gap-4 rounded-[26px] px-3 py-3 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
                 >
                   <CoverImage
                     src={item.image}
                     alt=""
                     seed={item.slug}
-                    className="aspect-[2/3] w-12 shrink-0 rounded-lg"
+                    className="aspect-[2/3] w-[52px] shrink-0 rounded-[12px]"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[17px] font-medium">{item.title}</span>
+                    <span className="block truncate text-[16px] font-semibold">{item.title}</span>
                     <span className="block truncate text-[14px] text-muted">
                       {item.label} · {item.lang === "dub" ? "VF" : "VOSTFR"}
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className="block text-[14px] tabular-nums">{item.time}</span>
+                    <span className="block rounded-[10px] bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
+                      {item.time}
+                    </span>
                     {tracked ? (
-                      <span className="flex items-center justify-end gap-1.5 text-[12px] text-accent">
+                      <span className="mt-1 flex items-center justify-end gap-1.5 text-[12px] font-semibold text-accent">
                         <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                        Suivi
+                        Dans ton suivi
                       </span>
                     ) : null}
                   </span>

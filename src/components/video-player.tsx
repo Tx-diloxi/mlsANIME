@@ -105,14 +105,15 @@ export function VideoPlayer({
         title={source.host}
         allow="autoplay; fullscreen; picture-in-picture"
         allowFullScreen
-        className="aspect-video w-full rounded-2xl bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
+        className="aspect-video w-full rounded-[36px] bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
       />
     );
   }
 
   const skipIntro = () => {
     const video = ref.current;
-    if (video) video.currentTime = Math.min(video.currentTime + INTRO_SECONDS, video.duration || Infinity);
+    if (video)
+      video.currentTime = Math.min(video.currentTime + INTRO_SECONDS, video.duration || Infinity);
   };
 
   return (
@@ -122,7 +123,7 @@ export function VideoPlayer({
         controls
         autoPlay
         playsInline
-        className="aspect-video w-full rounded-2xl bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
+        className="aspect-video w-full rounded-[36px] bg-black shadow-[0_24px_64px_-16px_rgba(0,0,0,0.9)] max-md:rounded-none"
       />
       {introWindow ? (
         <button

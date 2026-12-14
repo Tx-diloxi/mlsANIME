@@ -18,7 +18,7 @@ const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-48 overflow-hidden rounded-xl border border-border bg-elevated p-1 text-fg shadow-lg",
+        "z-50 min-w-48 overflow-hidden glass-pane rounded-[24px] p-1.5 text-fg",
         className,
       )}
       {...props}
@@ -34,7 +34,7 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none select-none focus:bg-hover data-disabled:pointer-events-none data-disabled:opacity-40",
+      "relative flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm outline-none select-none focus:bg-hover data-disabled:pointer-events-none data-disabled:opacity-40",
       className,
     )}
     {...props}
@@ -49,7 +49,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer items-center rounded-lg py-2 pr-3 pl-8 text-sm outline-none select-none focus:bg-hover",
+      "relative flex cursor-pointer items-center rounded-full py-2.5 pr-4 pl-9 text-sm outline-none select-none focus:bg-hover",
       className,
     )}
     checked={checked}
@@ -96,7 +96,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-pointer items-center rounded-lg px-3 py-2 text-sm outline-none select-none focus:bg-hover data-[state=open]:bg-hover",
+      "flex cursor-pointer items-center rounded-full px-4 py-2.5 text-sm outline-none select-none focus:bg-hover data-[state=open]:bg-hover",
       className,
     )}
     {...props}
@@ -114,7 +114,7 @@ const DropdownMenuSubContent = React.forwardRef<
   <DropdownMenuPrimitive.SubContent
     ref={ref}
     className={cn(
-      "z-50 min-w-44 overflow-hidden rounded-xl border border-border bg-elevated p-1 text-fg shadow-lg",
+      "z-50 min-w-44 overflow-hidden glass-pane rounded-[24px] p-1.5 text-fg",
       className,
     )}
     {...props}

@@ -19,7 +19,7 @@ export function CoverImage({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[14px] bg-elevated outline outline-[0.5px] -outline-offset-[0.5px] outline-border",
+        "relative overflow-hidden rounded-[22px] bg-elevated outline outline-1 -outline-offset-1 outline-border",
         className,
       )}
       style={{

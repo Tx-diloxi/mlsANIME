@@ -59,7 +59,7 @@ export function SeriesRing({ item }: { item: ResumeItem }) {
   return (
     <ResumeLink
       item={item}
-      className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
+      className="flex w-32 shrink-0 flex-col items-center gap-2 rounded-[24px] px-2 py-3 text-center transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
     >
       <Ring ratio={ratio} label={`${item.title}, ${Math.round(ratio * 100)} %`} />
       <span className="line-clamp-2 text-[14px] font-medium">{item.title}</span>

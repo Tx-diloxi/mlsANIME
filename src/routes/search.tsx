@@ -54,10 +54,10 @@ function SearchPage() {
   });
 
   return (
-    <div className="px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="mb-5 text-[34px]">Explorer</h1>
-      <div className="relative max-w-2xl">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
+    <div className="px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
+      <h1 className="mb-5 text-[40px]">Explorer</h1>
+      <div className="relative max-w-3xl">
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-5 z-[1] size-[22px] -translate-y-1/2 text-muted" />
         <Input
           value={query}
           onChange={(event) => {
@@ -66,7 +66,7 @@ function SearchPage() {
             void navigate({ search: { q: next }, replace: true });
           }}
           placeholder="Rechercher un anime"
-          className="pl-11"
+          className="pl-14"
           ref={inputRef}
         />
       </div>
@@ -91,14 +91,14 @@ function SearchPage() {
         </div>
       ) : (
         <div className="mt-10">
-          <h2 className="mb-4 text-[20px] font-medium">Parcourir par ambiance</h2>
+          <h2 className="mb-4 text-[24px]">Parcourir par ambiance</h2>
           <MoodTiles active={genre} onPick={setGenre} />
         </div>
       )}
 
       {!searching && genre ? (
         <div className="mt-10">
-          <h2 className="mb-5 text-[20px] font-medium">
+          <h2 className="mb-5 text-[24px]">
             {MOODS.find((m) => m.genre === genre)?.label ?? genre}
           </h2>
           {byGenre.isLoading ? <GridSkeleton /> : null}
@@ -115,7 +115,7 @@ function SearchPage() {
 
       {!searching && !genre ? (
         <div className="mt-10">
-          <h2 className="mb-5 text-[20px] font-medium">Catalogue</h2>
+          <h2 className="mb-5 text-[24px]">Catalogue</h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}
           {catalogue.isError ? (
             <p className="text-sm text-muted">Impossible de charger le catalogue</p>
@@ -147,7 +147,7 @@ function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 10 }).map((_, i) => (
-        <Skeleton key={i} className="aspect-[2/3] w-full rounded-[14px]" />
+        <Skeleton key={i} className="aspect-[2/3] w-full rounded-[22px]" />
       ))}
     </div>
   );
