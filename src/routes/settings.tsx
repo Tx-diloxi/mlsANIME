@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileUp, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLibraryStore } from "@/lib/anime/library-store";
+import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { parseAnimeSamaBackup } from "@/lib/anime/import-anime-sama";
 import type { Lang } from "@/lib/anime/types";
 import { useSettingsStore, type Theme } from "@/lib/settings-store";
@@ -162,10 +162,18 @@ function ImportRow() {
         progress[entry.episodeId] = entry;
         history++;
       }
-      useLibraryStore.setState({ favorites, progress });
+      const reading = { ...store.reading };
+      let chapters = 0;
+      for (const entry of result.reading) {
+        const key = readingKey(entry.slug, entry.base);
+        if (reading[key]) continue;
+        reading[key] = entry;
+        chapters++;
+      }
+      useLibraryStore.setState({ favorites, progress, reading });
       setMessage({
         ok: true,
-        text: `${plural(added, "favori")} et ${plural(history, "épisode")} ajouté${history > 1 ? "s" : ""}${result.skipped ? `, ${plural(result.skipped, "ignoré")}` : ""}`,
+        text: `${plural(added, "favori")} et ${plural(history, "épisode")} et ${plural(chapters, "scan")} ajouté${history + chapters > 1 ? "s" : ""}${result.skipped ? `, ${plural(result.skipped, "ignoré")}` : ""}`,
       });
     } catch (error) {
       setMessage({ ok: false, text: error instanceof Error ? error.message : "Import impossible" });

@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
 import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchScans } from "@/lib/anime/functions";
+import { fetchAnime, fetchScans } from "@/lib/anime/functions";
+import { useLibraryStore } from "@/lib/anime/library-store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/read")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -23,6 +25,47 @@ function ReadPage() {
   const { slug, base, chapter } = Route.useSearch();
   const navigate = Route.useNavigate();
   const top = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const markRead = useLibraryStore((s) => s.markRead);
+
+  // Plein écran : on tente l'API native, mais la page couvre l'écran dans tous les cas (iPhone, navigateurs intégrés).
+  useEffect(() => {
+    const sync = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullscreen(false);
+    };
+    document.addEventListener("fullscreenchange", sync);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+  const toggleFullscreen = () => {
+    if (fullscreen) {
+      setFullscreen(false);
+      if (document.fullscreenElement) void document.exitFullscreen();
+    } else {
+      setFullscreen(true);
+      void root.current?.requestFullscreen?.().catch(() => undefined);
+    }
+  };
+
+  const anime = useQuery({
+    queryKey: ["anime", slug],
+    queryFn: () => fetchAnime({ data: { slug } }),
+    enabled: Boolean(slug),
+  });
+  const animeTitle = anime.data?.title;
+  const animeImage = anime.data?.image ?? "";
+  useEffect(() => {
+    if (slug && animeTitle) {
+      markRead({ slug, base, animeTitle, image: animeImage, chapter });
+    }
+  }, [slug, base, chapter, animeTitle, animeImage, markRead]);
 
   const book = useQuery({
     queryKey: ["scans", slug, base],
@@ -54,7 +97,10 @@ function ReadPage() {
   }
 
   return (
-    <div className="pb-16">
+    <div
+      ref={root}
+      className={cn("pb-16", fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg")}
+    >
       <div ref={top} className="px-[var(--gutter)] pt-6 pb-4">
         <Link
           to="/anime/$slug"
@@ -64,7 +110,13 @@ function ReadPage() {
         >
           {book.data?.name ?? "Retour à la fiche"}
         </Link>
-        <h1 className="mt-1 text-[28px]">Chapitre {chapter}</h1>
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <h1 className="text-[28px]">Chapitre {chapter}</h1>
+          <Button variant="subtle" onClick={toggleFullscreen}>
+            {fullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
+            {fullscreen ? "Quitter le plein écran" : "Plein écran"}
+          </Button>
+        </div>
       </div>
 
       <Nav prev={prev?.number} next={next?.number} go={go} />

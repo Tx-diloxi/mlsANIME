@@ -1,4 +1,4 @@
-import type { WatchProgress } from "./library-store";
+import type { ReadingProgress, WatchProgress } from "./library-store";
 import type { AnimeCard, Lang } from "./types";
 
 /** Résultat de la lecture d'une sauvegarde « Mon compte » d'anime-sama (anime-sama_sauvegarde_*.json). */
@@ -6,6 +6,8 @@ export interface AnimeSamaImport {
   /** Favoris et watchlist réunis : mlsANIME n'a pas de watchlist séparée. */
   favorites: AnimeCard[];
   history: WatchProgress[];
+  /** Chapitres de scans en cours de lecture. */
+  reading: ReadingProgress[];
   /** Œuvres ignorées : scans, entrées abîmées ou adresses inconnues. */
   skipped: number;
 }
@@ -82,13 +84,35 @@ export function parseAnimeSamaBackup(json: string): AnimeSamaImport {
   }
 
   const history: WatchProgress[] = [];
+  const reading: ReadingProgress[] = [];
   col("histoUrl").forEach((rawUrl, i) => {
     const url = text(rawUrl);
     const match = CATALOGUE.exec(url.split(/[?#]/)[0]);
     const type = text(col("histoType")[i]);
-    if (!match || /scan/i.test(url) || /scan/i.test(type)) return void skipped++;
+    if (!match) return void skipped++;
     const slug = match[1].toLowerCase();
     const panel = (match[2] ?? "").split("/");
+    if (/scan/i.test(url) || /scan/i.test(type)) {
+      // Scans : la saison est le chemin sans la langue, le chapitre vient du numéro mémorisé.
+      const scanBase = panel.filter((p) => !SOURCE_LANG.test(p)).join("/") || "scan";
+      const chapter = [
+        Number.parseInt(text(data[`savedChapNb${url}`]), 10),
+        Number.parseInt(text(col("histoNum")[i]), 10),
+      ].find((n) => Number.isFinite(n) && n > 0);
+      if (!chapter) return void skipped++;
+      const stampScan = Number(col("histoT")[i]);
+      reading.push({
+        slug,
+        base: scanBase,
+        animeTitle: text(col("histoNom")[i]) || slug,
+        image: text(col("histoImg")[i]),
+        chapter,
+        max: chapter,
+        updatedAt:
+          Number.isFinite(stampScan) && stampScan > 0 ? stampScan : Date.now() - (1_000_000 - i) * 1000,
+      });
+      return;
+    }
     const lang = text(col("histoLang")[i]).toLowerCase();
     const sourceLang = SOURCE_LANG.test(lang) ? lang : panel[panel.length - 1];
     const base = panel.filter((p) => !SOURCE_LANG.test(p)).join("/");
@@ -115,5 +139,5 @@ export function parseAnimeSamaBackup(json: string): AnimeSamaImport {
     });
   });
 
-  return { favorites: [...favorites.values()], history, skipped };
+  return { favorites: [...favorites.values()], history, reading, skipped };
 }

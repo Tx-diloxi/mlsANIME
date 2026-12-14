@@ -14,7 +14,22 @@ export interface WatchProgress {
   updatedAt: number;
 }
 
+/** Lecture de scans : dernier chapitre ouvert et plus grand chapitre atteint, par œuvre et par saison. */
+export interface ReadingProgress {
+  slug: string;
+  base: string;
+  animeTitle: string;
+  image: string;
+  chapter: number;
+  max: number;
+  updatedAt: number;
+}
+
+export const readingKey = (slug: string, base: string) => `${slug}|${base}`;
+
 type LibraryState = {
+  reading: Record<string, ReadingProgress>;
+  markRead: (entry: Omit<ReadingProgress, "max" | "updatedAt">) => void;
   favorites: Record<string, AnimeCard>;
   progress: Record<string, WatchProgress>;
   lang: Lang;
@@ -32,7 +47,23 @@ export const useLibraryStore = create<LibraryState>()(
     (set, get) => ({
       favorites: {},
       progress: {},
+      reading: {},
       lang: "sub",
+      markRead: (entry) =>
+        set((state) => {
+          const key = readingKey(entry.slug, entry.base);
+          const known = state.reading[key];
+          return {
+            reading: {
+              ...state.reading,
+              [key]: {
+                ...entry,
+                max: Math.max(known?.max ?? 0, entry.chapter),
+                updatedAt: Date.now(),
+              },
+            },
+          };
+        }),
 
       toggleFavorite: (card) => {
         const favorites = { ...get().favorites };

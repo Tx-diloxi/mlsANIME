@@ -6,7 +6,7 @@ import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
-import { useLibraryStore } from "@/lib/anime/library-store";
+import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { episodeState, seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
@@ -51,6 +51,7 @@ function AnimePage() {
   const favorite = useLibraryStore((s) => Boolean(s.favorites[slug]));
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const progress = useLibraryStore((s) => s.progress);
+  const reading = useLibraryStore((s) => s.reading);
 
   const hydrated = useHydrated();
 
@@ -92,8 +93,15 @@ function AnimePage() {
   const lastParsed = last ? parseEpisodeId(last.episodeId) : null;
   const lastSeason = lastParsed ? seasons.find((s) => s.base === lastParsed.base) : undefined;
   const seen = season && hydrated ? seenIndex(progress, slug, season.base) : 0;
+  const read = hydrated && season ? reading[readingKey(slug, season.base)] : undefined;
   const firstEpisode = list[0];
-  const playTarget = last
+  const scanTarget = isScan
+    ? {
+        chapter: read?.chapter ?? scans.data?.chapters[0]?.number,
+        text: read ? `Reprendre le chapitre ${read.chapter}` : "Lire le premier chapitre",
+      }
+    : null;
+  const playTarget = isScan ? null : last
     ? { id: last.episodeId, lang: last.lang, text: `Reprendre ${lastSeason ? `${lastSeason.label} · ` : ""}E${last.label}` }
     : firstEpisode
       ? { id: firstEpisode.id, lang, text: "Lire l’épisode 1" }
@@ -124,6 +132,17 @@ function AnimePage() {
             {data.description}
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            {scanTarget?.chapter != null && season ? (
+              <Button asChild>
+                <Link
+                  to="/read"
+                  search={{ slug, base: season.base, chapter: scanTarget.chapter }}
+                >
+                  <Play className="size-4 fill-current" />
+                  {scanTarget.text}
+                </Link>
+              </Button>
+            ) : null}
             {playTarget ? (
               <Button asChild>
                 <Link to="/watch" search={{ id: playTarget.id, lang: playTarget.lang }}>
@@ -201,7 +220,14 @@ function AnimePage() {
                   key={c.number}
                   to="/read"
                   search={{ slug, base: season!.base, chapter: c.number }}
-                  className="flex h-11 items-center justify-center rounded-xl bg-fill text-sm tabular-nums text-muted transition-colors hover:bg-fill-hover hover:text-fg active:scale-[0.96]"
+                  className={cn(
+                    "flex h-11 items-center justify-center rounded-xl text-sm tabular-nums transition-colors active:scale-[0.96]",
+                    read?.chapter === c.number
+                      ? "bg-accent font-semibold text-accent-fg"
+                      : read && c.number < read.max
+                        ? "bg-elevated text-muted hover:bg-hover"
+                        : "bg-fill text-fg hover:bg-fill-hover",
+                  )}
                 >
                   {c.number}
                 </Link>

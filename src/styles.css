@@ -219,7 +219,7 @@ p {
 }
 
 .page-in {
-  animation: page-in 380ms var(--ease-smooth-out) both;
+  animation: page-in 380ms var(--ease-smooth-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
