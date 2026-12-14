@@ -21,6 +21,8 @@ export interface ReadingProgress {
   animeTitle: string;
   image: string;
   chapter: number;
+  /** Planche atteinte dans le chapitre (à partir de 1), pour reprendre au bon endroit. */
+  page?: number;
   max: number;
   updatedAt: number;
 }
@@ -29,7 +31,8 @@ export const readingKey = (slug: string, base: string) => `${slug}|${base}`;
 
 type LibraryState = {
   reading: Record<string, ReadingProgress>;
-  markRead: (entry: Omit<ReadingProgress, "max" | "updatedAt">) => void;
+  markRead: (entry: Omit<ReadingProgress, "max" | "updatedAt" | "page">) => void;
+  setReadingPage: (slug: string, base: string, page: number) => void;
   favorites: Record<string, AnimeCard>;
   progress: Record<string, WatchProgress>;
   lang: Lang;
@@ -49,6 +52,13 @@ export const useLibraryStore = create<LibraryState>()(
       progress: {},
       reading: {},
       lang: "sub",
+      setReadingPage: (slug, base, page) =>
+        set((state) => {
+          const key = readingKey(slug, base);
+          const known = state.reading[key];
+          if (!known || known.page === page) return state;
+          return { reading: { ...state.reading, [key]: { ...known, page } } };
+        }),
       markRead: (entry) =>
         set((state) => {
           const key = readingKey(entry.slug, entry.base);
@@ -61,6 +71,8 @@ export const useLibraryStore = create<LibraryState>()(
               ...state.reading,
               [key]: {
                 ...entry,
+                // La planche n'a de sens que dans le chapitre où elle a été notée.
+                page: known?.chapter === entry.chapter ? known.page : undefined,
                 max: Math.max(known?.max ?? 0, entry.chapter),
                 updatedAt: Date.now(),
               },

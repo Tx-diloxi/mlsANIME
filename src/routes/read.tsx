@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2 } from "lucide-react";
@@ -6,7 +6,7 @@ import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchScans } from "@/lib/anime/functions";
-import { useLibraryStore } from "@/lib/anime/library-store";
+import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/read")({
@@ -28,6 +28,53 @@ function ReadPage() {
   const root = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const markRead = useLibraryStore((s) => s.markRead);
+  const setReadingPage = useLibraryStore((s) => s.setReadingPage);
+
+  // Planche où tu t'étais arrêté dans ce chapitre, lue une seule fois à l'ouverture.
+  const resumePage = useMemo(() => {
+    const known = useLibraryStore.getState().reading[readingKey(slug, base)];
+    return known?.chapter === chapter ? (known.page ?? 1) : 1;
+  }, [slug, base, chapter]);
+  const restored = useRef(false);
+  const loaded = useRef(new Set<number>());
+  useEffect(() => {
+    restored.current = false;
+    loaded.current = new Set();
+  }, [slug, base, chapter]);
+
+  const restoreIfReady = () => {
+    if (restored.current) return;
+    for (let p = 1; p <= resumePage; p++) if (!loaded.current.has(p)) return;
+    restored.current = true;
+    if (resumePage > 1) {
+      root.current?.querySelector(`img[data-page="${resumePage}"]`)?.scrollIntoView({ block: "start" });
+    }
+  };
+
+  // Mémorise la planche visible quand on défile (le défilement a lieu dans un conteneur de l'app, d'où la capture).
+  useEffect(() => {
+    let timer: number | undefined;
+    const onScroll = (event: Event) => {
+      if (!restored.current || !(event.target instanceof HTMLElement)) return;
+      const scroller = event.target;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const top = scroller.getBoundingClientRect().top;
+        const images = root.current?.querySelectorAll<HTMLImageElement>("img[data-page]") ?? [];
+        for (const img of images) {
+          if (img.getBoundingClientRect().bottom > top + 8) {
+            setReadingPage(slug, base, Number(img.dataset.page));
+            return;
+          }
+        }
+      }, 400);
+    };
+    document.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("scroll", onScroll, true);
+    };
+  }, [slug, base, setReadingPage]);
 
   // Plein écran : on tente l'API native, mais la page couvre l'écran dans tous les cas (iPhone, navigateurs intégrés).
   useEffect(() => {
@@ -133,7 +180,16 @@ function ReadPage() {
                 key={`${chapter}-${i + 1}`}
                 src={`${SCAN_ORIGIN}/${encodeURIComponent(book.data!.name)}/${chapter}/${i + 1}.jpg`}
                 alt={`Chapitre ${chapter}, page ${i + 1}`}
-                loading={i < 2 ? "eager" : "lazy"}
+                data-page={i + 1}
+                loading={i < Math.max(2, resumePage) ? "eager" : "lazy"}
+                onLoad={() => {
+                  loaded.current.add(i + 1);
+                  restoreIfReady();
+                }}
+                onError={() => {
+                  loaded.current.add(i + 1);
+                  restoreIfReady();
+                }}
                 decoding="async"
                 referrerPolicy="no-referrer"
                 className="block h-auto w-full min-h-[40vh] bg-surface"
