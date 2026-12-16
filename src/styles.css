@@ -48,6 +48,51 @@
   /* Courbes proches d'un ressort amorti : pas de rebond, arrivée douce. */
   --ease-smooth-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  /* Ressorts (amortissement ~0,8 / ~1) : le relâchement rebondit un peu, comme sur iOS. */
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1.004 83.8%,
+    1
+  );
+  --ease-spring-soft: linear(
+    0,
+    0.006,
+    0.025 2.8%,
+    0.101 6.1%,
+    0.539 18.9%,
+    0.721 25.3%,
+    0.849 31.5%,
+    0.937 38.1%,
+    0.968 41.8%,
+    0.991 48.2%,
+    1.006 55%,
+    1.015 63.1%,
+    1.012 74.3%,
+    1
+  );
   --nav-h: 56px;
   --sidebar-w: 272px;
   /* Marge latérale fluide : serrée sur mobile, ample sur grand écran, jamais sous l'encoche. */
@@ -247,7 +292,7 @@ p {
 
 .poster {
   transition:
-    transform var(--motion-fast) var(--ease-smooth-out),
+    transform 550ms var(--ease-spring-soft),
     box-shadow var(--motion-fast) var(--ease-smooth-out);
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.4),
@@ -263,8 +308,9 @@ p {
 
 /* Retour immédiat au toucher : la pression se voit dès le pointer-down. */
 .poster-card:active .poster {
-  transform: scale(0.97);
-  transition-duration: 100ms;
+  transform: scale(0.96);
+  transition-duration: 120ms;
+  transition-timing-function: var(--ease-smooth-out);
 }
 
 /* ─────────── Apparition ─────────── */
@@ -272,20 +318,50 @@ p {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.985);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
+    filter: blur(0);
   }
 }
 
 .page-in {
-  animation: page-in 380ms var(--ease-smooth-out) backwards;
+  animation: page-in 520ms var(--ease-smooth-out) backwards;
+}
+
+/* Les cartes d'une grille ou d'une liste arrivent l'une après l'autre. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+.stagger > * {
+  animation: rise 480ms var(--ease-smooth-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * 38ms);
+}
+
+/* Apparition d'une surface flottante (toast, feuille) : elle se matérialise. */
+@keyframes materialize {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+    filter: blur(8px);
+  }
+}
+
+.materialize {
+  animation: materialize 450ms var(--ease-smooth-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-in {
+  .page-in,
+  .stagger > *,
+  .materialize {
     animation: none !important;
   }
   .poster,
@@ -317,5 +393,112 @@ p {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  }
+}
+
+/* Lecteur en plein écran : on retire la navigation de l'app. */
+html[data-immersive] [data-chrome] {
+  display: none !important;
+}
+
+/* liquidGL pose un canvas de la taille de l'écran dans chaque lentille : il ne doit jamais élargir la page. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ─────────── Transitions de page façon iOS (View Transitions) ─────────── */
+
+/* Seule la page bouge : barre, menu et verre liquide restent en place. */
+.page-view {
+  view-transition-name: page;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(page) {
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes push-out {
+  to {
+    transform: translateX(-28%);
+    opacity: 0.55;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: translateX(-28%);
+    opacity: 0.55;
+  }
+}
+@keyframes pop-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+@keyframes tab-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* La page qui arrive passe au-dessus et porte l'ombre du bord, comme une carte qu'on pousse. */
+:root:active-view-transition-type(push) {
+  &::view-transition-old(page) {
+    animation: push-out 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+  &::view-transition-new(page) {
+    animation: push-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+  }
+}
+:root:active-view-transition-type(pop) {
+  &::view-transition-old(page) {
+    animation: pop-out 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    z-index: 2;
+    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+  }
+  &::view-transition-new(page) {
+    animation: pop-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+}
+:root:active-view-transition-type(tab) {
+  &::view-transition-old(page) {
+    animation: tab-out 200ms ease-out both;
+  }
+  &::view-transition-new(page) {
+    animation: tab-in 420ms var(--ease-smooth-out) both;
+  }
+}
+
+/* Quand le navigateur sait faire ces transitions, elles remplacent le fondu d'entrée. */
+@supports (view-transition-name: page) {
+  .page-view.page-in {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page),
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    animation-duration: 1ms !important;
   }
 }

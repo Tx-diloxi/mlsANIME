@@ -1,9 +1,10 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useSettingsStore } from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
 
 /** Sous-ensemble des options de liquidGL (https://github.com/naughtyduk/liquidGL) qu'on utilise. */
 export type LiquidOptions = {
+  resolution?: number;
   refraction?: number;
   bevelDepth?: number;
   bevelWidth?: number;
@@ -13,7 +14,21 @@ export type LiquidOptions = {
   specular?: boolean;
   magnify?: number;
   tint?: string | null;
+  tilt?: boolean;
+  tiltFactor?: number;
+  tiltEase?: number;
+  helper?: boolean;
+  draggable?: boolean;
+  interaction?: "fluid";
+  interactionStrength?: number;
+  interactionRadius?: number;
+  interactionViscosity?: number;
+  /** Rappels de la lentille (glissement) : lus à chaque appel, jamais sérialisés. */
+  on?: Record<string, (...args: never[]) => void>;
 };
+
+/** Lentille liquidGL : ce que la démo « menu bar » utilise pour déposer l'élément après un glissement. */
+export type LensHandle = { clearDrag?: () => void };
 
 type Lens = { destroy: () => void };
 type LiquidGLFn = (options: Record<string, unknown>) => Lens | Lens[] | undefined;
@@ -21,6 +36,7 @@ type LiquidGLFn = (options: Record<string, unknown>) => Lens | Lens[] | undefine
 declare global {
   interface Window {
     liquidGL?: LiquidGLFn;
+    __liquidGLRenderer__?: { captureSnapshot?: () => unknown };
   }
 }
 
@@ -47,14 +63,23 @@ let counter = 0;
  * L'élément doit être `fixed` ou `sticky`. Tant que la lib n'est pas prête, ou si l'utilisateur
  * préfère moins de transparence, c'est le verre CSS (`.glass`) qui s'affiche.
  */
-export function useLiquidGlass(ref: RefObject<HTMLElement | null>, options: LiquidOptions = {}) {
+export function useLiquidGlass(
+  ref: RefObject<HTMLElement | null>,
+  options: LiquidOptions = {},
+  active = true,
+  /** Change quand le contenu derrière le verre change : l'instantané est alors repris. */
+  refreshKey = "",
+) {
   const enabled = useSettingsStore((s) => s.liquidGlass);
   const hydrated = useHydrated();
-  const key = JSON.stringify(options);
+  const { on, ...plain } = options;
+  const key = JSON.stringify(plain);
+  const callbacks = useRef(on);
+  callbacks.current = on;
 
   useEffect(() => {
     const el = ref.current;
-    if (!enabled || !hydrated || !el) return;
+    if (!enabled || !hydrated || !active || !el) return;
     if (window.matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
     let lens: Lens | Lens[] | undefined;
     let cancelled = false;
@@ -81,6 +106,16 @@ export function useLiquidGlass(ref: RefObject<HTMLElement | null>, options: Liqu
             specular: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
             reveal: "none",
             ...JSON.parse(key),
+            on: {
+              dragstart: (...args: unknown[]) =>
+                (callbacks.current?.dragstart as ((...a: unknown[]) => void) | undefined)?.(
+                  ...args,
+                ),
+              drag: (...args: unknown[]) =>
+                (callbacks.current?.drag as ((...a: unknown[]) => void) | undefined)?.(...args),
+              dragend: (...args: unknown[]) =>
+                (callbacks.current?.dragend as ((...a: unknown[]) => void) | undefined)?.(...args),
+            },
           });
           el.style.pointerEvents = "auto";
           keepClickable.observe(el, { attributes: true, attributeFilter: ["style"] });
@@ -102,5 +137,15 @@ export function useLiquidGlass(ref: RefObject<HTMLElement | null>, options: Liqu
       }
       delete el.dataset.liquid;
     };
-  }, [ref, enabled, hydrated, key]);
+  }, [ref, enabled, hydrated, active, key]);
+
+  // Nouvelle page : la lentille reste en place (pas de disparition), on reprend seulement la capture
+  // du fond une fois le contenu posé, comme le fait la démo officielle.
+  useEffect(() => {
+    if (!enabled || !active || !refreshKey) return;
+    const timer = window.setTimeout(() => {
+      void window.__liquidGLRenderer__?.captureSnapshot?.();
+    }, 700);
+    return () => window.clearTimeout(timer);
+  }, [enabled, active, refreshKey]);
 }

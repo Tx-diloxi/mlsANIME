@@ -30,6 +30,9 @@ export interface ReadingProgress {
 
 export const readingKey = (slug: string, base: string) => `${slug}|${base}`;
 
+/** Les trois collections que le suivi peut modifier, pour pouvoir annuler un retrait. */
+export type LibraryData = Pick<LibraryState, "favorites" | "progress" | "reading">;
+
 type LibraryState = {
   /** Dernier lecteur qui a servi pour chaque anime (nom d'hôte). */
   sources: Record<string, string>;
@@ -46,6 +49,8 @@ type LibraryState = {
   /** Note qu'un épisode a été ouvert, même si le lecteur ne donne pas de position (lecteurs intégrés). */
   markStarted: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
   clearProgress: (episodeId: string) => void;
+  /** Retire une série du suivi : tous ses épisodes vus, ou sa lecture de scans pour cette saison. */
+  removeSeries: (slug: string, base: string, kind: "episode" | "scan") => void;
   /** Déplace le repère de lecture d'une saison : les épisodes à partir de celui-ci redeviennent « à voir ». */
   moveCursor: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
   setLang: (lang: Lang) => void;
@@ -138,6 +143,18 @@ export const useLibraryStore = create<LibraryState>()(
         delete progress[episodeId];
         set({ progress });
       },
+      removeSeries: (slug, base, kind) =>
+        set((state) => {
+          if (kind === "scan") {
+            const reading = { ...state.reading };
+            delete reading[readingKey(slug, base)];
+            return { reading };
+          }
+          const progress = Object.fromEntries(
+            Object.entries(state.progress).filter(([, p]) => p.slug !== slug),
+          );
+          return { progress };
+        }),
       setLang: (lang) => set({ lang }),
     }),
     { name: "animeweb.library.v1", skipHydration: true },

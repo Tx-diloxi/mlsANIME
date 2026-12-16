@@ -106,6 +106,14 @@ function ReadPage() {
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+  // Le plein écran masque la navigation de l'app (barre latérale, barre du bas, header, reprise).
+  useEffect(() => {
+    if (!fullscreen) return;
+    document.documentElement.dataset.immersive = "";
+    return () => {
+      delete document.documentElement.dataset.immersive;
+    };
+  }, [fullscreen]);
   const toggleFullscreen = () => {
     if (fullscreen) {
       setFullscreen(false);
@@ -187,7 +195,7 @@ function ReadPage() {
   return (
     <div
       ref={root}
-      className={cn("pb-16", fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg")}
+      className={cn("pb-16", fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg pt-[env(safe-area-inset-top)]")}
     >
       <div ref={top} className="px-[var(--gutter)] pt-6 pb-4">
         <Link
@@ -198,21 +206,27 @@ function ReadPage() {
         >
           {book.data?.name ?? "Retour à la fiche"}
         </Link>
-        <div className="mt-1 flex items-center justify-between gap-3">
-          <h1 className="text-[28px]">Chapitre {chapter}</h1>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+          <h1 className="text-[28px] whitespace-nowrap">Chapitre {chapter}</h1>
           <div className="flex items-center gap-2">
-          <Button
-            variant="subtle"
-            aria-label={paged ? "Passer au défilement vertical" : "Passer en mode page par page"}
-            onClick={() => setMode(paged ? "scroll" : "pages")}
-          >
-            {paged ? <GalleryVertical className="size-5" /> : <Rows3 className="size-5" />}
-            {paged ? "Défilement" : "Page par page"}
-          </Button>
-          <Button variant="subtle" onClick={toggleFullscreen}>
-            {fullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
-            {fullscreen ? "Quitter le plein écran" : "Plein écran"}
-          </Button>
+            <Button
+              variant="subtle"
+              aria-label={paged ? "Passer au défilement vertical" : "Passer en mode page par page"}
+              onClick={() => setMode(paged ? "scroll" : "pages")}
+            >
+              {paged ? <GalleryVertical className="size-5" /> : <Rows3 className="size-5" />}
+              <span className="max-sm:hidden">{paged ? "Défilement" : "Page par page"}</span>
+            </Button>
+            <Button
+              variant="subtle"
+              aria-label={fullscreen ? "Quitter le plein écran" : "Plein écran"}
+              onClick={toggleFullscreen}
+            >
+              {fullscreen ? <Minimize2 className="size-5" /> : <Maximize2 className="size-5" />}
+              <span className="max-sm:hidden">
+                {fullscreen ? "Quitter le plein écran" : "Plein écran"}
+              </span>
+            </Button>
           </div>
         </div>
       </div>
@@ -273,7 +287,7 @@ function ReadPage() {
 
 function Nav({ prev, next, go }: { prev?: number; next?: number; go: (chapter: number) => void }) {
   return (
-    <div className="mx-auto flex max-w-[900px] items-center justify-between gap-3 px-4 py-4">
+    <div className="mx-auto flex max-w-[900px] items-center justify-between gap-3 px-[var(--gutter)] py-4">
       <Button variant="subtle" disabled={prev == null} onClick={() => prev != null && go(prev)}>
         <ChevronLeft className="size-5" />
         Précédent

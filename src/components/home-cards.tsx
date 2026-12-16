@@ -17,7 +17,7 @@ export function ResumeCard({ item }: { item: ResumeItem }) {
           src={item.image}
           alt=""
           referrerPolicy="no-referrer"
-          className="h-20 w-14 shrink-0 rounded-2xl bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
+          className="h-20 w-14 shrink-0 rounded-sm bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
         />
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-accent">Dernière lecture</p>

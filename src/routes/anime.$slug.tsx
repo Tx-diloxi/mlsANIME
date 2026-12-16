@@ -128,10 +128,10 @@ function AnimePage() {
             // Une vraie bannière reste nette ; une affiche portrait est floutée pour servir de fond.
             data.banner !== data.image
               ? "object-top opacity-80"
-              : "scale-110 opacity-60 blur-2xl saturate-150",
+              : "scale-110 opacity-90 blur-[3px] saturate-125",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-bg from-[3%] via-bg/20 via-45% to-transparent" />
         <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent md:hidden" />
       </div>
 

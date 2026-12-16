@@ -1,9 +1,9 @@
-import { useMemo } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { useMemo, useRef } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { ResumeLink } from "@/components/resume-link";
+import { useLiquidGlass } from "@/components/liquid-glass";
 import { useLibraryStore } from "@/lib/anime/library-store";
-import { resumeItems } from "@/lib/anime/resume";
+import { resumeItems, resumeTarget } from "@/lib/anime/resume";
 import { useHydrated } from "@/lib/use-hydrated";
 
 /**
@@ -16,32 +16,40 @@ export function ResumeBar() {
   const hydrated = useHydrated();
   const reading = useLibraryStore((s) => s.reading);
   const last = useMemo(() => resumeItems(progress, reading)[0], [progress, reading]);
+  const ref = useRef<HTMLAnchorElement>(null);
+  const visible = hydrated && Boolean(last) && pathname !== "/watch" && pathname !== "/";
+  useLiquidGlass(
+    ref,
+    { tint: "rgba(24, 24, 30, 0.3)", frost: 2, bevelDepth: 0.06, resolution: 1.5 },
+    visible,
+    pathname,
+  );
 
-  if (!hydrated || !last || pathname === "/watch" || pathname === "/") return null;
+  if (!visible || !last) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 max-md:hidden z-30 flex justify-center px-4 max-md:bottom-[calc(96px+env(safe-area-inset-bottom))] md:left-[var(--sidebar-w)]">
-      <ResumeLink
-        item={last}
-        className="glass pointer-events-auto relative flex w-full max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 pr-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98]"
-      >
-        <img
-          src={last.image}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="size-11 shrink-0 rounded-full bg-elevated object-cover"
-        />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-medium">{last.title}</span>
-          <span className="block truncate text-[14px] text-muted">{last.meta}</span>
-        </span>
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fg text-bg">
-          <Play className="ml-0.5 size-5 fill-current" />
-        </span>
-        <span className="absolute inset-x-6 bottom-1 h-[3px] overflow-hidden rounded-full bg-fill">
-          <span className="block h-full bg-accent" style={{ width: `${last.ratio * 100}%` }} />
-        </span>
-      </ResumeLink>
-    </div>
+    <Link
+      {...resumeTarget(last)}
+      ref={ref}
+      data-chrome
+      className="glass fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:right-4 md:left-[calc(var(--sidebar-w)+16px)]"
+    >
+      <img
+        src={last.image}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="size-11 shrink-0 rounded-full bg-elevated object-cover"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[14px] font-medium">{last.title}</span>
+        <span className="block truncate text-[14px] text-muted">{last.meta}</span>
+      </span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fg text-bg">
+        <Play className="ml-0.5 size-5 fill-current" />
+      </span>
+      <span className="absolute inset-x-6 bottom-1 h-[3px] overflow-hidden rounded-full bg-fill">
+        <span className="block h-full bg-accent" style={{ width: `${last.ratio * 100}%` }} />
+      </span>
+    </Link>
   );
 }

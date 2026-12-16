@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { MobileHeader, MobileNav, Sidebar } from "@/components/sidebar";
 import { CommandPalette } from "@/components/command-palette";
@@ -6,6 +6,7 @@ import { ResumeBar } from "@/components/resume-bar";
 import { ThemeSync } from "@/components/theme-sync";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
+import { useOverscroll } from "@/lib/use-overscroll";
 
 /**
  * Coque d'app : barre latérale en verre flottante, contenu qui défile avec la page
@@ -23,6 +24,10 @@ export function AppShell() {
     }
   }, []);
 
+  // Le plein écran (lecteur, vidéo) est en `fixed` : une transformation sur son parent le casserait.
+  const main = useRef<HTMLElement>(null);
+  useOverscroll(main, pathname !== "/read" && pathname !== "/watch");
+
   // Chaque page repart du haut ; /watch garde sa position quand seule la requête change.
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -35,7 +40,7 @@ export function AppShell() {
       <div className="relative z-[1] flex min-h-[100dvh] min-w-0 flex-col md:pl-[var(--sidebar-w)]">
         <MobileHeader />
         {/* Clé sur le chemin : chaque page apparaît en fondu. */}
-        <main key={pathname} className="page-in min-w-0 flex-1 pb-32 md:pt-4">
+        <main ref={main} key={pathname} className="page-in page-view min-w-0 flex-1 pb-32 md:pt-4">
           <Outlet />
         </main>
       </div>

@@ -152,33 +152,48 @@ export function Hero({ items }: { items: AnimeCard[] }) {
           ))}
         </div>
 
-        {count > 1 ? (
-          <div
-            className="absolute right-4 bottom-4 flex items-center max-md:top-[calc(var(--nav-h)+env(safe-area-inset-top)+4px)] max-md:right-3 max-md:bottom-auto"
-            role="group"
-            aria-label="Choisir une affiche"
-          >
-            {items.map((item, i) => (
-              <button
-                key={item.slug}
-                type="button"
-                aria-label={`${item.title}, ${i + 1} sur ${count}`}
-                aria-current={i === index}
-                onClick={() => setIndex(i)}
-                className="group flex h-11 min-w-[22px] items-center justify-center"
-              >
-                <span
-                  className={cn(
-                    "block h-1.5 rounded-full transition-[width,background-color] duration-[var(--motion-fast)]",
-                    i === index ? "w-7 bg-white" : "w-1.5 bg-white/55 group-hover:bg-white/80",
-                  )}
-                />
-              </button>
-            ))}
-          </div>
-        ) : null}
+        {count > 1 ? <HeroDots items={items} index={index} setIndex={setIndex} /> : null}
       </div>
     </section>
+  );
+}
+
+/** Pastilles de navigation : un verre liquide posé en bas de l'affiche. */
+function HeroDots({
+  items,
+  index,
+  setIndex,
+}: {
+  items: AnimeCard[];
+  index: number;
+  setIndex: (i: number) => void;
+}) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center md:right-6 md:left-auto md:justify-end">
+      <div
+        className="glass-media pointer-events-auto flex h-9 items-center rounded-full px-2"
+        role="group"
+        aria-label="Choisir une affiche"
+      >
+        {items.map((item, i) => (
+          <button
+            key={item.slug}
+            type="button"
+            aria-label={`${item.title}, ${i + 1} sur ${items.length}`}
+            aria-current={i === index}
+            onClick={() => setIndex(i)}
+            className="group flex h-9 min-w-[18px] items-center justify-center"
+          >
+            <span
+              className={cn(
+                "block h-1.5 rounded-full transition-[width,background-color] duration-[var(--motion-fast)]",
+                i === index ? "w-7 bg-white" : "w-1.5 bg-white/55 group-hover:bg-white/80",
+              )}
+            />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -192,7 +207,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
   const meta = seasons ? `${seasons} saison${seasons > 1 ? "s" : ""} · VOSTFR et VF` : "";
 
   return (
-    <div className="flex flex-col items-start gap-3 p-6 md:p-10">
+    <div className="flex flex-col items-start gap-3 p-6 max-md:pb-[72px] md:p-10">
       <span className="rounded-lg bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-fg">
         À la une
       </span>
