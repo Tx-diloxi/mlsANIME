@@ -226,7 +226,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className={buttonVariants({ size: "lg" })}
+          className={cn(buttonVariants({ size: "lg" }))}
         >
           <Play className="size-[18px] fill-current" />
           Regarder
