@@ -283,11 +283,6 @@ p {
 /* Coins continus (squircle) quand le navigateur sait les dessiner, comme sur iOS. */
 @supports (corner-shape: squircle) {
   .rounded-card,
-  .rounded-panel,
-  .rounded-full {
-    corner-shape: round;
-  }
-  .rounded-card,
   .rounded-panel {
     corner-shape: squircle;
   }
@@ -308,8 +303,7 @@ p {
     box-shadow: var(--shadow-border);
     transition: background-color var(--motion-quick) var(--ease-out);
   }
-  a.card-soft:hover,
-  .card-soft.hover:hover {
+  .card-soft:hover {
     background: var(--color-fill);
   }
 
@@ -338,11 +332,29 @@ p {
   .chip:active {
     transform: scale(0.96);
   }
-  .chip[aria-selected="true"],
-  .chip[aria-current="true"],
   .chip.on {
     background: var(--color-fg);
     color: var(--color-bg);
+  }
+  /* États d'une puce de liste : en cours, déjà vu, chapitre en cours. */
+  .chip[data-tone="current"] {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  .chip[data-tone="current"]:hover {
+    background: var(--color-accent-hover);
+  }
+  .chip[data-tone="seen"] {
+    background: color-mix(in oklab, var(--color-success) 15%, transparent);
+    color: var(--color-success);
+  }
+  .chip[data-tone="seen"]:hover {
+    background: color-mix(in oklab, var(--color-success) 25%, transparent);
+  }
+  .chip[data-tone="scan"],
+  .chip[data-tone="scan"]:hover {
+    background: var(--color-scan);
+    color: var(--color-scan-fg);
   }
 
   /* Contrôle segmenté (langue, réglages). */

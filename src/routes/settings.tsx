@@ -1,4 +1,3 @@
-import { Segmented } from "@/components/ui/segmented";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileUp, Smartphone } from "lucide-react";
@@ -6,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { parseAnimeSamaBackup } from "@/lib/anime/import-anime-sama";
 import { buildBackup, parseBackup } from "@/lib/anime/backup";
-import type { Lang } from "@/lib/anime/types";
 import { useSettingsStore, type Theme } from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn, plural } from "@/lib/utils";
+import { Segmented } from "@/components/ui/segmented";
+import { LANG_OPTIONS } from "@/lib/anime/lang";
 
 export const Route = createFileRoute("/settings")({ component: SettingsPage });
 
@@ -219,11 +219,6 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "light", label: "Clair" },
 ];
 
-const LANGS: { value: Lang; label: string }[] = [
-  { value: "sub", label: "VOSTFR" },
-  { value: "dub", label: "VF" },
-];
-
 function InstallRow() {
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -316,7 +311,12 @@ function SettingsPage() {
 
       <Group title="Lecture">
         <Row label="Langue par défaut" hint="Appliquée aux listes d’épisodes et au lecteur.">
-          <Segmented label="Langue par défaut" value={lang} options={LANGS} onChange={setLang} />
+          <Segmented
+            label="Langue par défaut"
+            value={lang}
+            options={LANG_OPTIONS}
+            onChange={setLang}
+          />
         </Row>
         <Row
           label="Passer le générique automatiquement"

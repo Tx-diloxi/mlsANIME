@@ -1,5 +1,6 @@
 import { parseEpisodeId } from "./format";
 import { continueWatching, type ReadingProgress, type WatchProgress } from "./library-store";
+import { langLabel } from "./lang";
 
 /** Ce que l'accueil, la bibliothèque et la barre de reprise savent relancer : un épisode ou un chapitre. */
 export interface ResumeItem {
@@ -32,7 +33,7 @@ const fromEpisode = (p: WatchProgress): ResumeItem => {
     title: p.animeTitle,
     image: p.image,
     caption: `Épisode ${p.label}`,
-    meta: `Épisode ${p.label} · ${p.lang === "dub" ? "VF" : "VOSTFR"}`,
+    meta: `Épisode ${p.label} · ${langLabel(p.lang)}`,
     ratio: p.duration > 0 ? Math.min(1, p.time / p.duration) : 0,
     index: parsed?.index ?? 0,
     base: parsed?.base ?? "",

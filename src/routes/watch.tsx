@@ -1,4 +1,3 @@
-import { Chip } from "@/components/ui/chip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -6,19 +5,20 @@ import { Check, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LangToggle } from "@/components/lang-toggle";
-import { availableLangs, pickLang } from "@/lib/anime/lang";
+import { useEpisodeLang } from "@/lib/anime/lang";
 import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { seenIndex } from "@/lib/anime/progress";
-import { cn } from "@/lib/utils";
 import type { Lang } from "@/lib/anime/types";
 
 export const Route = createFileRoute("/watch")({
   validateSearch: (search: Record<string, unknown>) => ({
     id: typeof search.id === "string" ? search.id : "",
-    lang: (search.lang === "dub" ? "dub" : "sub") as Lang,
+    // Absent : on prend la langue préférée (voir useEpisodeLang).
+    lang:
+      search.lang === "dub" ? ("dub" as Lang) : search.lang === "sub" ? ("sub" as Lang) : undefined,
   }),
   component: WatchPage,
 });
@@ -42,7 +42,7 @@ function WatchPage() {
     enabled: Boolean(parsed),
   });
   // Langue demandée, ou l'autre si la saison n'existe pas dans celle-là (lien ancien, préférence VF…).
-  const lang = pickLang(requestedLang, episodes.data);
+  const { lang, list, available } = useEpisodeLang(episodes.data, requestedLang);
   const streams = useQuery({
     queryKey: ["streams", id, lang, attempt],
     queryFn: () => fetchStreams({ data: { id, lang } }),
@@ -79,10 +79,6 @@ function WatchPage() {
   );
   const [countdown, setCountdown] = useState(false);
 
-  const list = useMemo(
-    () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
-    [episodes.data, lang],
-  );
   const position = list.findIndex((e) => e.id === id);
   const current = position >= 0 ? list[position] : episodes.data?.find((e) => e.id === id);
   const prev = position > 0 ? list[position - 1] : undefined;
@@ -229,7 +225,7 @@ function WatchPage() {
               <ChevronRight className="size-5" />
             </Button>
             <LangToggle
-              available={availableLangs(episodes.data)}
+              available={available}
               lang={lang}
               onChange={(l) => {
                 setLang(l);
@@ -248,22 +244,17 @@ function WatchPage() {
               {list.map((ep) => {
                 const isSeen = (parseEpisodeId(ep.id)?.index ?? 0) < seen;
                 return (
-                  <Chip
+                  <Link
                     key={ep.id}
-                    asChild
+                    to="/watch"
+                    search={{ id: ep.id, lang }}
                     aria-current={ep.id === id ? "true" : undefined}
-                    className={cn(
-                      "px-0",
-                      ep.id === id
-                        ? "bg-accent text-accent-fg hover:bg-accent-hover"
-                        : isSeen && "bg-success/15 text-success hover:bg-success/25",
-                    )}
+                    className="chip px-0"
+                    data-tone={ep.id === id ? "current" : isSeen ? "seen" : undefined}
                   >
-                    <Link to="/watch" search={{ id: ep.id, lang }}>
-                      {isSeen && ep.id !== id ? <Check className="size-3.5 shrink-0" /> : null}
-                      {ep.label}
-                    </Link>
-                  </Chip>
+                    {isSeen && ep.id !== id ? <Check className="size-3.5 shrink-0" /> : null}
+                    {ep.label}
+                  </Link>
                 );
               })}
             </div>

@@ -9,6 +9,7 @@ import { useLibraryStore, type LibraryData } from "@/lib/anime/library-store";
 import { resumeItems } from "@/lib/anime/resume";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
+import { langLabel } from "@/lib/anime/lang";
 
 const PREVIEW = 12;
 
@@ -165,7 +166,7 @@ function LibraryPage() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{p.animeTitle}</span>
                       <span className="block text-[14px] text-muted">
-                        Épisode {p.label} · {p.lang === "dub" ? "VF" : "VOSTFR"}
+                        Épisode {p.label} · {langLabel(p.lang)}
                       </span>
                     </span>
                   </Link>

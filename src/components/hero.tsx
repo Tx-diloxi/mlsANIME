@@ -235,7 +235,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className="glass-media inline-flex h-[52px] items-center justify-center rounded-full px-7 text-base font-semibold text-white transition-transform duration-[var(--motion-quick)] active:scale-[0.96]"
+          className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "glass-media text-white")}
         >
           Voir la fiche
         </Link>

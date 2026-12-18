@@ -1,26 +1,16 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 export interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Pleine (blanche) quand elle est choisie ; les états vu / en cours se posent via className. */
+  /** Pleine (blanche) quand elle est choisie. */
   active?: boolean;
-  /** Rend l'enfant (un `Link`, par exemple) avec le style de la puce. */
-  asChild?: boolean;
 }
 
+/** Puce-bouton. Pour une puce-lien : `className="chip"` sur le `Link`, avec `data-tone` pour l'état. */
 const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
-  ({ className, active, asChild = false, type, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        ref={ref}
-        type={asChild ? undefined : (type ?? "button")}
-        className={cn("chip", active && "on", className)}
-        {...props}
-      />
-    );
-  },
+  ({ className, active, type = "button", ...props }, ref) => (
+    <button ref={ref} type={type} className={cn("chip", active && "on", className)} {...props} />
+  ),
 );
 Chip.displayName = "Chip";
 

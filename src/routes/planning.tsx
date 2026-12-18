@@ -1,5 +1,6 @@
-import { Chip } from "@/components/ui/chip";
 import { useMemo, useState } from "react";
+import { Chip } from "@/components/ui/chip";
+import { langLabel } from "@/lib/anime/lang";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CoverImage } from "@/components/cover-image";
@@ -86,7 +87,7 @@ function PlanningPage() {
                   to="/anime/$slug"
                   params={{ slug: item.slug }}
                   search={{ season: "" }}
-                  className="flex min-h-[88px] items-center gap-4 rounded-card px-3 py-3 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
+                  className="flex min-h-[88px] items-center gap-4 rounded-card px-3 py-3"
                 >
                   <CoverImage
                     src={item.image}
@@ -97,7 +98,7 @@ function PlanningPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-semibold">{item.title}</span>
                     <span className="block truncate text-[14px] text-muted">
-                      {item.label} · {item.lang === "dub" ? "VF" : "VOSTFR"}
+                      {item.label} · {langLabel(item.lang)}
                     </span>
                   </span>
                   <span className="flex flex-col items-end">

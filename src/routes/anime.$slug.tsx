@@ -1,5 +1,4 @@
-import { Chip } from "@/components/ui/chip";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Heart, RotateCcw, Play } from "lucide-react";
@@ -11,9 +10,10 @@ import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/lib
 import { parseEpisodeId } from "@/lib/anime/format";
 import { seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
-import { availableLangs, pickLang } from "@/lib/anime/lang";
+import { langLabel, useEpisodeLang } from "@/lib/anime/lang";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
+import { Chip } from "@/components/ui/chip";
 
 export const Route = createFileRoute("/anime/$slug")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -48,8 +48,7 @@ function AnimePage() {
     enabled: isScan,
   });
 
-  const preferredLang = useLibraryStore((s) => s.lang);
-  const lang = pickLang(preferredLang, episodes.data);
+  const { lang, list, available } = useEpisodeLang(episodes.data);
   const setLang = useLibraryStore((s) => s.setLang);
   const favorite = useLibraryStore((s) => Boolean(s.favorites[slug]));
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
@@ -59,11 +58,6 @@ function AnimePage() {
 
   const hydrated = useHydrated();
   const [expanded, setExpanded] = useState(false);
-
-  const list = useMemo(
-    () => (episodes.data ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub)),
-    [episodes.data, lang],
-  );
 
   if (anime.isLoading) {
     return (
@@ -195,7 +189,7 @@ function AnimePage() {
               <Heart className={cn("size-4", hydrated && favorite && "fill-current")} />
               {hydrated && favorite ? "Dans les favoris" : "Ajouter aux favoris"}
             </Button>
-            <LangToggle lang={lang} onChange={setLang} available={availableLangs(episodes.data)} />
+            <LangToggle lang={lang} onChange={setLang} available={available} />
           </div>
         </div>
       </div>
@@ -226,9 +220,7 @@ function AnimePage() {
           </div>
         ) : null}
         {!isScan && episodes.data && !list.length ? (
-          <p className="text-sm text-muted">
-            Aucun épisode en {lang === "dub" ? "VF" : "VOSTFR"} pour cette saison
-          </p>
+          <p className="text-sm text-muted">Aucun épisode en {langLabel(lang)} pour cette saison</p>
         ) : null}
 
         {isScan ? (
@@ -240,22 +232,21 @@ function AnimePage() {
             ) : null}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
               {scans.data?.chapters.map((c) => (
-                <Chip
+                <Link
                   key={c.number}
-                  asChild
-                  className={cn(
-                    "px-0 tabular-nums",
+                  to="/read"
+                  search={{ slug, base: season!.base, chapter: c.number }}
+                  className="chip px-0 tabular-nums"
+                  data-tone={
                     read?.chapter === c.number
-                      ? "bg-scan text-scan-fg hover:bg-scan"
-                      : read &&
-                          c.number < read.max &&
-                          "bg-success/15 text-success hover:bg-success/25",
-                  )}
+                      ? "scan"
+                      : read && c.number < read.max
+                        ? "seen"
+                        : undefined
+                  }
                 >
-                  <Link to="/read" search={{ slug, base: season!.base, chapter: c.number }}>
-                    {c.number}
-                  </Link>
-                </Chip>
+                  {c.number}
+                </Link>
               ))}
             </div>
           </div>
@@ -273,7 +264,7 @@ function AnimePage() {
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-card px-5 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
+                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-card px-5 py-2 active:bg-fill"
                 >
                   <span className="w-8 text-right text-sm tabular-nums text-subtle">
                     {ep.label}
