@@ -100,8 +100,8 @@ function PlanningPage() {
                       {item.label} · {item.lang === "dub" ? "VF" : "VOSTFR"}
                     </span>
                   </span>
-                  <span className="text-right">
-                    <span className="block rounded-sm bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
+                  <span className="flex flex-col items-end">
+                    <span className="rounded-full bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
                       {item.time}
                     </span>
                     {tracked ? (
