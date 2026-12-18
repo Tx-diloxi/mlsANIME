@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -139,7 +140,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
               inert={i !== index}
             >
               <img
-                src={item.banner}
+                src={imageUrl(item.banner)}
                 alt=""
                 referrerPolicy="no-referrer"
                 decoding="async"
@@ -172,7 +173,7 @@ function HeroDots({
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center md:right-6 md:left-auto md:justify-end">
       <div
-        className="glass-media pointer-events-auto flex h-9 items-center rounded-full px-2"
+        className="glass-media pointer-events-auto flex h-11 items-center rounded-full px-2.5"
         role="group"
         aria-label="Choisir une affiche"
       >
@@ -183,7 +184,7 @@ function HeroDots({
             aria-label={`${item.title}, ${i + 1} sur ${items.length}`}
             aria-current={i === index}
             onClick={() => setIndex(i)}
-            className="group flex h-9 min-w-[18px] items-center justify-center"
+            className="group flex h-11 min-w-[20px] items-center justify-center"
           >
             <span
               className={cn(

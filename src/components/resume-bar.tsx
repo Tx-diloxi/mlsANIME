@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useMemo, useRef } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Play } from "lucide-react";
@@ -35,7 +36,7 @@ export function ResumeBar() {
       className="glass fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:right-4 md:left-[calc(var(--sidebar-w)+16px)]"
     >
       <img
-        src={last.image}
+        src={imageUrl(last.image)}
         alt=""
         referrerPolicy="no-referrer"
         className="size-11 shrink-0 rounded-full bg-elevated object-cover"

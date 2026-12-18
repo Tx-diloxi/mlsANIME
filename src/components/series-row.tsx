@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { ResumeLink } from "@/components/resume-link";
@@ -42,7 +43,7 @@ export function SeriesRow({ item }: { item: ResumeItem }) {
     >
       <span className="relative shrink-0">
         <img
-          src={item.image}
+          src={imageUrl(item.image)}
           alt=""
           referrerPolicy="no-referrer"
           loading="lazy"

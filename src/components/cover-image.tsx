@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { hashHue } from "@/lib/anime/format";
@@ -28,7 +29,7 @@ export function CoverImage({
     >
       {src && !failed ? (
         <img
-          src={src}
+          src={imageUrl(src)}
           alt={alt}
           loading="lazy"
           decoding="async"

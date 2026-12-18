@@ -5,7 +5,10 @@ Site de streaming d'animes en français (VOSTFR et VF), construit avec TanStack 
 ## Fonctionnalités
 
 - Accueil avec tendances, animes en français et grands classiques
-- Catalogue paginé et recherche (avec repli sur AniList pour deviner les slugs)
+- Catalogue paginé et recherche (avec repli sur AniList pour deviner les slugs), filtres par genre, tri et années
+- Lecteur vidéo : raccourcis clavier (espace, ←/→, J/L, ↑/↓, M, F, I, N/P, < >), mini-lecteur, vitesse mémorisée par série, qualité des flux adaptatifs, épisode suivant automatique
+- Lecteur de scans : défilement ou page par page, sens de lecture droite → gauche, double page sur grand écran
+- Suivi : statuts (À voir, En cours, Terminé, Abandonné), calendrier « Mes séries », notifications de sorties (app ouverte)
 - Fiche d'un anime : synopsis, saisons, épisodes
 - Lecture en VOSTFR ou VF
 - Sélecteur de lecteurs : tous les lecteurs d'un épisode sont proposés, et le site bascule sur le suivant si un lecteur échoue
@@ -13,12 +16,12 @@ Site de streaming d'animes en français (VOSTFR et VF), construit avec TanStack 
 
 ## Lecteurs vidéo
 
-| Lecteur | Traitement |
-|---|---|
-| Sibnet | flux MP4 direct, via le proxy du site |
-| ansembed, vidmoly, vidspeed | flux HLS direct, via le proxy du site |
-| Sendvid | flux MP4 direct ; les vidéos supprimées (404) sont masquées |
-| embed4me et autres | affichés dans une iframe (« intégré ») |
+| Lecteur                     | Traitement                                                  |
+| --------------------------- | ----------------------------------------------------------- |
+| Sibnet                      | flux MP4 direct, via le proxy du site                       |
+| ansembed, vidmoly, vidspeed | flux HLS direct, via le proxy du site                       |
+| Sendvid                     | flux MP4 direct ; les vidéos supprimées (404) sont masquées |
+| embed4me et autres          | affichés dans une iframe (« intégré »)                      |
 
 Les flux directs sont vérifiés avant d'être proposés et passent par `/api/proxy`, qui ajoute le `Referer` exigé par les hébergeurs. Un lecteur qui ne peut pas être résolu en flux direct est proposé en iframe, sans enregistrement de la progression.
 
@@ -38,14 +41,15 @@ Le site est servi sur http://localhost:8082.
 
 ## Scripts
 
-| Commande | Rôle |
-|---|---|
-| `npm run dev` | serveur de développement (port 8082) |
-| `npm run build` | build de production |
-| `npm run preview` | prévisualisation du build |
-| `npm run typecheck` | vérification TypeScript |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
+| Commande            | Rôle                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | serveur de développement (port 8082)                                                                                                          |
+| `npm run build`     | build de production                                                                                                                           |
+| `npm run preview`   | prévisualisation du build                                                                                                                     |
+| `npm run typecheck` | vérification TypeScript                                                                                                                       |
+| `npm run lint`      | ESLint                                                                                                                                        |
+| `npm run format`    | Prettier                                                                                                                                      |
+| `npm run visual`    | contrôle visuel mobile et bureau (serveur de développement lancé, Chrome installé) : invariants de mise en page + captures dans `qa/screens/` |
 
 ## Structure
 

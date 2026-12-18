@@ -17,6 +17,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WatchRouteImport } from './routes/watch'
 import { Route as AnimeSlugRouteImport } from './routes/anime.$slug'
+import { Route as ApiImgRouteImport } from './routes/api.img'
 import { Route as ApiProxyRouteImport } from './routes/api.proxy'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +60,11 @@ const AnimeSlugRoute = AnimeSlugRouteImport.update({
   path: '/anime/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiImgRoute = ApiImgRouteImport.update({
+  id: '/api/img',
+  path: '/api/img',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProxyRoute = ApiProxyRouteImport.update({
   id: '/api/proxy',
   path: '/api/proxy',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watch'
     | '/anime/$slug'
+    | '/api/img'
     | '/api/proxy'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watch'
     | '/anime/$slug'
+    | '/api/img'
     | '/api/proxy'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/watch'
     | '/anime/$slug'
+    | '/api/img'
     | '/api/proxy'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   WatchRoute: typeof WatchRoute
   AnimeSlugRoute: typeof AnimeSlugRoute
+  ApiImgRoute: typeof ApiImgRoute
   ApiProxyRoute: typeof ApiProxyRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnimeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/img': {
+      id: '/api/img'
+      path: '/api/img'
+      fullPath: '/api/img'
+      preLoaderRoute: typeof ApiImgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/proxy': {
       id: '/api/proxy'
       path: '/api/proxy'
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   WatchRoute: WatchRoute,
   AnimeSlugRoute: AnimeSlugRoute,
+  ApiImgRoute: ApiImgRoute,
   ApiProxyRoute: ApiProxyRoute,
 }
 export const routeTree = rootRouteImport

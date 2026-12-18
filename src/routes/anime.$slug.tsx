@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -118,7 +119,7 @@ function AnimePage() {
     <div>
       <div className="relative mx-[var(--gutter)] mt-2 h-80 overflow-hidden rounded-panel max-md:mx-0 max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:h-[288px] max-md:rounded-none">
         <img
-          src={data.banner}
+          src={imageUrl(data.banner)}
           alt=""
           referrerPolicy="no-referrer"
           className={cn(
@@ -135,7 +136,7 @@ function AnimePage() {
 
       <div className="-mt-44 flex gap-8 px-[calc(var(--gutter)+24px)] max-md:flex-col max-md:px-[calc(var(--gutter)+8px)]">
         <CoverImage
-          src={data.image}
+          src={imageUrl(data.image)}
           alt={data.title}
           seed={slug}
           className="relative aspect-[2/3] w-52 shrink-0 rounded-card shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"

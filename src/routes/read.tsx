@@ -34,11 +34,15 @@ function ReadPage() {
   const navigate = Route.useNavigate();
   const top = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const markRead = useLibraryStore((s) => s.markRead);
   const setReadingPage = useLibraryStore((s) => s.setReadingPage);
   const mode = useSettingsStore((s) => s.scanMode);
   const setMode = useSettingsStore((s) => s.setScanMode);
+  const rtl = useSettingsStore((s) => s.scanDirection) === "rtl";
+  const spreadSetting = useSettingsStore((s) => s.scanSpread);
+  const wide = useMediaQuery("(min-width: 1024px)");
 
   // Planche où tu t'étais arrêté dans ce chapitre, lue une seule fois à l'ouverture.
   const resumePage = useMemo(() => {
@@ -55,6 +59,7 @@ function ReadPage() {
   const [page, setPage] = useState(resumePage);
   useEffect(() => setPage(resumePage), [resumePage]);
   const paged = mode === "pages";
+  const spread = paged && spreadSetting && wide;
 
   const restoreIfReady = () => {
     if (restored.current) return;
@@ -164,26 +169,45 @@ function ReadPage() {
 
   const go = (n: number) => void navigate({ search: { slug, base, chapter: n } });
   const pages = current?.pages ?? 0;
+  const shown = spread ? spreadGroup(page, pages) : [page];
+
+  // Les premières planches du chapitre suivant se chargent d'avance : le passage est immédiat.
+  const nextNumber = next?.number;
+  const bookName = book.data?.name;
+  useEffect(() => {
+    if (nextNumber == null || !bookName) return;
+    const timer = window.setTimeout(() => {
+      for (let p = 1; p <= 3; p++) {
+        const img = new Image();
+        img.referrerPolicy = "no-referrer";
+        img.src = `${SCAN_ORIGIN}/${encodeURIComponent(bookName)}/${nextNumber}/${p}.jpg`;
+      }
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [nextNumber, bookName]);
 
   const step = (direction: 1 | -1) => {
     if (paged) {
-      const to = page + direction;
-      if (to >= 1 && to <= pages) return setPage(to);
+      const group = spread ? spreadGroup(page, pages) : [page];
+      const to = direction === 1 ? group[group.length - 1] + 1 : group[0] - 1;
+      if (to >= 1 && to <= pages) return setPage(spread ? spreadGroup(to, pages)[0] : to);
     }
     const target = direction === 1 ? next : prev;
     if (target) go(target.number);
   };
 
   // Clavier : flèches pour tourner la page (ou changer de chapitre en défilement), F pour le plein écran.
-  const keys = useRef({ step, toggleFullscreen });
-  keys.current = { step, toggleFullscreen };
+  const keys = useRef({ step, toggleFullscreen, rtl: paged && rtl });
+  keys.current = { step, toggleFullscreen, rtl: paged && rtl };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const el = event.target;
       if (el instanceof Element && el.closest("input, select, textarea")) return;
       if (event.ctrlKey || event.metaKey) return;
-      if (event.key === "ArrowRight") keys.current.step(1);
-      else if (event.key === "ArrowLeft") keys.current.step(-1);
+      // Page par page, droite → gauche : la flèche gauche tourne vers la page suivante.
+      const flip = keys.current.rtl ? -1 : 1;
+      if (event.key === "ArrowRight") keys.current.step((1 * flip) as 1 | -1);
+      else if (event.key === "ArrowLeft") keys.current.step((-1 * flip) as 1 | -1);
       else if (event.key.toLowerCase() === "f") keys.current.toggleFullscreen();
     };
     window.addEventListener("keydown", onKey);
@@ -248,7 +272,14 @@ function ReadPage() {
 
       <Nav prev={prev?.number} next={next?.number} go={go} />
 
-      <div className="mx-auto flex w-full max-w-[900px] flex-col items-center bg-black">
+      <div
+        ref={stage}
+        className={cn(
+          "mx-auto flex w-full items-start justify-center bg-black",
+          spread ? "max-w-[1400px]" : "max-w-[900px] flex-col items-center",
+          spread && rtl && "flex-row-reverse",
+        )}
+      >
         {book.isLoading ? <Skeleton className="aspect-[2/3] w-full rounded-none" /> : null}
         {book.isError ? <p className="p-8 text-sm text-muted">Scans indisponibles</p> : null}
         {book.data && !current ? (
@@ -275,15 +306,18 @@ function ReadPage() {
                 onClick={
                   paged
                     ? (event) => {
-                        const box = event.currentTarget.getBoundingClientRect();
-                        step(event.clientX < box.left + box.width / 2 ? -1 : 1);
+                        // Zones de toucher : moitié gauche / droite de l'ensemble affiché.
+                        const box = (stage.current ?? event.currentTarget).getBoundingClientRect();
+                        const left = event.clientX < box.left + box.width / 2;
+                        step(left === rtl ? 1 : -1);
                       }
                     : undefined
                 }
                 className={cn(
-                  "block h-auto w-full min-h-[40vh] bg-surface",
+                  "block h-auto min-h-[40vh] bg-surface",
+                  spread ? "w-1/2" : "w-full",
                   paged && "cursor-pointer",
-                  paged && i + 1 !== page && "hidden",
+                  paged && !shown.includes(i + 1) && "hidden",
                 )}
               />
             ))
@@ -292,7 +326,10 @@ function ReadPage() {
 
       {paged && pages ? (
         <p className="py-3 text-center text-[14px] text-muted tabular-nums" aria-live="polite">
-          Planche {page} sur {pages}
+          {shown.length > 1
+            ? `Planches ${shown[0]}–${shown[shown.length - 1]}`
+            : `Planche ${shown[0]}`}{" "}
+          sur {pages}
         </p>
       ) : null}
       <Nav prev={prev?.number} next={next?.number} go={go} />
@@ -313,4 +350,23 @@ function Nav({ prev, next, go }: { prev?: number; next?: number; go: (chapter: n
       </Button>
     </div>
   );
+}
+
+/** Écran large : la couverture seule, puis deux planches par double page (2-3, 4-5…). */
+function spreadGroup(page: number, pages: number): number[] {
+  if (page <= 1) return [1];
+  const start = page % 2 === 0 ? page : page - 1;
+  return start + 1 <= pages ? [start, start + 1] : [start];
+}
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
+  return matches;
 }

@@ -1,3 +1,4 @@
+import { imageUrl } from "@/lib/image-url";
 import { useMemo } from "react";
 import { Play } from "lucide-react";
 import { ResumeLink } from "@/components/resume-link";
@@ -14,7 +15,7 @@ export function ResumeCard({ item }: { item: ResumeItem }) {
     <section className="px-[var(--gutter)]" aria-label="Reprendre">
       <div className="flex items-center gap-3 card p-3 sm:gap-4 md:gap-6 md:p-4">
         <img
-          src={item.image}
+          src={imageUrl(item.image)}
           alt=""
           referrerPolicy="no-referrer"
           className="h-20 w-14 shrink-0 rounded-sm bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
