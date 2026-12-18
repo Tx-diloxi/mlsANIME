@@ -181,7 +181,7 @@ function LibraryPage() {
       {undo ? (
         <div
           role="status"
-          className="glass materialize fixed inset-x-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
+          className="glass materialize fixed inset-x-4 bottom-[calc(var(--dock-h)+16px)] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
         >
           <span className="min-w-0 truncate text-[14px]">{undo.label}</span>
           <Button

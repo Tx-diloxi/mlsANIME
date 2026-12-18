@@ -147,7 +147,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
                 draggable={false}
                 className="absolute inset-0 -z-20 size-full object-cover"
               />
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,10,13,0.92)_0%,rgba(10,10,13,0.5)_50%,rgba(10,10,13,0)_85%),linear-gradient(to_bottom,rgba(10,10,13,0.4)_0%,rgba(10,10,13,0)_30%,rgba(10,10,13,0.6)_100%)]" />
+              <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,10,13,0.92)_0%,rgba(10,10,13,0.5)_50%,rgba(10,10,13,0)_85%),linear-gradient(to_bottom,rgba(10,10,13,0.4)_0%,rgba(10,10,13,0)_25%,rgba(10,10,13,0.88)_100%)]" />
               <HeroBody item={item} />
             </div>
           ))}
@@ -226,7 +226,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className={cn(buttonVariants({ size: "lg" }))}
+          className={cn(buttonVariants({ variant: "media", size: "lg" }))}
         >
           <Play className="size-[18px] fill-current" />
           Regarder

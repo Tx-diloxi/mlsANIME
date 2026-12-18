@@ -290,7 +290,7 @@ export function MobileNav() {
       ref={bar}
       data-chrome
       aria-label="Navigation principale"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid h-16 grid-cols-[repeat(5,minmax(0,1fr))] rounded-full border border-white/10 bg-[#17171c]/90 p-1 shadow-[0_10px_40px_rgba(0,0,0,0.35)] md:hidden"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 grid h-16 grid-cols-[repeat(5,minmax(0,1fr))] rounded-full border border-border bg-surface/90 p-1 shadow-[0_10px_40px_rgba(0,0,0,0.35)] md:hidden"
     >
       {NAV.map(({ to, label, icon: Icon }, i) => (
         <Link

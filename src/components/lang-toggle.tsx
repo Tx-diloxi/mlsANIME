@@ -1,18 +1,11 @@
+import { Segmented } from "@/components/ui/segmented";
 import type { Lang } from "@/lib/anime/types";
 
+const OPTIONS: { value: Lang; label: string }[] = [
+  { value: "sub", label: "VOSTFR" },
+  { value: "dub", label: "VF" },
+];
+
 export function LangToggle({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
-  return (
-    <div className="segmented" role="group" aria-label="Langue">
-      {(["sub", "dub"] as const).map((value) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={lang === value}
-          onClick={() => onChange(value)}
-        >
-          {value === "sub" ? "VOSTFR" : "VF"}
-        </button>
-      ))}
-    </div>
-  );
+  return <Segmented label="Langue" value={lang} options={OPTIONS} onChange={onChange} />;
 }

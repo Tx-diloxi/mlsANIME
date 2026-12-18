@@ -1,3 +1,4 @@
+import { Chip } from "@/components/ui/chip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -216,7 +217,7 @@ function WatchPage() {
           <p className="mt-1 text-[15px] font-semibold text-accent">Épisode {label}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <Button variant="outline" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
+            <Button variant="subtle" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
               <ChevronLeft className="size-5" />
               Précédent
             </Button>
@@ -243,21 +244,22 @@ function WatchPage() {
               {list.map((ep) => {
                 const isSeen = (parseEpisodeId(ep.id)?.index ?? 0) < seen;
                 return (
-                  <Link
+                  <Chip
                     key={ep.id}
-                    to="/watch"
-                    search={{ id: ep.id, lang }}
+                    asChild
                     aria-current={ep.id === id ? "true" : undefined}
                     className={cn(
-                      "chip px-0",
+                      "px-0",
                       ep.id === id
                         ? "bg-accent text-accent-fg hover:bg-accent-hover"
                         : isSeen && "bg-success/15 text-success hover:bg-success/25",
                     )}
                   >
-                    {isSeen && ep.id !== id ? <Check className="mr-1 size-4" /> : null}
-                    {ep.label}
-                  </Link>
+                    <Link to="/watch" search={{ id: ep.id, lang }}>
+                      {isSeen && ep.id !== id ? <Check className="size-3.5 shrink-0" /> : null}
+                      {ep.label}
+                    </Link>
+                  </Chip>
                 );
               })}
             </div>

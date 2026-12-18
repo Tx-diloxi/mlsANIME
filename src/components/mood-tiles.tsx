@@ -23,7 +23,7 @@ export function MoodTiles({ active, onPick }: { active: string; onPick: (genre: 
           aria-pressed={active === m.genre}
           onClick={() => onPick(active === m.genre ? "" : m.genre)}
           className={cn(
-            "flex h-24 items-end rounded-card p-4 text-left text-[17px] font-semibold text-[#0a0a0d]/85 transition-[transform,box-shadow] duration-500 ease-[var(--ease-spring-soft)] active:scale-[0.95] active:duration-100",
+            "flex h-24 items-end rounded-card p-4 text-left text-[17px] font-semibold text-on-media-fg/85 transition-[transform,box-shadow] duration-500 ease-[var(--ease-spring-soft)] active:scale-[0.95] active:duration-100",
             m.tone,
             active === m.genre && "ring-2 ring-fg ring-offset-2 ring-offset-bg",
           )}

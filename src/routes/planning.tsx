@@ -1,3 +1,4 @@
+import { Chip } from "@/components/ui/chip";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -58,17 +59,16 @@ function PlanningPage() {
           aria-label="Jours"
         >
           {days.map((d, i) => (
-            <button
+            <Chip
               key={d.date}
-              type="button"
               role="tab"
               aria-selected={i === index}
+              active={i === index}
               onClick={() => setPicked(i)}
-              className="chip"
             >
               {d.name}
               <span className="font-normal tabular-nums opacity-70">{d.date}</span>
-            </button>
+            </Chip>
           ))}
         </div>
       ) : null}

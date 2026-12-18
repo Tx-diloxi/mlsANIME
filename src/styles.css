@@ -15,6 +15,9 @@
   --color-accent-hover: #ff8aa0;
   --color-scan: rgba(255, 255, 255, 0.9);
   --color-scan-fg: #0a0a0d;
+  /* Posé sur une image ou une couleur vive : identique dans les deux thèmes. */
+  --color-on-media: #f5f5f7;
+  --color-on-media-fg: #0a0a0d;
   --color-border: rgba(255, 255, 255, 0.1);
   --color-fill: rgba(255, 255, 255, 0.12);
   --color-fill-hover: rgba(255, 255, 255, 0.2);
@@ -92,6 +95,8 @@
     1
   );
   --nav-h: 56px;
+  /* Barre du bas (mobile) : 64 px de haut + marge ; sert à dégager le contenu et les toasts. */
+  --dock-h: calc(64px + max(16px, env(safe-area-inset-bottom)));
   --sidebar-w: 272px;
   /* Marge latérale fluide : serrée sur mobile, ample sur grand écran, jamais sous l'encoche. */
   --gutter: max(
@@ -288,83 +293,85 @@ p {
   }
 }
 
-/* Carte pleine : réglages, bandeaux d'accueil. */
-.card {
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-border);
-}
+@layer components {
+  /* Carte pleine : réglages, bandeaux d'accueil. */
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-border);
+  }
 
-/* Ligne ou carte discrète sur le fond : épisodes, séries, planning. */
-.card-soft {
-  background: var(--color-fill-soft);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-border);
-  transition: background-color var(--motion-quick) var(--ease-out);
-}
-a.card-soft:hover,
-.card-soft.hover:hover {
-  background: var(--color-fill);
-}
+  /* Ligne ou carte discrète sur le fond : épisodes, séries, planning. */
+  .card-soft {
+    background: var(--color-fill-soft);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-border);
+    transition: background-color var(--motion-quick) var(--ease-out);
+  }
+  a.card-soft:hover,
+  .card-soft.hover:hover {
+    background: var(--color-fill);
+  }
 
-/* Puce / onglet : 44 px de haut, pleine quand elle est choisie. */
-.chip {
-  display: inline-flex;
-  height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: 9999px;
-  padding-inline: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--color-fill);
-  color: var(--color-fg);
-  transition:
-    background-color var(--motion-quick) var(--ease-out),
-    color var(--motion-quick) var(--ease-out),
-    transform var(--motion-quick) var(--ease-out);
-}
-.chip:hover {
-  background: var(--color-fill-hover);
-}
-.chip:active {
-  transform: scale(0.96);
-}
-.chip[aria-selected="true"],
-.chip[aria-current="true"],
-.chip.on {
-  background: var(--color-fg);
-  color: var(--color-bg);
-}
+  /* Puce / onglet : 44 px de haut, pleine quand elle est choisie. */
+  .chip {
+    display: inline-flex;
+    height: 44px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9999px;
+    padding-inline: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--color-fill);
+    color: var(--color-fg);
+    transition:
+      background-color var(--motion-quick) var(--ease-out),
+      color var(--motion-quick) var(--ease-out),
+      transform var(--motion-quick) var(--ease-out);
+  }
+  .chip:hover {
+    background: var(--color-fill-hover);
+  }
+  .chip:active {
+    transform: scale(0.96);
+  }
+  .chip[aria-selected="true"],
+  .chip[aria-current="true"],
+  .chip.on {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
 
-/* Contrôle segmenté (langue, réglages). */
-.segmented {
-  display: inline-flex;
-  border-radius: 9999px;
-  background: var(--color-fill-soft);
-  padding: 4px;
-  box-shadow: var(--shadow-border);
-}
-.segmented > button {
-  height: 40px;
-  min-width: 44px;
-  border-radius: 9999px;
-  padding-inline: 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-muted);
-  transition:
-    background-color var(--motion-quick) var(--ease-out),
-    color var(--motion-quick) var(--ease-out);
-}
-.segmented > button:hover {
-  color: var(--color-fg);
-}
-.segmented > button[aria-pressed="true"] {
-  background: var(--color-seg-on);
-  color: var(--color-seg-on-fg);
+  /* Contrôle segmenté (langue, réglages). */
+  .segmented {
+    display: inline-flex;
+    border-radius: 9999px;
+    background: var(--color-fill-soft);
+    padding: 4px;
+    box-shadow: var(--shadow-border);
+  }
+  .segmented > button {
+    height: 40px;
+    min-width: 44px;
+    border-radius: 9999px;
+    padding-inline: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-muted);
+    transition:
+      background-color var(--motion-quick) var(--ease-out),
+      color var(--motion-quick) var(--ease-out);
+  }
+  .segmented > button:hover {
+    color: var(--color-fg);
+  }
+  .segmented > button[aria-pressed="true"] {
+    background: var(--color-seg-on);
+    color: var(--color-seg-on-fg);
+  }
 }
 
 /* ─────────── Logo ─────────── */
@@ -451,6 +458,9 @@ a.card-soft:hover,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .chip:active {
+    transform: none;
+  }
   .page-in,
   .stagger > *,
   .materialize {

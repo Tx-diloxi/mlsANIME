@@ -209,7 +209,10 @@ function ReadPage() {
         fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg pt-[env(safe-area-inset-top)]",
       )}
     >
-      <div ref={top} className="px-[var(--gutter)] pt-6 pb-4">
+      <div
+        ref={top}
+        className="scroll-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] px-[var(--gutter)] pt-6 pb-4 md:scroll-mt-0"
+      >
         <Link
           to="/anime/$slug"
           params={{ slug }}

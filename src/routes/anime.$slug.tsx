@@ -1,3 +1,4 @@
+import { Chip } from "@/components/ui/chip";
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -179,7 +180,7 @@ function AnimePage() {
               </Button>
             ) : null}
             <Button
-              variant={hydrated && favorite ? "accent" : "outline"}
+              variant={hydrated && favorite ? "accent" : "subtle"}
               onClick={() =>
                 toggleFavorite({
                   slug,
@@ -201,14 +202,13 @@ function AnimePage() {
         {seasons.length > 1 ? (
           <div className="mb-5 flex flex-wrap gap-2">
             {seasons.map((s) => (
-              <button
+              <Chip
                 key={s.base}
-                type="button"
+                active={s.base === season?.base}
                 onClick={() => void navigate({ search: { season: s.base }, replace: true })}
-                className={cn("chip", s.base === season?.base && "on")}
               >
                 {s.label}
-              </button>
+              </Chip>
             ))}
           </div>
         ) : null}
@@ -238,12 +238,11 @@ function AnimePage() {
             ) : null}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
               {scans.data?.chapters.map((c) => (
-                <Link
+                <Chip
                   key={c.number}
-                  to="/read"
-                  search={{ slug, base: season!.base, chapter: c.number }}
+                  asChild
                   className={cn(
-                    "chip px-0 tabular-nums",
+                    "px-0 tabular-nums",
                     read?.chapter === c.number
                       ? "bg-scan text-scan-fg hover:bg-scan"
                       : read &&
@@ -251,8 +250,10 @@ function AnimePage() {
                           "bg-success/15 text-success hover:bg-success/25",
                   )}
                 >
-                  {c.number}
-                </Link>
+                  <Link to="/read" search={{ slug, base: season!.base, chapter: c.number }}>
+                    {c.number}
+                  </Link>
+                </Chip>
               ))}
             </div>
           </div>

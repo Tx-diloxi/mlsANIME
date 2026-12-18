@@ -1,3 +1,4 @@
+import { Segmented } from "@/components/ui/segmented";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileUp, Smartphone } from "lucide-react";
@@ -32,33 +33,6 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
         {hint ? <p className="mt-0.5 text-[14px] text-muted">{hint}</p> : null}
       </div>
       {children}
-    </div>
-  );
-}
-
-function Segmented<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="segmented" role="group" aria-label={label}>
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={value === option.value}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
     </div>
   );
 }
@@ -118,7 +92,7 @@ function ConfirmButton({
   }, [armed]);
   return (
     <Button
-      variant="outline"
+      variant="subtle"
       disabled={disabled}
       className={armed ? "text-danger" : undefined}
       onClick={() => {
@@ -151,7 +125,7 @@ function ExportRow() {
       label="Exporter ma bibliothèque"
       hint="Télécharge un fichier avec tes favoris, ta progression et tes scans. Réimporte-le ici pour tout retrouver."
     >
-      <Button variant="outline" onClick={download}>
+      <Button variant="subtle" onClick={download}>
         <Download className="size-5" />
         Exporter
       </Button>
@@ -223,7 +197,7 @@ function ImportRow() {
         className="hidden"
         onChange={(event) => void onFile(event.target.files?.[0])}
       />
-      <Button variant="outline" onClick={() => input.current?.click()}>
+      <Button variant="subtle" onClick={() => input.current?.click()}>
         <FileUp className="size-5" />
         Importer
       </Button>
