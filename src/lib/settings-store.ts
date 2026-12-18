@@ -11,8 +11,6 @@ type SettingsState = {
   autoSkipIntro: boolean;
   /** Lecteur de scans : défilement vertical ou une planche à la fois. */
   scanMode: "scroll" | "pages";
-  /** Verre liquide (liquidGL, WebGL) sur la barre latérale et les barres flottantes ; sinon verre CSS. */
-  liquidGlass: boolean;
   /** Enchaîne l'épisode suivant (avec compte à rebours) à la fin d'une vidéo directe. */
   autoNext: boolean;
   /** Qualité préférée des flux adaptatifs (hauteur en px) ; 0 = automatique. */
@@ -31,7 +29,6 @@ type SettingsState = {
   setScanSpread: (value: boolean) => void;
   setNotifyReleases: (value: boolean) => void;
   setPlanningMine: (value: boolean) => void;
-  setLiquidGlass: (value: boolean) => void;
   setScanMode: (mode: "scroll" | "pages") => void;
   setAutoSkipIntro: (value: boolean) => void;
   setTheme: (theme: Theme) => void;
@@ -50,7 +47,6 @@ export const useSettingsStore = create<SettingsState>()(
       heroAutoplay: true,
       autoSkipIntro: false,
       scanMode: "scroll",
-      liquidGlass: true,
       autoNext: true,
       hlsHeight: 0,
       scanDirection: "ltr",
@@ -63,7 +59,6 @@ export const useSettingsStore = create<SettingsState>()(
       setScanSpread: (scanSpread) => set({ scanSpread }),
       setNotifyReleases: (notifyReleases) => set({ notifyReleases }),
       setPlanningMine: (planningMine) => set({ planningMine }),
-      setLiquidGlass: (liquidGlass) => set({ liquidGlass }),
       setScanMode: (scanMode) => set({ scanMode }),
       setAutoSkipIntro: (autoSkipIntro) => set({ autoSkipIntro }),
       setTheme: (theme) => set({ theme }),

@@ -198,7 +198,7 @@ function WatchPage() {
                   setPick(chosen);
                   rememberSource(parsed.slug, sources[chosen].host);
                 }}
-                className="h-11 min-w-0 max-w-full flex-1 truncate rounded-full bg-fill px-4 text-[14px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
+                className="h-11 min-w-0 max-w-full flex-1 truncate rounded-full bg-fill px-4 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70"
               >
                 {sources.map((src, i) => (
                   <option key={src.url} value={i}>
@@ -218,7 +218,7 @@ function WatchPage() {
               {title}
             </Link>
           </h1>
-          <p className="mt-1 text-[15px] font-semibold text-accent">Épisode {label}</p>
+          <p className="mt-1 text-[15px] font-medium text-accent">Épisode {label}</p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Button variant="subtle" disabled={!prev} onClick={() => prev && goTo(prev.id)}>
@@ -281,7 +281,7 @@ function UpNext({ onGo, onCancel }: { onGo: () => void; onCancel: () => void }) 
     return () => window.clearTimeout(timer);
   }, [left]);
   return (
-    <div className="glass mx-4 mt-4 flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 md:mx-0">
+    <div className="surface mx-4 mt-4 flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-6 md:mx-0">
       <p className="text-[14px]">
         Épisode suivant dans <span className="tabular-nums">{left}</span> s
       </p>

@@ -69,7 +69,7 @@ function SearchPage() {
             setQuery(next);
             void navigate({ search: { q: next }, replace: true });
           }}
-          placeholder="Rechercher un anime"
+          placeholder="Rechercher un anime…"
           className="pl-14"
           ref={inputRef}
         />
@@ -200,7 +200,7 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
       aria-label={label}
       className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1"
     >
-      <span className="w-14 shrink-0 text-[14px] font-semibold text-muted">{label}</span>
+      <span className="w-14 shrink-0 text-[14px] font-medium text-muted">{label}</span>
       {children}
     </div>
   );

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ARROW =
-  "glass absolute top-[calc(50%-24px)] z-10 hidden size-11 items-center justify-center rounded-full text-fg shadow-lg transition-[opacity,transform] duration-[var(--motion-fast)] pointer-fine:flex active:scale-[0.92]";
+  "surface absolute top-[calc(50%-24px)] z-10 hidden size-11 items-center justify-center rounded-full text-fg shadow-lg transition-[opacity,transform] duration-[var(--motion-fast)] pointer-fine:flex active:scale-[0.92]";
 
 /**
  * Rangée défilante : glisser au doigt, à la souris ou au trackpad, flèches au survol,

@@ -215,7 +215,7 @@ export function VideoPlayer({
   };
 
   const selectClass =
-    "h-11 rounded-full bg-fill px-4 text-[14px] font-semibold text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70";
+    "h-11 rounded-full bg-fill px-4 text-[14px] font-medium text-fg outline-none focus-visible:ring-2 focus-visible:ring-accent/70";
 
   return (
     <div>
@@ -231,7 +231,7 @@ export function VideoPlayer({
           <button
             type="button"
             onClick={skipIntro}
-            className="glass absolute right-4 bottom-16 flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-fg transition-transform duration-[var(--motion-quick)] active:scale-[0.96] max-md:bottom-14"
+            className="surface absolute right-4 bottom-16 flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-medium text-fg transition-transform duration-[var(--motion-quick)] active:scale-[0.96] max-md:bottom-14"
           >
             <FastForward className="size-4" />
             Passer le générique

@@ -11,8 +11,8 @@ export function isProxiedImageHost(hostname: string): boolean {
 }
 
 /**
- * Passe une image externe par le site : elle devient de même origine, donc le verre liquide
- * (WebGL) peut la lire sans erreur CORS, et le navigateur la garde en cache.
+ * Passe une image externe par le site : elle devient de même origine,
+ * et le navigateur la garde en cache.
  */
 export function imageUrl(src: string): string {
   if (!src) return src;

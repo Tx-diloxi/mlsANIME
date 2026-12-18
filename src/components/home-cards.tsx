@@ -1,3 +1,4 @@
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { imageUrl } from "@/lib/image-url";
 import { useMemo } from "react";
 import { Play } from "lucide-react";
@@ -21,13 +22,11 @@ export function ResumeCard({ item }: { item: ResumeItem }) {
           className="h-20 w-14 shrink-0 rounded-sm bg-elevated object-cover sm:aspect-video sm:h-20 sm:w-auto md:h-24"
         />
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-accent">Dernière lecture</p>
-          <p className="truncate text-[20px] font-semibold">{item.title}</p>
+          <p className="text-[13px] font-medium text-accent">Dernière lecture</p>
+          <p className="truncate text-[20px] font-medium">{item.title}</p>
           <p className="truncate text-[14px] text-muted">{item.meta}</p>
           {item.ratio > 0 ? (
-            <div className="mt-2 h-[5px] max-w-xs overflow-hidden rounded-full bg-fill-hover">
-              <div className="h-full bg-accent" style={{ width: `${item.ratio * 100}%` }} />
-            </div>
+            <ProgressBar ratio={item.ratio} className="mt-2 h-1 max-w-xs rounded-full" />
           ) : null}
         </div>
         <Button asChild className="shrink-0">

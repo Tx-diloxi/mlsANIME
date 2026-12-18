@@ -26,7 +26,7 @@ function useFold<T>(items: T[], size = PREVIEW) {
   const shown = hidden ? items.slice(0, size) : items;
   const toggle =
     items.length > size ? (
-      <Button variant="glass" className="self-start" onClick={() => setOpen(!open)}>
+      <Button variant="soft" className="self-start" onClick={() => setOpen(!open)}>
         {open ? "Réduire" : `Voir tout (${items.length})`}
       </Button>
     ) : null;
@@ -96,7 +96,7 @@ function LibraryPage() {
         <h1 className="text-[40px]">Suivi</h1>
         {favoriteList.length + resume.length + history.length ? (
           <Button
-            variant={editing ? "subtle" : "glass"}
+            variant={editing ? "subtle" : "soft"}
             size="sm"
             className={cn(editing && "bg-accent text-accent-fg hover:bg-accent-hover")}
             onClick={() => setEditing(!editing)}
@@ -231,7 +231,7 @@ function LibraryPage() {
       {undo ? (
         <div
           role="status"
-          className="glass materialize fixed inset-x-4 bottom-[calc(var(--dock-h)+16px)] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
+          className="surface materialize fixed inset-x-4 bottom-[calc(var(--dock-h)+16px)] z-50 mx-auto flex max-w-[480px] items-center justify-between gap-3 rounded-full py-2 pr-2 pl-5 md:bottom-6"
         >
           <span className="min-w-0 truncate text-[14px]">{undo.label}</span>
           <Button

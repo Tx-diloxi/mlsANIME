@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:/Users/Marceau/.claude/hooks/log-command.ps1\""
+            "command": "sh /Users/marceau/.claude/hooks/log-command.sh"
           }
         ]
       }
