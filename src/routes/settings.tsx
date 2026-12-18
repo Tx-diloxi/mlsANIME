@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, FileUp, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
@@ -439,6 +439,11 @@ function SettingsPage() {
 
       <Group title="À propos">
         <Row label="mlsANIME" hint="Les données restent sur cet appareil." />
+        <Row label="État du service" hint="Vérifie que la source des vidéos répond.">
+          <Link to="/status" className="chip">
+            Voir
+          </Link>
+        </Row>
         <Row
           label="Contenu"
           hint="Ce projet n’héberge aucun contenu vidéo. Il relaie des liens publiés par des sites tiers."

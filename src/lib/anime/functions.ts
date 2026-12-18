@@ -53,3 +53,11 @@ export const fetchPlanning = createServerFn({ method: "GET" }).handler(async () 
   const { getPlanning } = await import("./anime-sama.server");
   return getPlanning();
 });
+
+/** Rapport de santé. `wait: false` : dernier rapport connu, sans attendre (bandeau). */
+export const fetchHealth = createServerFn({ method: "GET" })
+  .validator((data: { wait: boolean }) => data)
+  .handler(async ({ data }) => {
+    const { getHealth } = await import("./health.server");
+    return getHealth(data.wait);
+  });

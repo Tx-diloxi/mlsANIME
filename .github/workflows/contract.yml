@@ -1,0 +1,37 @@
+name: Contrat de la source
+
+# Vérifie chaque jour que la source (anime-sama) répond toujours comme le scraper l'attend.
+# En cas d'échec, GitHub notifie l'auteur du workflow et une issue est ouverte.
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:contract
+      - name: Ouvrir une issue si la source a changé
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "La source a changé : le contrat échoue"
+        run: |
+          # Une seule issue ouverte à la fois : les échecs suivants n'en créent pas d'autre.
+          if [ -z "$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number')" ]; then
+            gh issue create \
+              --title "$TITLE" \
+              --body "Le test de contrat quotidien a échoué. Détails : ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
