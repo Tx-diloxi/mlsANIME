@@ -56,6 +56,16 @@ export interface StreamSource {
   lang: Lang;
 }
 
+/** Filtres du catalogue (tous facultatifs). */
+export interface CatalogueFilters {
+  genre?: string;
+  tri?: CatalogueSort;
+  anneeMin?: number;
+  anneeMax?: number;
+}
+
+export type CatalogueSort = "pertinence" | "recent" | "ancien" | "titre" | "note";
+
 export interface CataloguePage {
   items: AnimeCard[];
   page: number;

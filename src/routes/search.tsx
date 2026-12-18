@@ -6,7 +6,9 @@ import { AnimeCard } from "@/components/anime-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchCatalogue, fetchGenre, fetchSearch } from "@/lib/anime/functions";
+import { fetchCatalogue, fetchSearch } from "@/lib/anime/functions";
+import { Chip } from "@/components/ui/chip";
+import type { CatalogueSort } from "@/lib/anime/types";
 import { MOODS, MoodTiles } from "@/components/mood-tiles";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -29,6 +31,9 @@ function SearchPage() {
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, []);
   const [genre, setGenre] = useState("");
+  const [tri, setTri] = useState<CatalogueSort>("pertinence");
+  const [yearKey, setYearKey] = useState("all");
+  const years = YEARS.find((y) => y.key === yearKey) ?? YEARS[0];
   const debounced = useDebounced(query, 350);
   const searching = debounced.trim().length > 1;
 
@@ -38,20 +43,19 @@ function SearchPage() {
     enabled: searching,
   });
 
-  const byGenre = useQuery({
-    queryKey: ["genre", genre],
-    queryFn: () => fetchGenre({ data: { genre } }),
-    enabled: !searching && Boolean(genre),
+  // Catalogue, avec genre, tri et années choisis (sans filtre : le catalogue entier).
+  const catalogue = useInfiniteQuery({
+    queryKey: ["catalogue", genre, tri, yearKey],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      fetchCatalogue({
+        data: { page: pageParam, genre, tri, anneeMin: years.min, anneeMax: years.max },
+      }),
+    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    enabled: !searching,
     staleTime: 10 * 60_000,
   });
-
-  const catalogue = useInfiniteQuery({
-    queryKey: ["catalogue"],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) => fetchCatalogue({ data: { page: pageParam } }),
-    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
-    enabled: !searching && !genre,
-  });
+  const filtered = Boolean(genre) || tri !== "pertinence" || yearKey !== "all";
 
   return (
     <div className="px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
@@ -96,29 +100,50 @@ function SearchPage() {
         </div>
       )}
 
-      {!searching && genre ? (
+      {!searching ? (
         <div className="mt-10">
-          <h2 className="mb-5 text-[24px]">
-            {MOODS.find((m) => m.genre === genre)?.label ?? genre}
-          </h2>
-          {byGenre.isLoading ? <GridSkeleton /> : null}
-          {byGenre.isError ? (
-            <p className="text-sm text-muted">Impossible de charger ce genre</p>
-          ) : null}
-          <div className={GRID}>
-            {byGenre.data?.map((anime) => (
-              <AnimeCard key={anime.slug} anime={anime} fluid />
-            ))}
+          <h2 className="mb-4 text-[24px]">Filtrer</h2>
+          <div className="flex flex-col gap-3">
+            <FilterRow label="Tri">
+              {SORTS.map((o) => (
+                <Chip key={o.value} active={tri === o.value} onClick={() => setTri(o.value)}>
+                  {o.label}
+                </Chip>
+              ))}
+            </FilterRow>
+            <FilterRow label="Sortie">
+              {YEARS.map((y) => (
+                <Chip key={y.key} active={yearKey === y.key} onClick={() => setYearKey(y.key)}>
+                  {y.label}
+                </Chip>
+              ))}
+            </FilterRow>
+            {filtered ? (
+              <div>
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => {
+                    setGenre("");
+                    setTri("pertinence");
+                    setYearKey("all");
+                  }}
+                >
+                  Réinitialiser les filtres
+                </Button>
+              </div>
+            ) : null}
           </div>
-        </div>
-      ) : null}
 
-      {!searching && !genre ? (
-        <div className="mt-10">
-          <h2 className="mb-5 text-[24px]">Catalogue</h2>
+          <h2 className="mt-10 mb-5 text-[24px]">
+            {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Catalogue"}
+          </h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}
           {catalogue.isError ? (
             <p className="text-sm text-muted">Impossible de charger le catalogue</p>
+          ) : null}
+          {catalogue.data && !catalogue.data.pages[0]?.items.length ? (
+            <p className="text-sm text-muted">Aucun anime pour ces filtres.</p>
           ) : null}
           <div className={GRID}>
             {catalogue.data?.pages
@@ -149,6 +174,34 @@ function GridSkeleton() {
       {Array.from({ length: 10 }).map((_, i) => (
         <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
       ))}
+    </div>
+  );
+}
+
+const SORTS: { value: CatalogueSort; label: string }[] = [
+  { value: "pertinence", label: "Pertinence" },
+  { value: "recent", label: "Récents" },
+  { value: "note", label: "Mieux notés" },
+  { value: "titre", label: "A → Z" },
+];
+
+const YEARS: { key: string; label: string; min?: number; max?: number }[] = [
+  { key: "all", label: "Toutes" },
+  { key: "2020", label: "2020 et après", min: 2020 },
+  { key: "2010", label: "2010–2019", min: 2010, max: 2019 },
+  { key: "2000", label: "2000–2009", min: 2000, max: 2009 },
+  { key: "old", label: "Avant 2000", max: 1999 },
+];
+
+function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1"
+    >
+      <span className="w-14 shrink-0 text-[14px] font-semibold text-muted">{label}</span>
+      {children}
     </div>
   );
 }

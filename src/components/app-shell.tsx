@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useReleaseNotifications } from "@/lib/release-notifications";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { MobileHeader, MobileNav, Sidebar } from "@/components/sidebar";
 import { CommandPalette } from "@/components/command-palette";
@@ -22,6 +23,8 @@ export function AppShell() {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
   }, []);
+
+  useReleaseNotifications();
 
   // Chaque page repart du haut ; /watch garde sa position quand seule la requête change.
   useEffect(() => {

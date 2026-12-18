@@ -13,6 +13,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { langLabel, useEpisodeLang } from "@/lib/anime/lang";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
+import { StatusPicker } from "@/components/status-picker";
 import { Chip } from "@/components/ui/chip";
 
 export const Route = createFileRoute("/anime/$slug")({
@@ -191,6 +192,11 @@ function AnimePage() {
             </Button>
             <LangToggle lang={lang} onChange={setLang} available={available} />
           </div>
+          {hydrated && favorite ? (
+            <div className="mt-3">
+              <StatusPicker slug={slug} />
+            </div>
+          ) : null}
         </div>
       </div>
 

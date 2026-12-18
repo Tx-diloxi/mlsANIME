@@ -1,4 +1,4 @@
-import type { ReadingProgress, WatchProgress } from "./library-store";
+import type { ReadingProgress, SeriesStatus, WatchProgress } from "./library-store";
 import type { AnimeCard } from "./types";
 
 const APP = "mlsanime";
@@ -7,6 +7,7 @@ export interface Backup {
   favorites: Record<string, AnimeCard>;
   progress: Record<string, WatchProgress>;
   reading: Record<string, ReadingProgress>;
+  statuses?: Record<string, SeriesStatus>;
 }
 
 /** Contenu du fichier de sauvegarde mlsANIME. */
@@ -19,6 +20,7 @@ export function buildBackup(state: Backup): string {
       favorites: state.favorites,
       progress: state.progress,
       reading: state.reading,
+      statuses: state.statuses ?? {},
     },
     null,
     2,
@@ -41,5 +43,6 @@ export function parseBackup(json: string): Backup | null {
     favorites: (isRecord(root.favorites) ? root.favorites : {}) as Backup["favorites"],
     progress: (isRecord(root.progress) ? root.progress : {}) as Backup["progress"],
     reading: (isRecord(root.reading) ? root.reading : {}) as Backup["reading"],
+    statuses: (isRecord(root.statuses) ? root.statuses : {}) as Backup["statuses"],
   };
 }

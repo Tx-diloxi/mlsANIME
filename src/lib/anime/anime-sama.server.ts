@@ -6,6 +6,8 @@ import type {
   AnimeCard,
   AnimeDetails,
   CataloguePage,
+  CatalogueFilters,
+  CatalogueSort,
   Episode,
   HomeSection,
   Lang,
@@ -142,10 +144,27 @@ export function parseCards(html: string): AnimeCard[] {
   return out;
 }
 
-export async function getCataloguePage(page: number): Promise<CataloguePage> {
+const SORTS = new Set<CatalogueSort>(["pertinence", "recent", "ancien", "titre", "note"]);
+
+/** Une page du catalogue, avec les filtres du site (genre, tri, années). */
+export async function getCataloguePage(
+  page: number,
+  filters: CatalogueFilters = {},
+): Promise<CataloguePage> {
   const n = Math.max(1, Math.floor(page) || 1);
-  return cached(`catalogue:${n}`, 5 * 60_000, async () => {
-    const res = await getText(`${SITE}/catalogue/?page=${n}`);
+  const query = new URLSearchParams({ page: String(n) });
+  const genre = filters.genre?.trim().slice(0, 40);
+  if (genre) query.append("genre[]", genre);
+  if (filters.tri && SORTS.has(filters.tri) && filters.tri !== "pertinence") {
+    query.set("tri", filters.tri);
+  }
+  const year = (value?: number) =>
+    Number.isInteger(value) && value! >= 1950 && value! <= 2100 ? String(value) : "";
+  if (year(filters.anneeMin)) query.set("annee_min", year(filters.anneeMin));
+  if (year(filters.anneeMax)) query.set("annee_max", year(filters.anneeMax));
+  const key = query.toString();
+  return cached(`catalogue:${key}`, 5 * 60_000, async () => {
+    const res = await getText(`${SITE}/catalogue/?${key}`);
     const next = new RegExp(`[?&]page=${n + 1}(?:[&"'\\s]|$)`);
     return { items: parseCards(res.text).slice(0, 50), page: n, hasMore: next.test(res.text) };
   });
@@ -725,14 +744,5 @@ export async function getPlanning(): Promise<PlanningDay[]> {
       days.push({ name, date, today: /pl-aujourdhui/.test(m[2]), items });
     }
     return days;
-  });
-}
-
-export async function getByGenre(genre: string): Promise<AnimeCard[]> {
-  const g = genre.trim().slice(0, 40);
-  if (!g) return [];
-  return cached(`genre:${g}`, 10 * 60_000, async () => {
-    const res = await getText(`${SITE}/catalogue/?genre%5B%5D=${encodeURIComponent(g)}`);
-    return parseCards(res.text).slice(0, 48);
   });
 }

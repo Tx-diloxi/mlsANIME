@@ -13,6 +13,24 @@ type SettingsState = {
   scanMode: "scroll" | "pages";
   /** Verre liquide (liquidGL, WebGL) sur la barre latérale et les barres flottantes ; sinon verre CSS. */
   liquidGlass: boolean;
+  /** Enchaîne l'épisode suivant (avec compte à rebours) à la fin d'une vidéo directe. */
+  autoNext: boolean;
+  /** Qualité préférée des flux adaptatifs (hauteur en px) ; 0 = automatique. */
+  hlsHeight: number;
+  /** Sens de lecture des scans en page par page : gauche→droite ou droite→gauche (manga). */
+  scanDirection: "ltr" | "rtl";
+  /** Page par page sur grand écran : deux planches côte à côte. */
+  scanSpread: boolean;
+  /** Notification quand un épisode d'une série suivie sort (l'app doit être ouverte). */
+  notifyReleases: boolean;
+  /** Calendrier : seulement les séries suivies. */
+  planningMine: boolean;
+  setAutoNext: (value: boolean) => void;
+  setHlsHeight: (value: number) => void;
+  setScanDirection: (value: "ltr" | "rtl") => void;
+  setScanSpread: (value: boolean) => void;
+  setNotifyReleases: (value: boolean) => void;
+  setPlanningMine: (value: boolean) => void;
   setLiquidGlass: (value: boolean) => void;
   setScanMode: (mode: "scroll" | "pages") => void;
   setAutoSkipIntro: (value: boolean) => void;
@@ -33,6 +51,18 @@ export const useSettingsStore = create<SettingsState>()(
       autoSkipIntro: false,
       scanMode: "scroll",
       liquidGlass: true,
+      autoNext: true,
+      hlsHeight: 0,
+      scanDirection: "ltr",
+      scanSpread: false,
+      notifyReleases: false,
+      planningMine: false,
+      setAutoNext: (autoNext) => set({ autoNext }),
+      setHlsHeight: (hlsHeight) => set({ hlsHeight }),
+      setScanDirection: (scanDirection) => set({ scanDirection }),
+      setScanSpread: (scanSpread) => set({ scanSpread }),
+      setNotifyReleases: (notifyReleases) => set({ notifyReleases }),
+      setPlanningMine: (planningMine) => set({ planningMine }),
       setLiquidGlass: (liquidGlass) => set({ liquidGlass }),
       setScanMode: (scanMode) => set({ scanMode }),
       setAutoSkipIntro: (autoSkipIntro) => set({ autoSkipIntro }),

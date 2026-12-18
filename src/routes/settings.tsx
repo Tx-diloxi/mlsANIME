@@ -10,6 +10,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn, plural } from "@/lib/utils";
 import { Segmented } from "@/components/ui/segmented";
 import { LANG_OPTIONS } from "@/lib/anime/lang";
+import { enableNotifications, notificationsSupported } from "@/lib/release-notifications";
 
 export const Route = createFileRoute("/settings")({ component: SettingsPage });
 
@@ -110,9 +111,11 @@ function ConfirmButton({
 /** Importe la sauvegarde « Mon compte » d'anime-sama : favoris, watchlist et historique. Rien n'est écrasé, tout s'ajoute. */
 function ExportRow() {
   const download = () => {
-    const { favorites, progress, reading } = useLibraryStore.getState();
+    const { favorites, progress, reading, statuses } = useLibraryStore.getState();
     const url = URL.createObjectURL(
-      new Blob([buildBackup({ favorites, progress, reading })], { type: "application/json" }),
+      new Blob([buildBackup({ favorites, progress, reading, statuses })], {
+        type: "application/json",
+      }),
     );
     const link = document.createElement("a");
     link.href = url;
@@ -173,7 +176,13 @@ function ImportRow() {
         reading[key] = entry;
         chapters++;
       }
-      useLibraryStore.setState({ favorites, progress, reading });
+      // Les statuts déjà choisis ici restent ; ceux de la sauvegarde complètent.
+      useLibraryStore.setState({
+        favorites,
+        progress,
+        reading,
+        statuses: { ...own?.statuses, ...store.statuses },
+      });
       setMessage({
         ok: true,
         text: `${plural(added, "favori")} et ${plural(history, "épisode")} et ${plural(chapters, "scan")} ajouté${history + chapters > 1 ? "s" : ""}${result.skipped ? `, ${plural(result.skipped, "ignoré")}` : ""}`,
@@ -283,6 +292,15 @@ function SettingsPage() {
   const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
   const autoSkipIntro = useSettingsStore((s) => s.autoSkipIntro);
   const setAutoSkipIntro = useSettingsStore((s) => s.setAutoSkipIntro);
+  const autoNext = useSettingsStore((s) => s.autoNext);
+  const setAutoNext = useSettingsStore((s) => s.setAutoNext);
+  const notifyReleases = useSettingsStore((s) => s.notifyReleases);
+  const setNotifyReleases = useSettingsStore((s) => s.setNotifyReleases);
+  const scanDirection = useSettingsStore((s) => s.scanDirection);
+  const setScanDirection = useSettingsStore((s) => s.setScanDirection);
+  const scanSpread = useSettingsStore((s) => s.scanSpread);
+  const setScanSpread = useSettingsStore((s) => s.setScanSpread);
+  const [notifyDenied, setNotifyDenied] = useState(false);
   const lang = useLibraryStore((s) => s.lang);
   const setLang = useLibraryStore((s) => s.setLang);
   const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
@@ -327,6 +345,57 @@ function SettingsPage() {
             checked={autoSkipIntro}
             onChange={setAutoSkipIntro}
           />
+        </Row>
+        <Row
+          label="Épisode suivant automatique"
+          hint="À la fin d’une vidéo directe, lance l’épisode suivant après 10 secondes (annulable)."
+        >
+          <Switch label="Épisode suivant automatique" checked={autoNext} onChange={setAutoNext} />
+        </Row>
+        <Row
+          label="Notifications de sorties"
+          hint={
+            !notificationsSupported()
+              ? "Non disponibles sur cet appareil."
+              : notifyDenied
+                ? "Refusées par le navigateur : autorise-les dans ses réglages du site."
+                : "Te prévient quand un épisode de tes séries sort. Fonctionne pendant que l’app est ouverte."
+          }
+        >
+          <Switch
+            label="Notifications de sorties"
+            checked={notifyReleases && !notifyDenied}
+            onChange={(on) => {
+              if (!on) return setNotifyReleases(false);
+              void enableNotifications().then((ok) => {
+                setNotifyDenied(!ok);
+                setNotifyReleases(ok);
+              });
+            }}
+          />
+        </Row>
+      </Group>
+
+      <Group title="Scans">
+        <Row
+          label="Sens de lecture"
+          hint="En page par page : droite → gauche pour les mangas (touches fléchées et zones de toucher inversées)."
+        >
+          <Segmented
+            label="Sens de lecture"
+            value={scanDirection}
+            options={[
+              { value: "ltr", label: "Gauche → droite" },
+              { value: "rtl", label: "Droite → gauche" },
+            ]}
+            onChange={setScanDirection}
+          />
+        </Row>
+        <Row
+          label="Double page"
+          hint="Sur grand écran, en page par page : deux planches côte à côte."
+        >
+          <Switch label="Double page" checked={scanSpread} onChange={setScanSpread} />
         </Row>
       </Group>
 

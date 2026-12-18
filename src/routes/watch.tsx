@@ -10,6 +10,7 @@ import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { useLibraryStore } from "@/lib/anime/library-store";
+import { useSettingsStore } from "@/lib/settings-store";
 import { seenIndex } from "@/lib/anime/progress";
 import type { Lang } from "@/lib/anime/types";
 
@@ -78,6 +79,7 @@ function WatchPage() {
     parsed ? seenIndex(s.progress, parsed.slug, parsed.base) : 0,
   );
   const [countdown, setCountdown] = useState(false);
+  const autoNext = useSettingsStore((s) => s.autoNext);
 
   const position = list.findIndex((e) => e.id === id);
   const current = position >= 0 ? list[position] : episodes.data?.find((e) => e.id === id);
@@ -130,6 +132,7 @@ function WatchPage() {
           <VideoPlayer
             key={active.url}
             source={active}
+            slug={parsed.slug}
             startAt={saved?.time ?? 0}
             onProgress={(time, duration) => {
               if (!Number.isFinite(duration) || duration <= 0) return;
@@ -146,8 +149,10 @@ function WatchPage() {
               });
             }}
             onEnded={() => {
-              if (next) setCountdown(true);
+              if (next && autoNext) setCountdown(true);
             }}
+            onNext={next ? () => goTo(next.id) : undefined}
+            onPrev={prev ? () => goTo(prev.id) : undefined}
             onError={(message) => {
               // Un lecteur en échec : on bascule sur le suivant avant d'abandonner.
               if (pick < sources.length - 1) setPick(pick + 1);

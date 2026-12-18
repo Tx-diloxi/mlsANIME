@@ -5,7 +5,13 @@ import { AnimeCard } from "@/components/anime-card";
 import { Button } from "@/components/ui/button";
 import { SeriesRow } from "@/components/series-row";
 import { SwipeRow } from "@/components/swipe-row";
-import { useLibraryStore, type LibraryData } from "@/lib/anime/library-store";
+import {
+  STATUS_LABELS,
+  useLibraryStore,
+  type LibraryData,
+  type SeriesStatus,
+} from "@/lib/anime/library-store";
+import { Chip } from "@/components/ui/chip";
 import { resumeItems } from "@/lib/anime/resume";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
@@ -34,7 +40,26 @@ function LibraryPage() {
   const progress = useLibraryStore((s) => s.progress);
   const hydrated = useHydrated();
 
-  const favoriteList = useMemo(() => Object.values(favorites).reverse(), [favorites]);
+  const statuses = useLibraryStore((s) => s.statuses);
+  const [picked, setStatusFilter] = useState<SeriesStatus | "all">("all");
+  const allFavorites = useMemo(() => Object.values(favorites).reverse(), [favorites]);
+  const statusCounts = useMemo(() => {
+    const counts: Partial<Record<SeriesStatus, number>> = {};
+    for (const a of allFavorites) {
+      const s = statuses[a.slug];
+      if (s) counts[s] = (counts[s] ?? 0) + 1;
+    }
+    return counts;
+  }, [allFavorites, statuses]);
+  // Un filtre sans plus aucune série retombe sur « Tous ».
+  const statusFilter = picked === "all" || statusCounts[picked] ? picked : "all";
+  const favoriteList = useMemo(
+    () =>
+      statusFilter === "all"
+        ? allFavorites
+        : allFavorites.filter((a) => statuses[a.slug] === statusFilter),
+    [allFavorites, statuses, statusFilter],
+  );
   const reading = useLibraryStore((s) => s.reading);
   const resume = useMemo(() => resumeItems(progress, reading), [progress, reading]);
   const history = useMemo(
@@ -83,6 +108,30 @@ function LibraryPage() {
 
       <section className="flex flex-col gap-4">
         <h2 className="text-[24px]">Favoris</h2>
+        {Object.keys(statusCounts).length ? (
+          <div
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
+            role="group"
+            aria-label="Filtrer par statut"
+          >
+            <Chip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+              Tous
+              <span className="font-normal tabular-nums opacity-70">{allFavorites.length}</span>
+            </Chip>
+            {(Object.keys(STATUS_LABELS) as SeriesStatus[]).map((value) =>
+              statusCounts[value] ? (
+                <Chip
+                  key={value}
+                  active={statusFilter === value}
+                  onClick={() => setStatusFilter(value)}
+                >
+                  {STATUS_LABELS[value]}
+                  <span className="font-normal tabular-nums opacity-70">{statusCounts[value]}</span>
+                </Chip>
+              ) : null,
+            )}
+          </div>
+        ) : null}
         {favoriteList.length ? (
           <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-x-3 gap-y-6 md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] md:gap-x-4 md:gap-y-7">
             {favoritesFold.shown.map((anime, i) => (

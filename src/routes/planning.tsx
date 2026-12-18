@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchPlanning } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { followedSlugs } from "@/lib/anime/progress";
+import { useSettingsStore } from "@/lib/settings-store";
 import { useHydrated } from "@/lib/use-hydrated";
 
 export const Route = createFileRoute("/planning")({ component: PlanningPage });
@@ -23,6 +24,8 @@ function PlanningPage() {
   const favorites = useLibraryStore((s) => s.favorites);
   const hydrated = useHydrated();
   const [picked, setPicked] = useState<number | null>(null);
+  const mineOnly = useSettingsStore((s) => s.planningMine);
+  const setMineOnly = useSettingsStore((s) => s.setPlanningMine);
 
   // « Suivi » : ajouté aux favoris ou déjà commencé.
   const reading = useLibraryStore((s) => s.reading);
@@ -38,6 +41,7 @@ function PlanningPage() {
   );
   const index = picked ?? todayIndex;
   const day = days[index];
+  const items = (day?.items ?? []).filter((i) => !mineOnly || (hydrated && followed.has(i.slug)));
 
   return (
     <div className="px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
@@ -74,9 +78,17 @@ function PlanningPage() {
         </div>
       ) : null}
 
+      {days.length ? (
+        <div className="mt-3">
+          <Chip aria-pressed={mineOnly} active={mineOnly} onClick={() => setMineOnly(!mineOnly)}>
+            Mes séries
+          </Chip>
+        </div>
+      ) : null}
+
       {day ? (
         <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
-          {day.items.map((item) => {
+          {items.map((item) => {
             const tracked = hydrated && followed.has(item.slug);
             return (
               <li
@@ -118,8 +130,12 @@ function PlanningPage() {
           })}
         </ul>
       ) : null}
-      {day && !day.items.length ? (
-        <p className="mt-6 text-sm text-muted">Aucune sortie ce jour-là</p>
+      {day && !items.length ? (
+        <p className="mt-6 text-sm text-muted">
+          {mineOnly && day.items.length
+            ? "Aucune de tes séries ne sort ce jour-là"
+            : "Aucune sortie ce jour-là"}
+        </p>
       ) : null}
     </div>
   );

@@ -28,6 +28,16 @@ export interface ReadingProgress {
   updatedAt: number;
 }
 
+/** Où en est une série du suivi, choisi à la main. */
+export type SeriesStatus = "planned" | "watching" | "done" | "dropped";
+
+export const STATUS_LABELS: Record<SeriesStatus, string> = {
+  planned: "À voir",
+  watching: "En cours",
+  done: "Terminé",
+  dropped: "Abandonné",
+};
+
 export const readingKey = (slug: string, base: string) => `${slug}|${base}`;
 
 /** Les trois collections que le suivi peut modifier, pour pouvoir annuler un retrait. */
@@ -43,6 +53,12 @@ type LibraryState = {
   favorites: Record<string, AnimeCard>;
   progress: Record<string, WatchProgress>;
   lang: Lang;
+  /** Statut choisi par série (absent = aucun). */
+  statuses: Record<string, SeriesStatus>;
+  setStatus: (slug: string, status: SeriesStatus | undefined) => void;
+  /** Vitesse de lecture mémorisée par série. */
+  rates: Record<string, number>;
+  setRate: (slug: string, rate: number) => void;
   toggleFavorite: (card: AnimeCard) => void;
   isFavorite: (slug: string) => boolean;
   saveProgress: (entry: WatchProgress) => void;
@@ -68,6 +84,23 @@ export const useLibraryStore = create<LibraryState>()(
           state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } },
         ),
       lang: "dub",
+      statuses: {},
+      setStatus: (slug, status) =>
+        set((state) => {
+          const statuses = { ...state.statuses };
+          if (status) statuses[slug] = status;
+          else delete statuses[slug];
+          return { statuses };
+        }),
+      rates: {},
+      setRate: (slug, rate) =>
+        set((state) => {
+          if ((state.rates[slug] ?? 1) === rate) return state;
+          const rates = { ...state.rates };
+          if (rate === 1) delete rates[slug];
+          else rates[slug] = rate;
+          return { rates };
+        }),
       setReadingPage: (slug, base, page) =>
         set((state) => {
           const key = readingKey(slug, base);
@@ -165,7 +198,16 @@ export const useLibraryStore = create<LibraryState>()(
         }),
       setLang: (lang) => set({ lang }),
     }),
-    { name: "animeweb.library.v1", skipHydration: true },
+    {
+      name: "animeweb.library.v1",
+      skipHydration: true,
+      // v2 : la langue préférée par défaut passe à VF (l'ancien défaut « VOSTFR » ne se distingue pas d'un choix).
+      version: 2,
+      migrate: (state, version) => {
+        const old = state as Partial<LibraryState>;
+        return (version < 2 ? { ...old, lang: "dub" } : old) as LibraryState;
+      },
+    },
   ),
 );
 

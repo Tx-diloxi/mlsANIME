@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { Lang } from "./types";
+import type { CatalogueFilters, Lang } from "./types";
 
 export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
   const { getHome } = await import("./anime-sama.server");
@@ -7,10 +7,11 @@ export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
 });
 
 export const fetchCatalogue = createServerFn({ method: "GET" })
-  .validator((data: { page: number }) => data)
+  .validator((data: { page: number } & CatalogueFilters) => data)
   .handler(async ({ data }) => {
     const { getCataloguePage } = await import("./anime-sama.server");
-    return getCataloguePage(data.page);
+    const { page, ...filters } = data;
+    return getCataloguePage(page, filters);
   });
 
 export const fetchSearch = createServerFn({ method: "GET" })
@@ -52,10 +53,3 @@ export const fetchPlanning = createServerFn({ method: "GET" }).handler(async () 
   const { getPlanning } = await import("./anime-sama.server");
   return getPlanning();
 });
-
-export const fetchGenre = createServerFn({ method: "GET" })
-  .validator((data: { genre: string }) => data)
-  .handler(async ({ data }) => {
-    const { getByGenre } = await import("./anime-sama.server");
-    return getByGenre(data.genre);
-  });

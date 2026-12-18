@@ -35,3 +35,16 @@ function fetchAndStore(request) {
     return response;
   });
 }
+
+// Un clic sur une notification de sortie ouvre la fiche de la série.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const open = clients.find((c) => "focus" in c);
+      if (open) return open.navigate(url).then((c) => c && c.focus());
+      return self.clients.openWindow(url);
+    }),
+  );
+});
