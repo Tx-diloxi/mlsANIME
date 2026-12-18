@@ -16,9 +16,3 @@ export function pickLang(preferred: Lang, episodes: Episode[] | undefined): Lang
   if (preferred === "sub" && !sub && dub) return "dub";
   return preferred;
 }
-
-/** Le sélecteur n'a de sens que si les deux langues existent. */
-export function hasBothLangs(episodes: Episode[] | undefined) {
-  const { sub, dub } = availableLangs(episodes);
-  return sub && dub;
-}

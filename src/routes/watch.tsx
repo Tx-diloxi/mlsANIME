@@ -6,7 +6,7 @@ import { Check, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LangToggle } from "@/components/lang-toggle";
-import { hasBothLangs, pickLang } from "@/lib/anime/lang";
+import { availableLangs, pickLang } from "@/lib/anime/lang";
 import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
@@ -228,16 +228,15 @@ function WatchPage() {
               Suivant
               <ChevronRight className="size-5" />
             </Button>
-            {hasBothLangs(episodes.data) ? (
-              <LangToggle
-                lang={lang}
-                onChange={(l) => {
-                  setLang(l);
-                  setPlayerError(null);
-                  void navigate({ to: "/watch", search: { id, lang: l } });
-                }}
-              />
-            ) : null}
+            <LangToggle
+              available={availableLangs(episodes.data)}
+              lang={lang}
+              onChange={(l) => {
+                setLang(l);
+                setPlayerError(null);
+                void navigate({ to: "/watch", search: { id, lang: l } });
+              }}
+            />
           </div>
         </div>
 

@@ -11,7 +11,7 @@ import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/lib
 import { parseEpisodeId } from "@/lib/anime/format";
 import { seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
-import { hasBothLangs, pickLang } from "@/lib/anime/lang";
+import { availableLangs, pickLang } from "@/lib/anime/lang";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -195,7 +195,7 @@ function AnimePage() {
               <Heart className={cn("size-4", hydrated && favorite && "fill-current")} />
               {hydrated && favorite ? "Dans les favoris" : "Ajouter aux favoris"}
             </Button>
-            {hasBothLangs(episodes.data) ? <LangToggle lang={lang} onChange={setLang} /> : null}
+            <LangToggle lang={lang} onChange={setLang} available={availableLangs(episodes.data)} />
           </div>
         </div>
       </div>
