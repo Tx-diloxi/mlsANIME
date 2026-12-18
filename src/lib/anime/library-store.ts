@@ -67,7 +67,7 @@ export const useLibraryStore = create<LibraryState>()(
         set((state) =>
           state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } },
         ),
-      lang: "sub",
+      lang: "dub",
       setReadingPage: (slug, base, page) =>
         set((state) => {
           const key = readingKey(slug, base);

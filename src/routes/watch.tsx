@@ -6,6 +6,7 @@ import { Check, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LangToggle } from "@/components/lang-toggle";
+import { hasBothLangs, pickLang } from "@/lib/anime/lang";
 import { VideoPlayer } from "@/components/video-player";
 import { fetchAnime, fetchEpisodes, fetchStreams } from "@/lib/anime/functions";
 import { parseEpisodeId } from "@/lib/anime/format";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/watch")({
 });
 
 function WatchPage() {
-  const { id, lang } = Route.useSearch();
+  const { id, lang: requestedLang } = Route.useSearch();
   const navigate = useNavigate();
   const parsed = useMemo(() => parseEpisodeId(id), [id]);
   const [playerError, setPlayerError] = useState<string | null>(null);
@@ -40,10 +41,12 @@ function WatchPage() {
     queryFn: () => fetchEpisodes({ data: { slug: parsed!.slug, base: parsed!.base } }),
     enabled: Boolean(parsed),
   });
+  // Langue demandée, ou l'autre si la saison n'existe pas dans celle-là (lien ancien, préférence VF…).
+  const lang = pickLang(requestedLang, episodes.data);
   const streams = useQuery({
     queryKey: ["streams", id, lang, attempt],
     queryFn: () => fetchStreams({ data: { id, lang } }),
-    enabled: Boolean(parsed),
+    enabled: Boolean(parsed) && !episodes.isPending,
     staleTime: 0,
     gcTime: 0,
     retry: false,
@@ -225,14 +228,16 @@ function WatchPage() {
               Suivant
               <ChevronRight className="size-5" />
             </Button>
-            <LangToggle
-              lang={lang}
-              onChange={(l) => {
-                setLang(l);
-                setPlayerError(null);
-                void navigate({ to: "/watch", search: { id, lang: l } });
-              }}
-            />
+            {hasBothLangs(episodes.data) ? (
+              <LangToggle
+                lang={lang}
+                onChange={(l) => {
+                  setLang(l);
+                  setPlayerError(null);
+                  void navigate({ to: "/watch", search: { id, lang: l } });
+                }}
+              />
+            ) : null}
           </div>
         </div>
 

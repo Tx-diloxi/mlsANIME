@@ -11,6 +11,7 @@ import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/lib
 import { parseEpisodeId } from "@/lib/anime/format";
 import { seenIndex } from "@/lib/anime/progress";
 import { LangToggle } from "@/components/lang-toggle";
+import { hasBothLangs, pickLang } from "@/lib/anime/lang";
 import { cn } from "@/lib/utils";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -47,7 +48,8 @@ function AnimePage() {
     enabled: isScan,
   });
 
-  const lang = useLibraryStore((s) => s.lang);
+  const preferredLang = useLibraryStore((s) => s.lang);
+  const lang = pickLang(preferredLang, episodes.data);
   const setLang = useLibraryStore((s) => s.setLang);
   const favorite = useLibraryStore((s) => Boolean(s.favorites[slug]));
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
@@ -193,7 +195,7 @@ function AnimePage() {
               <Heart className={cn("size-4", hydrated && favorite && "fill-current")} />
               {hydrated && favorite ? "Dans les favoris" : "Ajouter aux favoris"}
             </Button>
-            <LangToggle lang={lang} onChange={setLang} />
+            {hasBothLangs(episodes.data) ? <LangToggle lang={lang} onChange={setLang} /> : null}
           </div>
         </div>
       </div>
