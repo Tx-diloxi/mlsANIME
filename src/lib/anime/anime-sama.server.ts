@@ -692,14 +692,16 @@ export async function getPlanning(): Promise<PlanningDay[]> {
   return cached("planning", 10 * 60_000, async () => {
     const res = await getText(`${SITE}/planning/`);
     const days: PlanningDay[] = [];
-    const dayRe = /<div id="(\d)" class="selectedRow([^"]*)">([\s\S]*?)(?=<div id="\d" class="selectedRow|$)/g;
+    const dayRe =
+      /<div id="(\d)" class="selectedRow([^"]*)">([\s\S]*?)(?=<div id="\d" class="selectedRow|$)/g;
     let m: RegExpExecArray | null;
     while ((m = dayRe.exec(res.text))) {
       const block = m[3];
       const name = cleanText(block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1]);
       const date = cleanText(block.match(/<p[^>]*>(\d{1,2}\/\d{1,2})<\/p>/i)?.[1]);
       const items: PlanningDay["items"] = [];
-      const cardRe = /<div class="as-carte as-carte-anime planning-card[^"]*"([^>]*)>([\s\S]*?)<span class="as-carte-temps">([^<]*)<\/span>/g;
+      const cardRe =
+        /<div class="as-carte as-carte-anime planning-card[^"]*"([^>]*)>([\s\S]*?)<span class="as-carte-temps">([^<]*)<\/span>/g;
       let c: RegExpExecArray | null;
       while ((c = cardRe.exec(block))) {
         const attrs = c[1];
@@ -707,7 +709,10 @@ export async function getPlanning(): Promise<PlanningDay[]> {
         if (!slug) continue;
         const nom = cleanText(attrs.match(/data-nom="([^"]*)"/)?.[1]);
         const lang = /planning-card[^"]*\bVF\b/.test(c[0]) ? "dub" : "sub";
-        const label = cleanText([...c[2].matchAll(/<span>([^<]+)<\/span>/g)].pop()?.[1]).replace(/\s+/g, " ");
+        const label = cleanText([...c[2].matchAll(/<span>([^<]+)<\/span>/g)].pop()?.[1]).replace(
+          /\s+/g,
+          " ",
+        );
         items.push({
           slug,
           title: nom || titleFromSlug(slug),

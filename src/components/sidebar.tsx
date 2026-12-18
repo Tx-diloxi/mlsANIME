@@ -66,7 +66,7 @@ function SidebarSearch() {
         aria-label="Rechercher un anime"
         className="h-11 w-full rounded-full bg-fill pr-16 pl-11 text-[15px] text-fg shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] transition-[background-color,box-shadow] duration-[var(--motion-quick)] outline-none placeholder:text-muted hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-accent/70"
       />
-      <kbd className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 rounded-md bg-fill px-1.5 py-0.5 font-mono text-[12px] text-muted">
+      <kbd className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 rounded-xs bg-fill px-1.5 py-0.5 font-mono text-[12px] text-muted">
         {shortcut}
       </kbd>
     </form>
@@ -90,7 +90,7 @@ export function Sidebar() {
     <aside
       ref={ref}
       data-chrome
-      className="glass-pane fixed top-4 bottom-4 left-4 z-40 hidden w-[calc(var(--sidebar-w)-16px)] flex-col gap-1.5 rounded-[32px] px-3 pt-5 pb-3 text-fg md:flex"
+      className="glass-pane fixed top-4 bottom-4 left-4 z-40 hidden w-[calc(var(--sidebar-w)-16px)] flex-col gap-1.5 rounded-panel px-3 pt-5 pb-3 text-fg md:flex"
     >
       <Logo className="px-3 pb-2" />
       <SidebarSearch />

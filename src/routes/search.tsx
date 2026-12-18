@@ -147,7 +147,7 @@ function GridSkeleton() {
   return (
     <div className={GRID}>
       {Array.from({ length: 10 }).map((_, i) => (
-        <Skeleton key={i} className="aspect-[2/3] w-full rounded-[22px]" />
+        <Skeleton key={i} className="aspect-[2/3] w-full rounded-card" />
       ))}
     </div>
   );

@@ -38,7 +38,10 @@ export function weekRecap(
   const episodes = Object.values(progress).filter((p) => now - p.updatedAt < WEEK);
   const chapters = Object.values(reading).filter((r) => now - r.updatedAt < WEEK);
   const bySlug = new Map<string, { title: string; count: number }>();
-  for (const { slug, animeTitle } of [...episodes.map((p) => ({ slug: p.slug, animeTitle: p.animeTitle })), ...chapters]) {
+  for (const { slug, animeTitle } of [
+    ...episodes.map((p) => ({ slug: p.slug, animeTitle: p.animeTitle })),
+    ...chapters,
+  ]) {
     const entry = bySlug.get(slug) ?? { title: animeTitle, count: 0 };
     entry.count++;
     bySlug.set(slug, entry);

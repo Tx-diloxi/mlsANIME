@@ -121,7 +121,7 @@ function WatchPage() {
     <div className="px-[var(--gutter)] pt-6 pb-12 max-md:px-0 max-md:pt-0">
       <div className="mx-auto w-full max-w-[max(640px,calc((100dvh-200px)*16/9))]">
         {streams.isLoading ? (
-          <div className="flex aspect-video w-full items-center justify-center rounded-[36px] bg-black max-md:rounded-none">
+          <div className="flex aspect-video w-full items-center justify-center rounded-panel bg-black max-md:rounded-none">
             <p className="text-sm text-muted">Recherche d’une source vidéo…</p>
           </div>
         ) : null}
@@ -157,7 +157,7 @@ function WatchPage() {
         ) : null}
 
         {streams.isError || (streams.isSuccess && !sources.length) || playerError ? (
-          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-[36px] bg-surface px-6 text-center max-md:rounded-none">
+          <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-panel bg-surface px-6 text-center max-md:rounded-none">
             <TriangleAlert className="size-8 text-accent" />
             <p className="font-medium">Aucune source ne répond pour cet épisode</p>
             <p className="max-w-md text-sm text-muted">
@@ -235,7 +235,7 @@ function WatchPage() {
           </div>
         </div>
 
-        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-[24px] md:mx-0" /> : null}
+        {episodes.isLoading ? <Skeleton className="mx-4 h-40 rounded-card md:mx-0" /> : null}
         {list.length > 1 ? (
           <div className="px-4 pb-8 md:px-0">
             <h2 className="mb-3 text-[24px]">Épisodes</h2>
@@ -249,12 +249,10 @@ function WatchPage() {
                     search={{ id: ep.id, lang }}
                     aria-current={ep.id === id ? "true" : undefined}
                     className={cn(
-                      "flex h-11 items-center justify-center rounded-full text-sm font-semibold transition-colors active:scale-[0.96]",
+                      "chip px-0",
                       ep.id === id
-                        ? "bg-accent font-semibold text-accent-fg"
-                        : isSeen
-                          ? "bg-success/15 text-success hover:bg-success/25"
-                          : "bg-fill-soft text-fg shadow-[var(--shadow-border)] hover:bg-fill",
+                        ? "bg-accent text-accent-fg hover:bg-accent-hover"
+                        : isSeen && "bg-success/15 text-success hover:bg-success/25",
                     )}
                   >
                     {isSeen && ep.id !== id ? <Check className="mr-1 size-4" /> : null}

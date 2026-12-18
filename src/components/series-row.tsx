@@ -36,8 +36,8 @@ export function SeriesRow({ item }: { item: ResumeItem }) {
     <ResumeLink
       item={item}
       className={cn(
-        "flex items-center gap-4 rounded-[24px] p-3 pr-4 shadow-[var(--shadow-border)] transition-colors duration-[var(--motion-quick)]",
-        upToDate ? "bg-accent/10 hover:bg-accent/15" : "bg-fill-soft hover:bg-fill",
+        "card-soft flex items-center gap-4 p-3 pr-4",
+        upToDate && "bg-accent/10 hover:bg-accent/15",
       )}
     >
       <span className="relative shrink-0">

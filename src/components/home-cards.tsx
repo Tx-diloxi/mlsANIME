@@ -12,7 +12,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 export function ResumeCard({ item }: { item: ResumeItem }) {
   return (
     <section className="px-[var(--gutter)]" aria-label="Reprendre">
-      <div className="flex items-center gap-3 rounded-[28px] bg-surface p-3 shadow-[var(--shadow-border)] sm:gap-4 md:gap-6 md:p-4">
+      <div className="flex items-center gap-3 card p-3 sm:gap-4 md:gap-6 md:p-4">
         <img
           src={item.image}
           alt=""
@@ -53,7 +53,7 @@ export function RecapCard() {
   ].filter(Boolean);
   return (
     <section className="px-[var(--gutter)]" aria-label="Ta semaine">
-      <div className="rounded-[28px] bg-surface p-6 md:p-8">
+      <div className="card p-6 md:p-8">
         <p className="text-[14px] text-muted">Ta semaine</p>
         <p className="mt-1 text-[28px] leading-tight font-medium tabular-nums md:text-[40px]">
           {parts.join(" et ")}

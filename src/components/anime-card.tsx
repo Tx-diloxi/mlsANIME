@@ -6,7 +6,7 @@ import type { ResumeItem } from "@/lib/anime/resume";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
 import { cn } from "@/lib/utils";
 
-const CARD = "poster-card group flex flex-col gap-3 rounded-[22px] outline-none";
+const CARD = "poster-card group flex flex-col gap-3 rounded-card outline-none";
 
 export function AnimeCard({
   anime,
@@ -40,15 +40,15 @@ export function AnimeCard({
   const hasBanner = Boolean(anime.banner) && anime.banner !== anime.image;
   const body = (
     <>
-      <div className="poster relative rounded-[22px]">
+      <div className="poster relative rounded-card">
         {landscape ? (
-          <div className="relative aspect-video w-full overflow-hidden rounded-[22px] bg-elevated">
+          <div className="relative aspect-video w-full overflow-hidden rounded-card bg-elevated">
             {hasBanner ? (
               <CoverImage
                 src={anime.banner}
                 alt=""
                 seed={anime.slug}
-                className="absolute inset-0 rounded-[22px]"
+                className="absolute inset-0 rounded-card"
               />
             ) : (
               <>
@@ -60,14 +60,14 @@ export function AnimeCard({
                 />
               </>
             )}
-            <span className="pointer-events-none absolute inset-0 rounded-[22px] outline outline-[0.5px] -outline-offset-[0.5px] outline-border" />
+            <span className="pointer-events-none absolute inset-0 rounded-card outline outline-[0.5px] -outline-offset-[0.5px] outline-border" />
           </div>
         ) : (
           <CoverImage
             src={anime.image}
             alt=""
             seed={anime.slug}
-            className="aspect-[2/3] w-full rounded-[22px]"
+            className="aspect-[2/3] w-full rounded-card"
           />
         )}
         <span className="glass-media absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full text-white opacity-0 transition-opacity duration-[var(--motion-fast)] group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden">
@@ -81,7 +81,7 @@ export function AnimeCard({
             />
           </span>
         ) : null}
-        <span className="pointer-events-none absolute inset-0 rounded-[22px] opacity-0 ring-2 ring-accent transition-opacity group-focus-visible:opacity-100" />
+        <span className="pointer-events-none absolute inset-0 rounded-card opacity-0 ring-2 ring-accent transition-opacity group-focus-visible:opacity-100" />
       </div>
       <div className="min-w-0 px-0.5">
         <p className="line-clamp-2 text-[15px] leading-[1.3] font-semibold">{anime.title}</p>

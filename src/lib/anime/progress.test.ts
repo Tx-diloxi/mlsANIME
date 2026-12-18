@@ -54,7 +54,11 @@ test("weekRecap compte épisodes, chapitres et séries des sept derniers jours",
   const recent = now - 1000;
   const old = now - 8 * 24 * 3600 * 1000;
   const recap = weekRecap(
-    { a: ep("x", 1, { updatedAt: recent }), b: ep("x", 2, { updatedAt: recent }), c: ep("z", 1, { updatedAt: old }) },
+    {
+      a: ep("x", 1, { updatedAt: recent }),
+      b: ep("x", 2, { updatedAt: recent }),
+      c: ep("z", 1, { updatedAt: old }),
+    },
     { r: scan("y", 3, recent) },
     now,
   );
@@ -66,7 +70,11 @@ test("weekRecap compte épisodes, chapitres et séries des sept derniers jours",
 
 test("la sauvegarde mlsANIME fait l'aller-retour et refuse les autres formats", async () => {
   const { buildBackup, parseBackup } = await import("./backup");
-  const json = buildBackup({ favorites: {}, progress: { a: ep("x", 1) }, reading: { r: scan("y", 2, 5) } });
+  const json = buildBackup({
+    favorites: {},
+    progress: { a: ep("x", 1) },
+    reading: { r: scan("y", 2, 5) },
+  });
   const back = parseBackup(json);
   assert.equal(Object.keys(back?.progress ?? {}).length, 1);
   assert.equal(back?.reading.r.chapter, 2);

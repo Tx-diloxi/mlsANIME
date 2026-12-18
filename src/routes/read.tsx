@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, GalleryVertical, Maximize2, Minimize2, Rows3 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  GalleryVertical,
+  Maximize2,
+  Minimize2,
+  Rows3,
+} from "lucide-react";
 import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -58,7 +65,9 @@ function ReadPage() {
     for (let p = 1; p <= resumePage; p++) if (!loaded.current.has(p)) return;
     restored.current = true;
     if (resumePage > 1) {
-      root.current?.querySelector(`img[data-page="${resumePage}"]`)?.scrollIntoView({ block: "start" });
+      root.current
+        ?.querySelector(`img[data-page="${resumePage}"]`)
+        ?.scrollIntoView({ block: "start" });
     }
   };
 
@@ -195,7 +204,10 @@ function ReadPage() {
   return (
     <div
       ref={root}
-      className={cn("pb-16", fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg pt-[env(safe-area-inset-top)]")}
+      className={cn(
+        "pb-16",
+        fullscreen && "fixed inset-0 z-50 overflow-y-auto bg-bg pt-[env(safe-area-inset-top)]",
+      )}
     >
       <div ref={top} className="px-[var(--gutter)] pt-6 pb-4">
         <Link

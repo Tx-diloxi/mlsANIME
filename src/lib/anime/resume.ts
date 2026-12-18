@@ -26,19 +26,19 @@ export interface ResumeItem {
 const fromEpisode = (p: WatchProgress): ResumeItem => {
   const parsed = parseEpisodeId(p.episodeId);
   return {
-  key: p.episodeId,
-  kind: "episode",
-  slug: p.slug,
-  title: p.animeTitle,
-  image: p.image,
-  caption: `Épisode ${p.label}`,
-  meta: `Épisode ${p.label} · ${p.lang === "dub" ? "VF" : "VOSTFR"}`,
-  ratio: p.duration > 0 ? Math.min(1, p.time / p.duration) : 0,
-  index: parsed?.index ?? 0,
-  base: parsed?.base ?? "",
-  updatedAt: p.updatedAt,
-  episodeId: p.episodeId,
-  lang: p.lang,
+    key: p.episodeId,
+    kind: "episode",
+    slug: p.slug,
+    title: p.animeTitle,
+    image: p.image,
+    caption: `Épisode ${p.label}`,
+    meta: `Épisode ${p.label} · ${p.lang === "dub" ? "VF" : "VOSTFR"}`,
+    ratio: p.duration > 0 ? Math.min(1, p.time / p.duration) : 0,
+    index: parsed?.index ?? 0,
+    base: parsed?.base ?? "",
+    updatedAt: p.updatedAt,
+    episodeId: p.episodeId,
+    lang: p.lang,
   };
 };
 
@@ -61,9 +61,10 @@ export function resumeItems(
   progress: Record<string, WatchProgress>,
   reading: Record<string, ReadingProgress>,
 ): ResumeItem[] {
-  return [...continueWatching(progress).map(fromEpisode), ...Object.values(reading).map(fromScan)].sort(
-    (a, b) => b.updatedAt - a.updatedAt,
-  );
+  return [
+    ...continueWatching(progress).map(fromEpisode),
+    ...Object.values(reading).map(fromScan),
+  ].sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 /** Destination du lecteur qui convient : vidéo pour un épisode, planches pour un chapitre. */

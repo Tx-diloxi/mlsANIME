@@ -8,7 +8,6 @@ import { fetchPlanning } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { followedSlugs } from "@/lib/anime/progress";
 import { useHydrated } from "@/lib/use-hydrated";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/planning")({ component: PlanningPage });
 
@@ -65,12 +64,7 @@ function PlanningPage() {
               role="tab"
               aria-selected={i === index}
               onClick={() => setPicked(i)}
-              className={cn(
-                "inline-flex h-11 shrink-0 items-center gap-2 rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
-                i === index
-                  ? "bg-fg font-semibold text-bg"
-                  : "bg-fill text-fg/85 hover:bg-fill-hover",
-              )}
+              className="chip"
             >
               {d.name}
               <span className="font-normal tabular-nums opacity-70">{d.date}</span>
@@ -86,19 +80,19 @@ function PlanningPage() {
             return (
               <li
                 key={`${item.slug}-${item.time}-${item.lang}-${item.label}`}
-                className="rounded-[26px] bg-fill-soft shadow-[var(--shadow-border)]"
+                className="card-soft"
               >
                 <Link
                   to="/anime/$slug"
                   params={{ slug: item.slug }}
                   search={{ season: "" }}
-                  className="flex min-h-[88px] items-center gap-4 rounded-[26px] px-3 py-3 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
+                  className="flex min-h-[88px] items-center gap-4 rounded-card px-3 py-3 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft"
                 >
                   <CoverImage
                     src={item.image}
                     alt=""
                     seed={item.slug}
-                    className="aspect-[2/3] w-[52px] shrink-0 rounded-[12px]"
+                    className="aspect-[2/3] w-[52px] shrink-0 rounded-sm"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-semibold">{item.title}</span>
@@ -107,7 +101,7 @@ function PlanningPage() {
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className="block rounded-[10px] bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
+                    <span className="block rounded-sm bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
                       {item.time}
                     </span>
                     {tracked ? (

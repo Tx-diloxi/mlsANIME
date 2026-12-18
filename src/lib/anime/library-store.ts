@@ -64,7 +64,9 @@ export const useLibraryStore = create<LibraryState>()(
       reading: {},
       sources: {},
       rememberSource: (slug, host) =>
-        set((state) => (state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } })),
+        set((state) =>
+          state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } },
+        ),
       lang: "sub",
       setReadingPage: (slug, base, page) =>
         set((state) => {
@@ -131,7 +133,13 @@ export const useLibraryStore = create<LibraryState>()(
         const progress = { ...get().progress };
         for (const [key, p] of Object.entries(progress)) {
           const parsed = parseEpisodeId(p.episodeId);
-          if (parsed && target && parsed.slug === target.slug && parsed.base === target.base && parsed.index >= target.index) {
+          if (
+            parsed &&
+            target &&
+            parsed.slug === target.slug &&
+            parsed.base === target.base &&
+            parsed.index >= target.index
+          ) {
             delete progress[key];
           }
         }
@@ -168,8 +176,10 @@ export function continueWatching(progress: Record<string, WatchProgress>): Watch
     const known = latest.get(p.slug);
     if (!known || p.updatedAt > known.updatedAt) latest.set(p.slug, p);
   }
-  return [...latest.values()]
-    // Sans position (lecteur intégré, import), l'épisode ouvert compte comme « en cours ».
-    .filter((p) => p.duration === 0 || (p.time > 10 && p.time < p.duration * 0.95))
-    .sort((a, b) => b.updatedAt - a.updatedAt);
+  return (
+    [...latest.values()]
+      // Sans position (lecteur intégré, import), l'épisode ouvert compte comme « en cours ».
+      .filter((p) => p.duration === 0 || (p.time > 10 && p.time < p.duration * 0.95))
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+  );
 }

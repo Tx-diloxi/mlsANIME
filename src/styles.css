@@ -29,13 +29,11 @@
   --font-display:
     "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display",
     "Segoe UI", system-ui, sans-serif;
+  /* Échelle unique de rayons : vignette 12 → carte 24 → panneau 32. */
   --radius-xs: 8px;
   --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-xl: 28px;
-  --radius-2xl: 32px;
-  --radius-3xl: 36px;
+  --radius-card: 24px;
+  --radius-panel: 32px;
 }
 
 :root {
@@ -273,6 +271,100 @@ p {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+}
+
+/* ─────────── Composants communs ─────────── */
+
+/* Coins continus (squircle) quand le navigateur sait les dessiner, comme sur iOS. */
+@supports (corner-shape: squircle) {
+  .rounded-card,
+  .rounded-panel,
+  .rounded-full {
+    corner-shape: round;
+  }
+  .rounded-card,
+  .rounded-panel {
+    corner-shape: squircle;
+  }
+}
+
+/* Carte pleine : réglages, bandeaux d'accueil. */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-border);
+}
+
+/* Ligne ou carte discrète sur le fond : épisodes, séries, planning. */
+.card-soft {
+  background: var(--color-fill-soft);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-border);
+  transition: background-color var(--motion-quick) var(--ease-out);
+}
+a.card-soft:hover,
+.card-soft.hover:hover {
+  background: var(--color-fill);
+}
+
+/* Puce / onglet : 44 px de haut, pleine quand elle est choisie. */
+.chip {
+  display: inline-flex;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding-inline: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--color-fill);
+  color: var(--color-fg);
+  transition:
+    background-color var(--motion-quick) var(--ease-out),
+    color var(--motion-quick) var(--ease-out),
+    transform var(--motion-quick) var(--ease-out);
+}
+.chip:hover {
+  background: var(--color-fill-hover);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip[aria-selected="true"],
+.chip[aria-current="true"],
+.chip.on {
+  background: var(--color-fg);
+  color: var(--color-bg);
+}
+
+/* Contrôle segmenté (langue, réglages). */
+.segmented {
+  display: inline-flex;
+  border-radius: 9999px;
+  background: var(--color-fill-soft);
+  padding: 4px;
+  box-shadow: var(--shadow-border);
+}
+.segmented > button {
+  height: 40px;
+  min-width: 44px;
+  border-radius: 9999px;
+  padding-inline: 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-muted);
+  transition:
+    background-color var(--motion-quick) var(--ease-out),
+    color var(--motion-quick) var(--ease-out);
+}
+.segmented > button:hover {
+  color: var(--color-fg);
+}
+.segmented > button[aria-pressed="true"] {
+  background: var(--color-seg-on);
+  color: var(--color-seg-on-fg);
 }
 
 /* ─────────── Logo ─────────── */

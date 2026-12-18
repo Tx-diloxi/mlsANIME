@@ -160,7 +160,7 @@ function LibraryPage() {
                   <Link
                     to="/watch"
                     search={{ id: p.episodeId, lang: p.lang }}
-                    className="flex min-h-14 min-w-0 items-center gap-4 rounded-[24px] bg-fill-soft px-5 py-2 shadow-[var(--shadow-border)] transition-colors hover:bg-fill"
+                    className="card-soft flex min-h-14 min-w-0 items-center gap-4 px-5 py-2"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{p.animeTitle}</span>

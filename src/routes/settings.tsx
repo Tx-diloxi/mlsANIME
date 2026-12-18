@@ -19,9 +19,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-2">
       <h2 className="px-2 text-[20px]">{title}</h2>
-      <div className="divide-y divide-border overflow-hidden rounded-[28px] bg-surface shadow-[var(--shadow-border)]">
-        {children}
-      </div>
+      <div className="divide-y divide-border overflow-hidden card">{children}</div>
     </section>
   );
 }
@@ -50,21 +48,13 @@ function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div
-      className="inline-flex rounded-full bg-fill-soft p-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
-      role="group"
-      aria-label={label}
-    >
+    <div className="segmented" role="group" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={cn(
-            "h-10 min-w-11 rounded-full px-4 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
-            value === option.value ? "bg-seg-on text-seg-on-fg" : "text-muted hover:text-fg",
-          )}
         >
           {option.label}
         </button>

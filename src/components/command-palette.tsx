@@ -122,7 +122,7 @@ function PaletteDialog({ close }: { close: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Recherche rapide"
-        className="w-full max-w-[520px] glass-pane overflow-hidden rounded-[32px]"
+        className="w-full max-w-[520px] glass-pane overflow-hidden rounded-panel"
       >
         <input
           ref={input}

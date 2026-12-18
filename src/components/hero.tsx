@@ -5,6 +5,7 @@ import { Play } from "lucide-react";
 import { fetchAnime } from "@/lib/anime/functions";
 import type { AnimeCard } from "@/lib/anime/types";
 import { useSettingsStore } from "@/lib/settings-store";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const SLIDE_MS = 7000;
@@ -109,7 +110,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
     >
       <div
         ref={frame}
-        className="relative isolate overflow-hidden rounded-[36px] bg-elevated max-md:rounded-none"
+        className="relative isolate overflow-hidden rounded-panel bg-elevated max-md:rounded-none"
       >
         <div
           className={cn(
@@ -208,7 +209,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
 
   return (
     <div className="flex flex-col items-start gap-3 p-6 max-md:pb-[72px] md:p-10">
-      <span className="rounded-lg bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-fg">
+      <span className="rounded-xs bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-fg">
         À la une
       </span>
       <h1 className="max-w-[16ch] text-[40px] leading-[1.02] text-balance text-white md:text-[64px]">
@@ -225,7 +226,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className="flex h-[52px] items-center gap-2 rounded-full bg-[#f5f5f7] px-7 text-[16px] font-bold text-[#0a0a0d] transition-transform duration-[var(--motion-quick)] active:scale-[0.97]"
+          className={buttonVariants({ size: "lg" })}
         >
           <Play className="size-[18px] fill-current" />
           Regarder
@@ -234,7 +235,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className="glass-media flex h-[52px] items-center rounded-full px-6 text-[16px] font-semibold text-white transition-transform duration-[var(--motion-quick)] active:scale-[0.97]"
+          className="glass-media inline-flex h-[52px] items-center justify-center rounded-full px-7 text-base font-semibold text-white transition-transform duration-[var(--motion-quick)] active:scale-[0.96]"
         >
           Voir la fiche
         </Link>

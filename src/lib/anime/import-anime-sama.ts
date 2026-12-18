@@ -109,7 +109,9 @@ export function parseAnimeSamaBackup(json: string): AnimeSamaImport {
         chapter,
         max: chapter,
         updatedAt:
-          Number.isFinite(stampScan) && stampScan > 0 ? stampScan : Date.now() - (1_000_000 - i) * 1000,
+          Number.isFinite(stampScan) && stampScan > 0
+            ? stampScan
+            : Date.now() - (1_000_000 - i) * 1000,
       });
       return;
     }

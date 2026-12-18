@@ -47,7 +47,7 @@ function Home() {
         <Hero items={featured} />
       ) : home.isLoading ? (
         <div className="px-[var(--gutter)]">
-          <Skeleton className="h-[440px] w-full rounded-[36px]" />
+          <Skeleton className="h-[440px] w-full rounded-panel" />
         </div>
       ) : null}
 
@@ -103,7 +103,7 @@ function Home() {
       {home.isLoading ? <HomeSkeleton /> : null}
 
       {home.isError ? (
-        <div className="mx-[var(--gutter)] rounded-[28px] bg-surface px-6 py-6">
+        <div className="mx-[var(--gutter)] card px-6 py-6">
           <p className="font-medium">Impossible de charger le catalogue</p>
           <p className="mt-1 text-sm text-muted">
             {home.error instanceof Error ? home.error.message : "Réessaie dans un instant."}
@@ -133,7 +133,7 @@ function HomeSkeleton() {
             {Array.from({ length: 6 }).map((__, j) => (
               <Skeleton
                 key={j}
-                className="aspect-[2/3] w-[clamp(140px,11vw,240px)] shrink-0 rounded-[22px]"
+                className="aspect-[2/3] w-[clamp(140px,11vw,240px)] shrink-0 rounded-card"
               />
             ))}
           </div>

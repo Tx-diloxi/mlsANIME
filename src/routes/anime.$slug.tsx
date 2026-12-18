@@ -65,7 +65,7 @@ function AnimePage() {
   if (anime.isLoading) {
     return (
       <div className="space-y-4 px-[var(--gutter)] py-8">
-        <Skeleton className="h-64 w-full rounded-3xl" />
+        <Skeleton className="h-64 w-full rounded-card" />
         <Skeleton className="h-8 w-72" />
       </div>
     );
@@ -118,7 +118,7 @@ function AnimePage() {
 
   return (
     <div>
-      <div className="relative mx-[var(--gutter)] mt-2 h-80 overflow-hidden rounded-[36px] max-md:mx-0 max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:h-[288px] max-md:rounded-none">
+      <div className="relative mx-[var(--gutter)] mt-2 h-80 overflow-hidden rounded-panel max-md:mx-0 max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:h-[288px] max-md:rounded-none">
         <img
           src={data.banner}
           alt=""
@@ -140,7 +140,7 @@ function AnimePage() {
           src={data.image}
           alt={data.title}
           seed={slug}
-          className="relative aspect-[2/3] w-52 shrink-0 rounded-[28px] shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
+          className="relative aspect-[2/3] w-52 shrink-0 rounded-card shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
         />
         <div className="relative min-w-0 self-end">
           <h1 className="text-[40px] md:text-[56px]">{data.title}</h1>
@@ -205,12 +205,7 @@ function AnimePage() {
                 key={s.base}
                 type="button"
                 onClick={() => void navigate({ search: { season: s.base }, replace: true })}
-                className={cn(
-                  "inline-flex h-11 items-center rounded-full px-5 text-[14px] font-semibold transition-colors duration-[var(--motion-quick)]",
-                  s.base === season?.base
-                    ? "bg-fg font-semibold text-bg"
-                    : "bg-fill text-fg/85 hover:bg-fill-hover",
-                )}
+                className={cn("chip", s.base === season?.base && "on")}
               >
                 {s.label}
               </button>
@@ -224,7 +219,7 @@ function AnimePage() {
         {!isScan && episodes.isLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-[76px] w-full rounded-[24px]" />
+              <Skeleton key={i} className="h-[76px] w-full rounded-card" />
             ))}
           </div>
         ) : null}
@@ -236,7 +231,7 @@ function AnimePage() {
 
         {isScan ? (
           <div>
-            {scans.isLoading ? <Skeleton className="h-40 w-full rounded-[24px]" /> : null}
+            {scans.isLoading ? <Skeleton className="h-40 w-full rounded-card" /> : null}
             {scans.isError ? <p className="text-sm text-muted">Scans indisponibles</p> : null}
             {scans.data && !scans.data.chapters.length ? (
               <p className="text-sm text-muted">Aucun chapitre publié pour le moment</p>
@@ -248,12 +243,12 @@ function AnimePage() {
                   to="/read"
                   search={{ slug, base: season!.base, chapter: c.number }}
                   className={cn(
-                    "flex h-12 items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors active:scale-[0.96]",
+                    "chip px-0 tabular-nums",
                     read?.chapter === c.number
-                      ? "bg-scan font-semibold text-scan-fg"
-                      : read && c.number < read.max
-                        ? "bg-success/15 text-success hover:bg-success/25"
-                        : "bg-fill-soft text-fg shadow-[var(--shadow-border)] hover:bg-fill",
+                      ? "bg-scan text-scan-fg hover:bg-scan"
+                      : read &&
+                          c.number < read.max &&
+                          "bg-success/15 text-success hover:bg-success/25",
                   )}
                 >
                   {c.number}
@@ -271,14 +266,11 @@ function AnimePage() {
             const isSeen = hydrated && (parseEpisodeId(ep.id)?.index ?? 0) < seen;
             const isLast = hydrated && last?.episodeId === ep.id;
             return (
-              <li
-                key={ep.id}
-                className="flex items-center rounded-[24px] bg-fill-soft pr-2 shadow-[var(--shadow-border)]"
-              >
+              <li key={ep.id} className="card-soft flex items-center pr-2">
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-[24px] px-5 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
+                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-card px-5 py-2 transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill"
                 >
                   <span className="w-8 text-right text-sm tabular-nums text-subtle">
                     {ep.label}

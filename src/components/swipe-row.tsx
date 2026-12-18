@@ -29,7 +29,9 @@ export function SwipeRow({
     setXState(value);
   };
   const [dragging, setDragging] = useState(false);
-  const gesture = useRef<{ x: number; y: number; base: number; horizontal: boolean | null } | null>(null);
+  const gesture = useRef<{ x: number; y: number; base: number; horizontal: boolean | null } | null>(
+    null,
+  );
   const swallow = useRef(false);
 
   // Sortir du mode modification referme la ligne.
@@ -77,13 +79,13 @@ export function SwipeRow({
 
   const open = x !== 0;
   return (
-    <div className={cn("relative overflow-hidden rounded-[24px]", className)}>
+    <div className={cn("relative overflow-hidden rounded-card", className)}>
       <button
         type="button"
         onClick={onRemove}
         tabIndex={open ? 0 : -1}
         aria-hidden={!open}
-        className="absolute inset-y-0 right-0 flex w-[84px] items-center justify-center rounded-[24px] bg-danger text-[15px] font-semibold text-white active:brightness-90"
+        className="absolute inset-y-0 right-0 flex w-[84px] items-center justify-center rounded-card bg-danger text-[15px] font-semibold text-white active:brightness-90"
       >
         {label}
       </button>
