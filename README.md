@@ -2,6 +2,10 @@
 
 Site de streaming d'animes en français (VOSTFR et VF), construit avec TanStack Start. Le catalogue et les lecteurs vidéo proviennent d'anime-sama.tv, récupérés côté serveur par scraping : il n'existe pas d'API officielle, donc le site peut casser si la source change.
 
+## Source alternative à étudier
+
+[Mewdew](https://mewdew.xyz/) est la source proposée pour une éventuelle intégration. Elle n'est pas encore prise en charge : le scraper et ses parseurs restent spécifiques à Anime-Sama, et le domaine n'était pas joignable depuis l'environnement lors de la vérification.
+
 ## Fonctionnalités
 
 - Accueil avec tendances, animes en français et grands classiques
