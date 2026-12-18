@@ -80,7 +80,7 @@ function PlanningPage() {
 
       {days.length ? (
         <div className="mt-3">
-          <Chip aria-pressed={mineOnly} active={mineOnly} onClick={() => setMineOnly(!mineOnly)}>
+          <Chip active={mineOnly} onClick={() => setMineOnly(!mineOnly)}>
             Mes séries
           </Chip>
         </div>

@@ -15,7 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchScans } from "@/lib/anime/functions";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
-import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/lib/use-media-query";
+import { cn, isTyping } from "@/lib/utils";
 
 export const Route = createFileRoute("/read")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -201,9 +202,7 @@ function ReadPage() {
   keys.current = { step, toggleFullscreen, rtl: paged && rtl };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      const el = event.target;
-      if (el instanceof Element && el.closest("input, select, textarea")) return;
-      if (event.ctrlKey || event.metaKey) return;
+      if (isTyping(event.target) || event.ctrlKey || event.metaKey) return;
       // Page par page, droite → gauche : la flèche gauche tourne vers la page suivante.
       const flip = keys.current.rtl ? -1 : 1;
       if (event.key === "ArrowRight") keys.current.step((1 * flip) as 1 | -1);
@@ -357,16 +356,4 @@ function spreadGroup(page: number, pages: number): number[] {
   if (page <= 1) return [1];
   const start = page % 2 === 0 ? page : page - 1;
   return start + 1 <= pages ? [start, start + 1] : [start];
-}
-
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(false);
-  useEffect(() => {
-    const list = window.matchMedia(query);
-    const update = () => setMatches(list.matches);
-    update();
-    list.addEventListener("change", update);
-    return () => list.removeEventListener("change", update);
-  }, [query]);
-  return matches;
 }

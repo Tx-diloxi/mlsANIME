@@ -2,14 +2,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FastForward, PictureInPicture2 } from "lucide-react";
 import type Hls from "hls.js";
 import { useLibraryStore } from "@/lib/anime/library-store";
+import { isTyping } from "@/lib/utils";
 import { INTRO_SECONDS, useSettingsStore } from "@/lib/settings-store";
 import type { StreamSource } from "@/lib/anime/types";
 
-const RATES = [0.75, 1, 1.25, 1.5, 2];
+/** Niveau le plus haut qui ne dépasse pas la hauteur choisie (0 = automatique, sinon le plus bas). */
+function levelFor(levels: { height?: number }[], height: number) {
+  if (!height) return -1;
+  const sorted = levels
+    .map((level, i) => ({ i, h: level.height ?? 0 }))
+    .filter((l) => l.h)
+    .sort((a, b) => a.h - b.h);
+  const fit = sorted.filter((l) => l.h <= height).pop() ?? sorted[0];
+  return fit ? fit.i : -1;
+}
 
-const isTyping = (target: EventTarget | null) =>
-  target instanceof Element &&
-  Boolean(target.closest("input, select, textarea, [contenteditable]"));
+const RATES = [0.75, 1, 1.25, 1.5, 2];
 
 export function VideoPlayer({
   source,
@@ -51,17 +59,6 @@ export function VideoPlayer({
   rateRef.current = rate;
   const heightRef = useRef(hlsHeight);
   heightRef.current = hlsHeight;
-
-  /** Niveau le plus haut qui ne dépasse pas la hauteur choisie (0 = automatique, sinon le plus bas). */
-  const levelFor = (levels: { height?: number }[], height: number) => {
-    if (!height) return -1;
-    const sorted = levels
-      .map((level, i) => ({ i, h: level.height ?? 0 }))
-      .filter((l) => l.h)
-      .sort((a, b) => a.h - b.h);
-    const fit = sorted.filter((l) => l.h <= height).pop() ?? sorted[0];
-    return fit ? fit.i : -1;
-  };
 
   useEffect(() => {
     const video = ref.current;

@@ -12,6 +12,8 @@ import { Segmented } from "@/components/ui/segmented";
 import { LANG_OPTIONS } from "@/lib/anime/lang";
 import { enableNotifications, notificationsSupported } from "@/lib/release-notifications";
 
+const LANG_CHOICES = [{ value: "auto" as const, label: "Auto" }, ...LANG_OPTIONS];
+
 export const Route = createFileRoute("/settings")({ component: SettingsPage });
 
 /** Événement non standard de Chrome et d'Edge : permet de proposer l'installation depuis la page. */
@@ -335,7 +337,7 @@ function SettingsPage() {
           <Segmented
             label="Langue par défaut"
             value={lang}
-            options={[{ value: "auto" as const, label: "Auto" }, ...LANG_OPTIONS]}
+            options={LANG_CHOICES}
             onChange={setLang}
           />
         </Row>

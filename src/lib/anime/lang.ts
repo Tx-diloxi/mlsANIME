@@ -17,13 +17,8 @@ export function availableLangs(episodes: Episode[] | undefined) {
   };
 }
 
-/** Langue demandée, ou l'autre si la saison n'existe pas dans celle-là (liste encore inconnue : on garde). */
-export function resolveLang(
-  wanted: Lang,
-  available: { sub: boolean; dub: boolean },
-  known = true,
-): Lang {
-  if (!known) return wanted;
+/** Langue demandée, ou l'autre si la saison n'existe pas dans celle-là. */
+export function resolveLang(wanted: Lang, available: { sub: boolean; dub: boolean }): Lang {
   if (wanted === "dub" && !available.dub && available.sub) return "sub";
   if (wanted === "sub" && !available.sub && available.dub) return "dub";
   return wanted;
@@ -39,7 +34,8 @@ export function useEpisodeLang(episodes: Episode[] | undefined, requested?: Lang
   const wanted: Lang = requested ?? (preferred === "auto" ? "dub" : preferred);
   return useMemo(() => {
     const available = availableLangs(episodes);
-    const lang = resolveLang(wanted, available, Boolean(episodes));
+    // Liste encore inconnue : on garde la langue demandée.
+    const lang = episodes ? resolveLang(wanted, available) : wanted;
     const list = (episodes ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub));
     return { lang, list, available };
   }, [episodes, wanted]);

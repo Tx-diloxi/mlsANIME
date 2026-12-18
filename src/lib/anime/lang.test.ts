@@ -24,7 +24,6 @@ test("sans VOSTFR, le VOSTFR demandé retombe sur la VF", () => {
   assert.equal(resolveLang("sub", availableLangs([ep(false, true)])), "dub");
 });
 
-test("liste encore inconnue ou vide : on garde la langue demandée", () => {
-  assert.equal(resolveLang("dub", availableLangs(undefined), false), "dub");
+test("liste vide : on garde la langue demandée", () => {
   assert.equal(resolveLang("dub", availableLangs([])), "dub");
 });

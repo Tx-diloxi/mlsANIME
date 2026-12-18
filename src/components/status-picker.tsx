@@ -12,7 +12,6 @@ export function StatusPicker({ slug }: { slug: string }) {
       {ORDER.map((value) => (
         <Chip
           key={value}
-          aria-pressed={status === value}
           active={status === value}
           onClick={() => setStatus(slug, status === value ? undefined : value)}
         >

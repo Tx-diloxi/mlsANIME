@@ -81,7 +81,13 @@ export function useReleaseNotifications() {
       }
     };
     check();
-    const timer = window.setInterval(check, 60_000);
-    return () => window.clearInterval(timer);
+    // Onglet caché : inutile de lire le calendrier ; on revérifie dès qu'il revient.
+    const timer = window.setInterval(() => !document.hidden && check(), 60_000);
+    const onVisible = () => !document.hidden && check();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [enabled, planning.data]);
 }
