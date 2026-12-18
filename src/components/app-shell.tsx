@@ -3,6 +3,7 @@ import { useReleaseNotifications } from "@/lib/release-notifications";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { MobileHeader, MobileNav, Sidebar } from "@/components/sidebar";
 import { CommandPalette } from "@/components/command-palette";
+import { HealthBanner } from "@/components/health-banner";
 import { ResumeBar } from "@/components/resume-bar";
 import { ThemeSync } from "@/components/theme-sync";
 import { useLibraryStore } from "@/lib/anime/library-store";
@@ -37,6 +38,7 @@ export function AppShell() {
       <Sidebar />
       <div className="relative z-[1] flex min-h-[100dvh] min-w-0 flex-col md:pl-[var(--sidebar-w)]">
         <MobileHeader />
+        <HealthBanner />
         {/* Clé sur le chemin : chaque page apparaît en fondu. */}
         <main
           key={pathname}

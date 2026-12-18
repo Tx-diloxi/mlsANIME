@@ -25,6 +25,10 @@ Site de streaming d'animes en français (VOSTFR et VF), construit avec TanStack 
 
 Les flux directs sont vérifiés avant d'être proposés et passent par `/api/proxy`, qui ajoute le `Referer` exigé par les hébergeurs. Un lecteur qui ne peut pas être résolu en flux direct est proposé en iframe, sans enregistrement de la progression.
 
+## État du service
+
+`/status` (et `/api/health` en JSON) contrôle en direct la source et AniList, avec un cache de 5 minutes. Quand la source est dégradée ou en panne, un bandeau s'affiche sur le site.
+
 ## Prérequis
 
 - Node.js 22 ou plus récent
@@ -41,15 +45,17 @@ Le site est servi sur http://localhost:8082.
 
 ## Scripts
 
-| Commande            | Rôle                                                                                                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`       | serveur de développement (port 8082)                                                                                                                                  |
-| `npm run build`     | build de production                                                                                                                                                   |
-| `npm run preview`   | prévisualisation du build                                                                                                                                             |
-| `npm run typecheck` | vérification TypeScript                                                                                                                                               |
-| `npm run lint`      | ESLint                                                                                                                                                                |
-| `npm run format`    | Prettier                                                                                                                                                              |
-| `npm run visual`    | contrôle visuel mobile et bureau, thèmes clair et sombre (serveur de développement lancé, Chrome installé) : invariants de mise en page + captures dans `qa/screens/` |
+| Commande                | Rôle                                                                                                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`           | serveur de développement (port 8082)                                                                                                                                  |
+| `npm run build`         | build de production                                                                                                                                                   |
+| `npm run preview`       | prévisualisation du build                                                                                                                                             |
+| `npm test`              | tests hors-ligne : parseurs du scraping sur fixtures (`src/lib/anime/__fixtures__/`), progression, langue, sauvegarde                                                 |
+| `npm run test:contract` | tests « live » : quelques requêtes réelles vers la source, vérifient que le scraper lui correspond encore (aussi lancés chaque jour par GitHub Actions)               |
+| `npm run typecheck`     | vérification TypeScript                                                                                                                                               |
+| `npm run lint`          | ESLint                                                                                                                                                                |
+| `npm run format`        | Prettier                                                                                                                                                              |
+| `npm run visual`        | contrôle visuel mobile et bureau, thèmes clair et sombre (serveur de développement lancé, Chrome installé) : invariants de mise en page + captures dans `qa/screens/` |
 
 ## Structure
 

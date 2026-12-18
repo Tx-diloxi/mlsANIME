@@ -15,8 +15,10 @@ import { Route as PlanningRouteImport } from './routes/planning'
 import { Route as ReadRouteImport } from './routes/read'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as WatchRouteImport } from './routes/watch'
 import { Route as AnimeSlugRouteImport } from './routes/anime.$slug'
+import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiImgRouteImport } from './routes/api.img'
 import { Route as ApiProxyRouteImport } from './routes/api.proxy'
 
@@ -50,6 +52,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WatchRoute = WatchRouteImport.update({
   id: '/watch',
   path: '/watch',
@@ -58,6 +65,11 @@ const WatchRoute = WatchRouteImport.update({
 const AnimeSlugRoute = AnimeSlugRouteImport.update({
   id: '/anime/$slug',
   path: '/anime/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiImgRoute = ApiImgRouteImport.update({
@@ -78,8 +90,10 @@ export interface FileRoutesByFullPath {
   '/read': typeof ReadRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/status': typeof StatusRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
@@ -90,8 +104,10 @@ export interface FileRoutesByTo {
   '/read': typeof ReadRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/status': typeof StatusRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
@@ -103,8 +119,10 @@ export interface FileRoutesById {
   '/read': typeof ReadRoute
   '/search': typeof SearchRoute
   '/settings': typeof SettingsRoute
+  '/status': typeof StatusRoute
   '/watch': typeof WatchRoute
   '/anime/$slug': typeof AnimeSlugRoute
+  '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
 }
@@ -117,8 +135,10 @@ export interface FileRouteTypes {
     | '/read'
     | '/search'
     | '/settings'
+    | '/status'
     | '/watch'
     | '/anime/$slug'
+    | '/api/health'
     | '/api/img'
     | '/api/proxy'
   fileRoutesByTo: FileRoutesByTo
@@ -129,8 +149,10 @@ export interface FileRouteTypes {
     | '/read'
     | '/search'
     | '/settings'
+    | '/status'
     | '/watch'
     | '/anime/$slug'
+    | '/api/health'
     | '/api/img'
     | '/api/proxy'
   id:
@@ -141,8 +163,10 @@ export interface FileRouteTypes {
     | '/read'
     | '/search'
     | '/settings'
+    | '/status'
     | '/watch'
     | '/anime/$slug'
+    | '/api/health'
     | '/api/img'
     | '/api/proxy'
   fileRoutesById: FileRoutesById
@@ -154,8 +178,10 @@ export interface RootRouteChildren {
   ReadRoute: typeof ReadRoute
   SearchRoute: typeof SearchRoute
   SettingsRoute: typeof SettingsRoute
+  StatusRoute: typeof StatusRoute
   WatchRoute: typeof WatchRoute
   AnimeSlugRoute: typeof AnimeSlugRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   ApiImgRoute: typeof ApiImgRoute
   ApiProxyRoute: typeof ApiProxyRoute
 }
@@ -204,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/watch': {
       id: '/watch'
       path: '/watch'
@@ -216,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/anime/$slug'
       fullPath: '/anime/$slug'
       preLoaderRoute: typeof AnimeSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/img': {
@@ -242,8 +282,10 @@ const rootRouteChildren: RootRouteChildren = {
   ReadRoute: ReadRoute,
   SearchRoute: SearchRoute,
   SettingsRoute: SettingsRoute,
+  StatusRoute: StatusRoute,
   WatchRoute: WatchRoute,
   AnimeSlugRoute: AnimeSlugRoute,
+  ApiHealthRoute: ApiHealthRoute,
   ApiImgRoute: ApiImgRoute,
   ApiProxyRoute: ApiProxyRoute,
 }
