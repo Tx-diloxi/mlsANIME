@@ -1,8 +1,8 @@
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { imageUrl } from "@/lib/image-url";
-import { useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { useLiquidGlass } from "@/components/liquid-glass";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems, resumeTarget } from "@/lib/anime/resume";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -17,23 +17,15 @@ export function ResumeBar() {
   const hydrated = useHydrated();
   const reading = useLibraryStore((s) => s.reading);
   const last = useMemo(() => resumeItems(progress, reading)[0], [progress, reading]);
-  const ref = useRef<HTMLAnchorElement>(null);
   const visible = hydrated && Boolean(last) && pathname !== "/watch" && pathname !== "/";
-  useLiquidGlass(
-    ref,
-    { tint: "rgba(24, 24, 30, 0.3)", frost: 2, bevelDepth: 0.06, resolution: 1.5 },
-    visible,
-    pathname,
-  );
 
   if (!visible || !last) return null;
 
   return (
     <Link
       {...resumeTarget(last)}
-      ref={ref}
       data-chrome
-      className="glass fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:right-4 md:left-[calc(var(--sidebar-w)+16px)]"
+      className="surface fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:right-4 md:left-[calc(var(--sidebar-w)+16px)]"
     >
       <img
         src={imageUrl(last.image)}
@@ -48,9 +40,10 @@ export function ResumeBar() {
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-fg text-bg">
         <Play className="ml-0.5 size-5 fill-current" />
       </span>
-      <span className="absolute inset-x-6 bottom-1 h-[3px] overflow-hidden rounded-full bg-fill">
-        <span className="block h-full bg-accent" style={{ width: `${last.ratio * 100}%` }} />
-      </span>
+      <ProgressBar
+        ratio={last.ratio}
+        className="absolute inset-x-6 bottom-1 h-[3px] rounded-full bg-fill"
+      />
     </Link>
   );
 }

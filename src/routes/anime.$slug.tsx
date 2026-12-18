@@ -127,7 +127,7 @@ function AnimePage() {
             // Une vraie bannière reste nette ; une affiche portrait est floutée pour servir de fond.
             data.banner !== data.image
               ? "object-top opacity-80"
-              : "scale-110 opacity-90 blur-[3px] saturate-125",
+              : "scale-110 opacity-70 blur-[3px]",
           )}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg from-[3%] via-bg/20 via-45% to-transparent" />
@@ -277,7 +277,7 @@ function AnimePage() {
                     {ep.label}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-semibold">{ep.title}</span>
+                    <span className="block truncate text-[16px] font-medium">{ep.title}</span>
                     {p && p.duration > 0 && p.time < p.duration * 0.95 ? (
                       <span className="mt-2 block h-[5px] w-full max-w-48 overflow-hidden rounded-full bg-fill-hover">
                         <span
@@ -288,7 +288,7 @@ function AnimePage() {
                     ) : null}
                   </span>
                   {isLast ? (
-                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-semibold text-accent-fg">
+                    <span className="rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-medium text-accent-fg">
                       En cours
                     </span>
                   ) : isSeen ? (

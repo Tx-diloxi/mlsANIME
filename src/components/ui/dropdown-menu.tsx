@@ -17,10 +17,7 @@ const DropdownMenuContent = React.forwardRef<
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
-      className={cn(
-        "z-50 min-w-48 overflow-hidden glass-pane rounded-card p-1.5 text-fg",
-        className,
-      )}
+      className={cn("z-50 min-w-48 overflow-hidden surface rounded-card p-1.5 text-fg", className)}
       {...props}
     />
   </DropdownMenuPrimitive.Portal>
@@ -113,7 +110,7 @@ const DropdownMenuSubContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.SubContent
     ref={ref}
-    className={cn("z-50 min-w-44 overflow-hidden glass-pane rounded-card p-1.5 text-fg", className)}
+    className={cn("z-50 min-w-44 overflow-hidden surface rounded-card p-1.5 text-fg", className)}
     {...props}
   />
 ));

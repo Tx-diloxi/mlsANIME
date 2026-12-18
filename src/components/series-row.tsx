@@ -1,3 +1,4 @@
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { imageUrl } from "@/lib/image-url";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
@@ -59,7 +60,7 @@ export function SeriesRow({ item }: { item: ResumeItem }) {
         <span className="block truncate text-[15px] font-medium">{item.title}</span>
         {upToDate ? (
           <span className="mt-0.5 flex items-center gap-1.5 text-[13px] tabular-nums">
-            <span className="font-semibold text-accent">À jour</span>
+            <span className="font-medium text-accent">À jour</span>
             <span className="truncate text-muted">
               · {unit} {item.index}
               {lang}
@@ -71,14 +72,7 @@ export function SeriesRow({ item }: { item: ResumeItem }) {
               {total ? `${unit} ${item.index} sur ${total}` : item.caption}
               {lang}
             </span>
-            {total ? (
-              <span className="mt-2 block h-[4px] overflow-hidden rounded-full bg-fill-hover">
-                <span
-                  className="block h-full rounded-full bg-accent"
-                  style={{ width: `${ratio * 100}%` }}
-                />
-              </span>
-            ) : null}
+            {total ? <ProgressBar ratio={ratio} className="mt-2 h-1 rounded-full" /> : null}
           </>
         )}
       </span>

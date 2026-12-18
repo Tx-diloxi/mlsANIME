@@ -10,8 +10,8 @@ import { useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
 
 /**
- * Coque d'app : barre latérale en verre flottante, contenu qui défile avec la page
- * (liquidGL suit le défilement de la fenêtre), barre de reprise flottante.
+ * Coque d'app : barre latérale flottante, contenu qui défile avec la page,
+ * barre de reprise flottante.
  */
 export function AppShell() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });

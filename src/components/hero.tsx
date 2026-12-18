@@ -148,7 +148,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
                 draggable={false}
                 className="absolute inset-0 -z-20 size-full object-cover"
               />
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,10,13,0.92)_0%,rgba(10,10,13,0.5)_50%,rgba(10,10,13,0)_85%),linear-gradient(to_bottom,rgba(10,10,13,0.4)_0%,rgba(10,10,13,0)_25%,rgba(10,10,13,0.88)_100%)]" />
+              <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,14,15,0.92)_0%,rgba(14,14,15,0.5)_50%,rgba(14,14,15,0)_85%),linear-gradient(to_bottom,rgba(14,14,15,0.4)_0%,rgba(14,14,15,0)_25%,rgba(14,14,15,0.88)_100%)]" />
               <HeroBody item={item} />
             </div>
           ))}
@@ -160,7 +160,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
   );
 }
 
-/** Pastilles de navigation : un verre liquide posé en bas de l'affiche. */
+/** Pastilles de navigation : une pastille posée en bas de l'affiche. */
 function HeroDots({
   items,
   index,
@@ -173,7 +173,7 @@ function HeroDots({
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center md:right-6 md:left-auto md:justify-end">
       <div
-        className="glass-media pointer-events-auto flex h-11 items-center rounded-full px-2.5"
+        className="scrim pointer-events-auto flex h-11 items-center rounded-full px-2.5"
         role="group"
         aria-label="Choisir une affiche"
       >
@@ -210,9 +210,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
 
   return (
     <div className="flex flex-col items-start gap-3 p-6 max-md:pb-[72px] md:p-10">
-      <span className="rounded-xs bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-fg">
-        À la une
-      </span>
+      <span className="text-[14px] font-medium text-white/80">À la une</span>
       <h1 className="max-w-[16ch] text-[40px] leading-[1.02] text-balance text-white md:text-[64px]">
         {item.title}
       </h1>
@@ -236,7 +234,7 @@ function HeroBody({ item }: { item: AnimeCard }) {
           to="/anime/$slug"
           params={{ slug: item.slug }}
           search={{ season: "" }}
-          className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "glass-media text-white")}
+          className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "scrim text-white")}
         >
           Voir la fiche
         </Link>

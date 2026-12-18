@@ -1,29 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  /* Direction « Claude Design » : fond quasi noir, accent rose, cyan pour les scans, verre partout. */
-  --color-bg: #0a0a0d;
-  --color-sidebar: rgba(30, 30, 36, 0.55);
-  --color-surface: #16161b;
-  --color-elevated: #202027;
-  --color-hover: #2b2b33;
-  --color-fg: #f5f5f7;
+  /* Direction : séance tard le soir. Graphite neutre légèrement chaud, accent rose rare, la couleur vient des pochettes. */
+  --color-bg: #0e0e0f;
+  --color-sidebar: #151516;
+  --color-surface: #161617;
+  --color-elevated: #1f1f21;
+  --color-hover: #2a2a2d;
+  --color-fg: #f3f2f0;
   --color-muted: rgba(235, 235, 245, 0.72);
   --color-subtle: rgba(235, 235, 245, 0.62);
-  --color-accent: #ff6b87;
-  --color-accent-fg: #0a0a0d;
-  --color-accent-hover: #ff8aa0;
+  --color-accent: #f0728a;
+  --color-accent-fg: #0e0e0f;
+  --color-accent-hover: #f58ca0;
   --color-scan: rgba(255, 255, 255, 0.9);
-  --color-scan-fg: #0a0a0d;
+  --color-scan-fg: #0e0e0f;
   /* Posé sur une image ou une couleur vive : identique dans les deux thèmes. */
-  --color-on-media: #f5f5f7;
-  --color-on-media-fg: #0a0a0d;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-fill: rgba(255, 255, 255, 0.12);
-  --color-fill-hover: rgba(255, 255, 255, 0.2);
-  --color-fill-soft: rgba(255, 255, 255, 0.07);
-  --color-seg-on: rgba(255, 255, 255, 0.2);
-  --color-seg-on-fg: #f5f5f7;
+  --color-on-media: #f3f2f0;
+  --color-on-media-fg: #0e0e0f;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-fill: rgba(255, 255, 255, 0.1);
+  --color-fill-hover: rgba(255, 255, 255, 0.16);
+  --color-fill-soft: rgba(255, 255, 255, 0.05);
+  --color-seg-on: rgba(255, 255, 255, 0.16);
+  --color-seg-on-fg: var(--color-fg);
   --color-danger: #ff6b6b;
   --color-success: #5bdc96;
   --font-sans:
@@ -40,60 +40,12 @@
 }
 
 :root {
-  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-  --shadow-border-hover: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-border: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --motion-quick: 150ms;
   --motion-fast: 300ms;
-  --motion-slow: 500ms;
-  /* Courbes proches d'un ressort amorti : pas de rebond, arrivée douce. */
+  /* Une seule famille de courbes : arrivée douce, aucun rebond. */
   --ease-smooth-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
-  /* Ressorts (amortissement ~0,8 / ~1) : le relâchement rebondit un peu, comme sur iOS. */
-  --ease-spring: linear(
-    0,
-    0.009,
-    0.035 2.1%,
-    0.141,
-    0.281 6.7%,
-    0.723 12.9%,
-    0.938 16.7%,
-    1.017,
-    1.077,
-    1.121,
-    1.149 24.3%,
-    1.159,
-    1.163,
-    1.161,
-    1.154 29.9%,
-    1.129 32.8%,
-    1.051 39.6%,
-    1.017 43.1%,
-    0.991,
-    0.977 51%,
-    0.974 53.8%,
-    0.975 57.1%,
-    0.997 69.8%,
-    1.003 76.9%,
-    1.004 83.8%,
-    1
-  );
-  --ease-spring-soft: linear(
-    0,
-    0.006,
-    0.025 2.8%,
-    0.101 6.1%,
-    0.539 18.9%,
-    0.721 25.3%,
-    0.849 31.5%,
-    0.937 38.1%,
-    0.968 41.8%,
-    0.991 48.2%,
-    1.006 55%,
-    1.015 63.1%,
-    1.012 74.3%,
-    1
-  );
+  --ease-out: var(--ease-smooth-out);
   --nav-h: 56px;
   /* Barre du bas (mobile) : 64 px de haut + marge ; sert à dégager le contenu et les toasts. */
   --dock-h: calc(64px + max(16px, env(safe-area-inset-bottom)));
@@ -116,8 +68,8 @@
 
 /* Mode clair : choisi dans les réglages, ou suivi depuis l'appareil (voir theme-sync.tsx). */
 :root[data-theme="light"] {
-  --color-bg: #f4f4f7;
-  --color-sidebar: rgba(255, 255, 255, 0.6);
+  --color-bg: #f5f4f2;
+  --color-sidebar: #ffffff;
   --color-surface: #ffffff;
   --color-elevated: #e9e9ef;
   --color-hover: #dcdce4;
@@ -137,29 +89,17 @@
   --color-seg-on-fg: #15151a;
   --color-danger: #d92d2d;
   --color-success: #1a8f3c;
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-border: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
-:root[data-theme="light"] .glass {
-  background: rgba(255, 255, 255, 0.62);
+:root[data-theme="light"] .surface,
+:root[data-theme="light"] .surface-soft {
+  background: var(--color-surface);
 }
-:root[data-theme="light"] .glass-pane {
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow:
-    var(--glass-edge),
-    0 12px 40px rgba(20, 20, 40, 0.12);
-}
-:root[data-theme="light"] .glass-thin {
-  background: rgba(255, 255, 255, 0.5);
-}
-:root[data-theme="light"] .poster {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 8px 24px -8px rgba(0, 0, 0, 0.25);
-}
-:root[data-theme="light"] .poster-card:hover .poster {
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.14),
-    0 22px 44px -12px rgba(0, 0, 0, 0.35);
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 html {
@@ -171,15 +111,16 @@ html {
 
 body {
   margin: 0;
-  overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   min-height: 100dvh;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
   letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Titres : tracking négatif et interlignage serré, plus le texte est grand. */
@@ -192,15 +133,15 @@ h3 {
 
 h1 {
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 h2,
 h3 {
   line-height: 1.12;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-weight: 500;
 }
 
 p {
@@ -218,64 +159,24 @@ p {
   }
 }
 
-/* ─────────── Matériaux : verre liquide ─────────── */
-/* CSS de base (repli) ; liquidGL remplace le rendu des éléments marqués [data-liquid] quand il est chargé. */
+/* ─────────── Surfaces ─────────── */
+/* Surfaces posées : paliers de gris et filet, sans flou. */
 
-.glass {
-  background: rgba(30, 30, 36, 0.55);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow:
-    var(--glass-edge),
-    0 12px 40px rgba(0, 0, 0, 0.45);
+.surface {
+  background: var(--color-elevated);
+  box-shadow: var(--shadow-border);
 }
 
-.glass-thin {
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow: var(--glass-edge);
+.surface-soft {
+  background: var(--color-fill);
+  box-shadow: var(--shadow-border);
 }
 
-/* Verre posé sur une image (affiche, lecteur) : reste sombre et lisible dans les deux thèmes. */
-.glass-media,
-:root[data-theme="light"] .glass-media {
-  background: rgba(255, 255, 255, 0.16);
+/* Posé sur une image (affiche, lecteur) : sombre et lisible dans les deux thèmes. */
+.scrim {
+  background: rgba(14, 14, 15, 0.72);
   color: #fff;
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
-
-.glass-pane {
-  background: rgba(30, 30, 36, 0.6);
-  -webkit-backdrop-filter: blur(36px) saturate(180%);
-  backdrop-filter: blur(36px) saturate(180%);
-  box-shadow:
-    var(--glass-edge),
-    0 20px 60px rgba(0, 0, 0, 0.5);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass-media,
-  :root[data-theme="light"] .glass-media {
-    background: rgba(40, 40, 46, 0.85);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .glass,
-  .glass-pane {
-    background: var(--color-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .glass-thin {
-    background: var(--color-elevated);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 /* ─────────── Composants communs ─────────── */
@@ -318,7 +219,7 @@ p {
     border-radius: 9999px;
     padding-inline: 20px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     background: var(--color-fill);
     color: var(--color-fg);
     transition:
@@ -371,7 +272,7 @@ p {
     border-radius: 9999px;
     padding-inline: 18px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-muted);
     transition:
       background-color var(--motion-quick) var(--ease-out),
@@ -391,8 +292,8 @@ p {
 .wordmark {
   font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .wordmark > span {
   font-weight: 500;
@@ -402,26 +303,17 @@ p {
 /* ─────────── Affiches ─────────── */
 
 .poster {
-  transition:
-    transform 550ms var(--ease-spring-soft),
-    box-shadow var(--motion-fast) var(--ease-smooth-out);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  transition: transform var(--motion-fast) var(--ease-smooth-out);
 }
 
 .poster-card:hover .poster {
   transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 22px 44px -12px rgba(0, 0, 0, 0.8);
 }
 
 /* Retour immédiat au toucher : la pression se voit dès le pointer-down. */
 .poster-card:active .poster {
-  transform: scale(0.96);
-  transition-duration: 120ms;
-  transition-timing-function: var(--ease-smooth-out);
+  transform: scale(0.97);
+  transition-duration: 100ms;
 }
 
 /* ─────────── Apparition ─────────── */
@@ -429,44 +321,41 @@ p {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.985);
-    filter: blur(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 }
 
 .page-in {
-  animation: page-in 520ms var(--ease-smooth-out) backwards;
+  animation: page-in 320ms var(--ease-smooth-out) backwards;
 }
 
 /* Les cartes d'une grille ou d'une liste arrivent l'une après l'autre. */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(8px);
   }
 }
 
 .stagger > * {
-  animation: rise 480ms var(--ease-smooth-out) backwards;
-  animation-delay: calc(min(var(--i, 0), 14) * 38ms);
+  animation: rise 320ms var(--ease-smooth-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 30ms);
 }
 
-/* Apparition d'une surface flottante (toast, feuille) : elle se matérialise. */
+/* Apparition d'une surface flottante (toast, feuille). */
 @keyframes materialize {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.94);
-    filter: blur(8px);
+    transform: translateY(8px);
   }
 }
 
 .materialize {
-  animation: materialize 450ms var(--ease-smooth-out) backwards;
+  animation: materialize 280ms var(--ease-smooth-out) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -498,14 +387,11 @@ p {
     --color-muted: rgba(21, 21, 26, 0.9);
     --color-subtle: rgba(21, 21, 26, 0.85);
   }
-  .glass,
-  .glass-thin,
-  .glass-pane,
-  .glass-media {
-    background: rgba(24, 24, 30, 0.94);
+  .surface,
+  .surface-soft,
+  .scrim {
+    background: #151516;
     color: #f5f5f7;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
     box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
   }
 }
@@ -515,7 +401,6 @@ html[data-immersive] [data-chrome] {
   display: none !important;
 }
 
-/* liquidGL pose un canvas de la taille de l'écran dans chaque lentille : il ne doit jamais élargir la page. */
 html,
 body {
   overflow-x: clip;
@@ -523,7 +408,7 @@ body {
 
 /* ─────────── Transitions de page façon iOS (View Transitions) ─────────── */
 
-/* Seule la page bouge : barre, menu et verre liquide restent en place. */
+/* Seule la page bouge : barre et menu restent en place. */
 .page-view {
   view-transition-name: page;
 }
@@ -535,7 +420,7 @@ body {
 }
 
 ::view-transition-group(page) {
-  animation-duration: 520ms;
+  animation-duration: 360ms;
   animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
@@ -576,21 +461,21 @@ body {
 /* La page qui arrive passe au-dessus et porte l'ombre du bord, comme une carte qu'on pousse. */
 :root:active-view-transition-type(push) {
   &::view-transition-old(page) {
-    animation: push-out 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: push-out 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
   &::view-transition-new(page) {
-    animation: push-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
-    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+    animation: push-in 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
   }
 }
 :root:active-view-transition-type(pop) {
   &::view-transition-old(page) {
-    animation: pop-out 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: pop-out 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
     z-index: 2;
-    box-shadow: -12px 0 32px rgba(0, 0, 0, 0.35);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
   }
   &::view-transition-new(page) {
-    animation: pop-in 520ms cubic-bezier(0.32, 0.72, 0, 1) both;
+    animation: pop-in 360ms cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 }
 :root:active-view-transition-type(tab) {

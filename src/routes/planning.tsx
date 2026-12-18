@@ -108,17 +108,17 @@ function PlanningPage() {
                     className="aspect-[2/3] w-[52px] shrink-0 rounded-sm"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-semibold">{item.title}</span>
+                    <span className="block truncate text-[16px] font-medium">{item.title}</span>
                     <span className="block truncate text-[14px] text-muted">
                       {item.label} · {langLabel(item.lang)}
                     </span>
                   </span>
                   <span className="flex flex-col items-end">
-                    <span className="rounded-full bg-scan px-2.5 py-1 text-[13px] font-semibold text-scan-fg tabular-nums">
+                    <span className="rounded-full bg-scan px-2.5 py-1 text-[13px] font-medium text-scan-fg tabular-nums">
                       {item.time}
                     </span>
                     {tracked ? (
-                      <span className="mt-1 flex items-center justify-end gap-1.5 text-[12px] font-semibold text-accent">
+                      <span className="mt-1 flex items-center justify-end gap-1.5 text-[12px] font-medium text-accent">
                         <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
                         Dans ton suivi
                       </span>

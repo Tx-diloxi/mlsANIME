@@ -32,7 +32,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   return (
     <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3">
       <div className="min-w-0 flex-1 basis-48">
-        <p className="text-[15px] font-semibold">{label}</p>
+        <p className="text-[15px] font-medium">{label}</p>
         {hint ? <p className="mt-0.5 text-[14px] text-muted">{hint}</p> : null}
       </div>
       {children}
@@ -288,8 +288,6 @@ function SettingsPage() {
   const hydrated = useHydrated();
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
-  const liquidGlass = useSettingsStore((s) => s.liquidGlass);
-  const setLiquidGlass = useSettingsStore((s) => s.setLiquidGlass);
   const heroAutoplay = useSettingsStore((s) => s.heroAutoplay);
   const setHeroAutoplay = useSettingsStore((s) => s.setHeroAutoplay);
   const autoSkipIntro = useSettingsStore((s) => s.autoSkipIntro);
@@ -317,12 +315,6 @@ function SettingsPage() {
       <Group title="Apparence">
         <Row label="Thème" hint="Auto suit le réglage de ton appareil.">
           <Segmented label="Thème" value={theme} options={THEMES} onChange={setTheme} />
-        </Row>
-        <Row
-          label="Verre liquide"
-          hint="Réfraction en temps réel sur la barre latérale et les barres flottantes (WebGL). Désactive-le si l’appareil rame."
-        >
-          <Switch label="Verre liquide" checked={liquidGlass} onChange={setLiquidGlass} />
         </Row>
         <Row label="Défilement de la une" hint="Fait défiler les affiches de la page d’accueil.">
           <Switch label="Défilement de la une" checked={heroAutoplay} onChange={setHeroAutoplay} />

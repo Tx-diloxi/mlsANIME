@@ -4,6 +4,7 @@ import { CoverImage } from "@/components/cover-image";
 import { ResumeLink } from "@/components/resume-link";
 import type { ResumeItem } from "@/lib/anime/resume";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/utils";
 
 const CARD = "poster-card group flex flex-col gap-3 rounded-card outline-none";
@@ -56,7 +57,7 @@ export function AnimeCard({
                   src={anime.image}
                   alt=""
                   seed={anime.slug}
-                  className="absolute inset-y-0 left-1/2 aspect-[2/3] h-full -translate-x-1/2 rounded-none shadow-[0_0_24px_rgba(0,0,0,0.5)]"
+                  className="absolute inset-y-0 left-1/2 aspect-[2/3] h-full -translate-x-1/2 rounded-none"
                 />
               </>
             )}
@@ -70,21 +71,19 @@ export function AnimeCard({
             className="aspect-[2/3] w-full rounded-card"
           />
         )}
-        <span className="glass-media absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full text-white opacity-0 transition-opacity duration-[var(--motion-fast)] group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden">
+        <span className="scrim absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full text-white opacity-0 transition-opacity duration-[var(--motion-fast)] group-hover:opacity-100 group-focus-visible:opacity-100 max-md:hidden">
           <Play className="ml-0.5 size-5 fill-current" />
         </span>
         {ratio ? (
-          <span className="absolute inset-x-4 bottom-3.5 h-[5px] overflow-hidden rounded-full bg-white/30 group-hover:hidden">
-            <span
-              className="block h-full rounded-full bg-accent"
-              style={{ width: `${Math.min(100, Math.max(0, (ratio ?? 0) * 100))}%` }}
-            />
-          </span>
+          <ProgressBar
+            ratio={ratio}
+            className="absolute inset-x-0 bottom-0 h-1 rounded-b-card bg-black/50"
+          />
         ) : null}
         <span className="pointer-events-none absolute inset-0 rounded-card opacity-0 ring-2 ring-accent transition-opacity group-focus-visible:opacity-100" />
       </div>
       <div className="min-w-0 px-0.5">
-        <p className="line-clamp-2 text-[15px] leading-[1.3] font-semibold">{anime.title}</p>
+        <p className="line-clamp-2 text-[15px] leading-[1.3] font-medium">{anime.title}</p>
         {text ? <p className="mt-0.5 truncate text-[13px] text-muted">{text}</p> : null}
       </div>
     </>

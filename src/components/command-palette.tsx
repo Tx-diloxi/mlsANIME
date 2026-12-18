@@ -113,7 +113,7 @@ function PaletteDialog({ close }: { close: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[15vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex overscroll-contain items-start justify-center bg-black/55 px-4 pt-[15vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -122,7 +122,7 @@ function PaletteDialog({ close }: { close: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Recherche rapide"
-        className="w-full max-w-[520px] glass-pane overflow-hidden rounded-panel"
+        className="w-full max-w-[520px] surface overflow-hidden rounded-panel"
       >
         <input
           ref={input}
@@ -143,7 +143,7 @@ function PaletteDialog({ close }: { close: () => void }) {
             }
             if (event.key === "Enter") entries[cursor]?.run();
           }}
-          placeholder="Rechercher un anime ou une action"
+          placeholder="Rechercher un anime ou une action…"
           aria-label="Rechercher un anime ou une action"
           className="h-16 w-full border-b border-border bg-transparent px-6 text-[17px] outline-none placeholder:text-muted"
         />

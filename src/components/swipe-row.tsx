@@ -85,7 +85,7 @@ export function SwipeRow({
         onClick={onRemove}
         tabIndex={open ? 0 : -1}
         aria-hidden={!open}
-        className="absolute inset-y-0 right-0 flex w-[84px] items-center justify-center rounded-card bg-danger text-[15px] font-semibold text-white active:brightness-90"
+        className="absolute inset-y-0 right-0 flex w-[84px] items-center justify-center rounded-card bg-danger text-[15px] font-medium text-white active:brightness-90"
       >
         {label}
       </button>
