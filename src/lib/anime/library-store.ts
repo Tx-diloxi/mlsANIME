@@ -3,6 +3,8 @@ import { persist } from "zustand/middleware";
 import { parseEpisodeId } from "./format";
 import type { AnimeCard, Lang } from "./types";
 
+export type LangPreference = Lang | "auto";
+
 export interface WatchProgress {
   episodeId: string;
   slug: string;
@@ -52,7 +54,8 @@ type LibraryState = {
   setReadingPage: (slug: string, base: string, page: number) => void;
   favorites: Record<string, AnimeCard>;
   progress: Record<string, WatchProgress>;
-  lang: Lang;
+  /** Langue préférée : un choix explicite, ou « auto » tant qu'on n'a pas choisi (VF si elle existe). */
+  lang: LangPreference;
   /** Statut choisi par série (absent = aucun). */
   statuses: Record<string, SeriesStatus>;
   setStatus: (slug: string, status: SeriesStatus | undefined) => void;
@@ -69,7 +72,7 @@ type LibraryState = {
   removeSeries: (slug: string, base: string, kind: "episode" | "scan") => void;
   /** Déplace le repère de lecture d'une saison : les épisodes à partir de celui-ci redeviennent « à voir ». */
   moveCursor: (entry: Omit<WatchProgress, "time" | "duration" | "updatedAt">) => void;
-  setLang: (lang: Lang) => void;
+  setLang: (lang: LangPreference) => void;
 };
 
 export const useLibraryStore = create<LibraryState>()(
@@ -83,7 +86,7 @@ export const useLibraryStore = create<LibraryState>()(
         set((state) =>
           state.sources[slug] === host ? state : { sources: { ...state.sources, [slug]: host } },
         ),
-      lang: "dub",
+      lang: "auto",
       statuses: {},
       setStatus: (slug, status) =>
         set((state) => {
@@ -201,12 +204,10 @@ export const useLibraryStore = create<LibraryState>()(
     {
       name: "animeweb.library.v1",
       skipHydration: true,
-      // v2 : la langue préférée par défaut passe à VF (l'ancien défaut « VOSTFR » ne se distingue pas d'un choix).
+      // v2 : « auto » devient possible pour la langue. Un choix déjà enregistré (VOSTFR ou VF) est
+      // conservé tel quel : on ne peut pas savoir s'il était délibéré, donc on ne l'écrase pas.
       version: 2,
-      migrate: (state, version) => {
-        const old = state as Partial<LibraryState>;
-        return (version < 2 ? { ...old, lang: "dub" } : old) as LibraryState;
-      },
+      migrate: (state) => state as LibraryState,
     },
   ),
 );

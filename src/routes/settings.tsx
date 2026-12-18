@@ -328,11 +328,14 @@ function SettingsPage() {
       </Group>
 
       <Group title="Lecture">
-        <Row label="Langue par défaut" hint="Appliquée aux listes d’épisodes et au lecteur.">
+        <Row
+          label="Langue par défaut"
+          hint="Auto : la VF quand elle existe, sinon le VOSTFR. Appliquée aux listes d’épisodes et au lecteur."
+        >
           <Segmented
             label="Langue par défaut"
             value={lang}
-            options={LANG_OPTIONS}
+            options={[{ value: "auto" as const, label: "Auto" }, ...LANG_OPTIONS]}
             onChange={setLang}
           />
         </Row>

@@ -15,6 +15,9 @@ const BASE = process.env.BASE_URL ?? "http://localhost:8082";
 const OUT = new URL("./screens/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 
+// Thème de l'appareil : l'app le suit par défaut (réglage « Auto »).
+const SCHEMES = (process.env.SCHEMES ?? "light,dark").split(",");
+
 const VIEWPORTS = {
   mobile: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   bureau: { viewport: { width: 1280, height: 800 } },
@@ -75,10 +78,16 @@ function check() {
 const browser = await chromium.launch({ channel: "chrome" });
 let failures = 0;
 
-for (const [vpName, options] of Object.entries(VIEWPORTS)) {
+const runs = Object.entries(VIEWPORTS).flatMap(([vpName, options]) =>
+  SCHEMES.map((scheme) => ({ vpName, options, scheme })),
+);
+
+for (const { vpName, options, scheme } of runs) {
+  const label = `${vpName}, ${scheme === "dark" ? "sombre" : "clair"}`;
   const context = await browser.newContext({
     ...options,
     locale: "fr-FR",
+    colorScheme: scheme,
     reducedMotion: "reduce",
   });
   for (const { name, path } of PAGES) {
@@ -90,17 +99,17 @@ for (const [vpName, options] of Object.entries(VIEWPORTS)) {
       await page.waitForTimeout(3500);
       const problems = await page.evaluate(check);
       problems.push(...errors.map((e) => `erreur de page : ${e}`));
-      await page.screenshot({ path: `${OUT}${name}-${vpName}.png` });
+      await page.screenshot({ path: `${OUT}${name}-${vpName}-${scheme}.png` });
       if (problems.length) {
         failures += problems.length;
-        console.log(`✖ ${name} (${vpName})`);
+        console.log(`✖ ${name} (${label})`);
         for (const p of problems) console.log(`    ${p}`);
       } else {
-        console.log(`✔ ${name} (${vpName})`);
+        console.log(`✔ ${name} (${label})`);
       }
     } catch (error) {
       failures++;
-      console.log(`✖ ${name} (${vpName}) : ${error.message.split("\n")[0]}`);
+      console.log(`✖ ${name} (${label}) : ${error.message.split("\n")[0]}`);
     }
     await page.close();
   }

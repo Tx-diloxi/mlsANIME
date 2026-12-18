@@ -17,21 +17,29 @@ export function availableLangs(episodes: Episode[] | undefined) {
   };
 }
 
+/** Langue demandée, ou l'autre si la saison n'existe pas dans celle-là (liste encore inconnue : on garde). */
+export function resolveLang(
+  wanted: Lang,
+  available: { sub: boolean; dub: boolean },
+  known = true,
+): Lang {
+  if (!known) return wanted;
+  if (wanted === "dub" && !available.dub && available.sub) return "sub";
+  if (wanted === "sub" && !available.sub && available.dub) return "dub";
+  return wanted;
+}
+
 /**
  * Langue à utiliser pour une saison : celle demandée (sinon la préférée), ou l'autre si la saison
  * n'existe pas dans celle-là. Rend aussi les épisodes de cette langue et les langues disponibles.
  */
 export function useEpisodeLang(episodes: Episode[] | undefined, requested?: Lang) {
   const preferred = useLibraryStore((s) => s.lang);
-  const wanted = requested ?? preferred;
+  // « Auto » : la VF d'abord ; le repli ci-dessous donne le VOSTFR quand la saison n'a pas de VF.
+  const wanted: Lang = requested ?? (preferred === "auto" ? "dub" : preferred);
   return useMemo(() => {
     const available = availableLangs(episodes);
-    const lang: Lang =
-      wanted === "dub" && !available.dub && available.sub
-        ? "sub"
-        : wanted === "sub" && !available.sub && available.dub
-          ? "dub"
-          : wanted;
+    const lang = resolveLang(wanted, available, Boolean(episodes));
     const list = (episodes ?? []).filter((e) => (lang === "dub" ? e.dub : e.sub));
     return { lang, list, available };
   }, [episodes, wanted]);

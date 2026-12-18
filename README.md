@@ -41,15 +41,15 @@ Le site est servi sur http://localhost:8082.
 
 ## Scripts
 
-| Commande            | Rôle                                                                                                                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`       | serveur de développement (port 8082)                                                                                                          |
-| `npm run build`     | build de production                                                                                                                           |
-| `npm run preview`   | prévisualisation du build                                                                                                                     |
-| `npm run typecheck` | vérification TypeScript                                                                                                                       |
-| `npm run lint`      | ESLint                                                                                                                                        |
-| `npm run format`    | Prettier                                                                                                                                      |
-| `npm run visual`    | contrôle visuel mobile et bureau (serveur de développement lancé, Chrome installé) : invariants de mise en page + captures dans `qa/screens/` |
+| Commande            | Rôle                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | serveur de développement (port 8082)                                                                                                                                  |
+| `npm run build`     | build de production                                                                                                                                                   |
+| `npm run preview`   | prévisualisation du build                                                                                                                                             |
+| `npm run typecheck` | vérification TypeScript                                                                                                                                               |
+| `npm run lint`      | ESLint                                                                                                                                                                |
+| `npm run format`    | Prettier                                                                                                                                                              |
+| `npm run visual`    | contrôle visuel mobile et bureau, thèmes clair et sombre (serveur de développement lancé, Chrome installé) : invariants de mise en page + captures dans `qa/screens/` |
 
 ## Structure
 
