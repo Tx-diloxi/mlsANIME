@@ -9,16 +9,28 @@ const SIBNET_HOST = "https://video.sibnet.ru";
 
 /* ───────────────────────────── helpers texte ───────────────────────────── */
 
-export function cleanText(value: unknown): string {
-  return String(value ?? "")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<br\s*\/?>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
+/**
+ * Entités HTML courantes décodées comme le fait le navigateur ; ne touche ni aux espaces ni aux balises.
+ * `&amp;` reste à part : `innerHTML` le garde tel quel, et l'API des scans attend ce texte-là.
+ */
+function decodeEntities(value: string, { amp = true } = {}): string {
+  const out = value
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
-    .replace(/&#039;|&apos;/g, "'")
+    .replace(/&#0*39;|&apos;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_, h: string) => String.fromCodePoint(Number.parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)));
+  return amp ? out.replace(/&amp;/g, "&") : out;
+}
+
+export function cleanText(value: unknown): string {
+  return decodeEntities(
+    String(value ?? "")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<br\s*\/?>/gi, " ")
+      .replace(/<[^>]+>/g, " "),
+  )
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -219,8 +231,19 @@ export function sourceEpisodeLabels(html: string, count: number): string[] {
 
 /* ───────────────────────────── scans ───────────────────────────── */
 
+const rawScanTitle = (html: string) =>
+  html.match(/id="titreOeuvre"[^>]*>([\s\S]*?)<\/h1>/i)?.[1] ?? "";
+
 export function parseScanName(html: string): string {
-  return cleanText(html.match(/id="titreOeuvre"[^>]*>([\s\S]*?)<\/h1>/i)?.[1]);
+  return cleanText(rawScanTitle(html));
+}
+
+/**
+ * Nom d'œuvre tel que l'API des scans l'attend : le script du site envoie `innerHTML` du titre, espaces
+ * compris (« The Extra’s Academy Survival Guide » avec une espace finale). Le couper donne « Oeuvre not found ».
+ */
+export function parseScanApiName(html: string): string {
+  return decodeEntities(rawScanTitle(html), { amp: false });
 }
 
 /** Réponse de get_nb_chap_et_img.php : `{ "1": 20, … }` → chapitres triés. */

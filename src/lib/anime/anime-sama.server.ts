@@ -12,6 +12,7 @@ import {
   parseLienResponse,
   parsePlanning,
   parseScanChapters,
+  parseScanApiName,
   parseScanName,
   parseSendvidSource,
   parseSibnetSource,
@@ -342,13 +343,15 @@ export async function getScanBook(slug: string, base: string): Promise<ScanBook>
     const page = await getText(`${root}${base}/vf/`, root, 12000);
     const name = parseScanName(page.text);
     if (!name) throw new Error("Scan introuvable");
+    // L'API et le dossier des planches veulent le titre exact du site, espaces comprises.
+    const folder = parseScanApiName(page.text) || name;
     const res = await getText(
-      `${SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre=${encodeURIComponent(name)}`,
+      `${SITE}/s2/scans/get_nb_chap_et_img.php?oeuvre=${encodeURIComponent(folder)}`,
       root,
       12000,
     );
     const chapters = parseScanChapters(res.text);
-    return { name, chapters };
+    return { name, folder, chapters };
   });
 }
 

@@ -10,7 +10,9 @@ import {
   parseJeton,
   parseLienResponse,
   parsePlanning,
+  parseScanApiName,
   parseScanChapters,
+  parseScanName,
   parseSendvidSource,
   parseSibnetSource,
   sourceEpisodeLabels,
@@ -82,4 +84,11 @@ test("planning : jours, aujourd'hui, cartes", () => {
   assert.equal(days[0].items[0].lang, "dub");
   assert.equal(days[0].items[0].time, "18:00");
   assert.equal(days[1].items.length, 0);
+});
+
+test("scans : l'API reçoit le titre brut, espace finale comprise", () => {
+  const html = '<h1 id="titreOeuvre" class="ct-titre">The Extra’s Academy Survival Guide </h1>';
+  assert.equal(parseScanName(html), "The Extra’s Academy Survival Guide");
+  assert.equal(parseScanApiName(html), "The Extra’s Academy Survival Guide ");
+  assert.equal(parseScanApiName('<h1 id="titreOeuvre">L&#039;Épéiste</h1>'), "L'Épéiste");
 });

@@ -8,6 +8,7 @@ import {
   Maximize2,
   Minimize2,
   Rows3,
+  RotateCcw,
 } from "lucide-react";
 import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
@@ -286,22 +287,16 @@ function ReadPage() {
         ) : null}
         {current
           ? Array.from({ length: current.pages }, (_, i) => (
-              <img
+              <ScanImage
                 key={`${chapter}-${i + 1}`}
-                src={`${SCAN_ORIGIN}/${encodeURIComponent(book.data!.name)}/${chapter}/${i + 1}.jpg`}
-                alt={`Chapitre ${chapter}, page ${i + 1}`}
-                data-page={i + 1}
-                loading={paged || i < Math.max(2, resumePage) ? "eager" : "lazy"}
-                onLoad={() => {
+                src={`${SCAN_ORIGIN}/${encodeURIComponent(book.data!.folder)}/${chapter}/${i + 1}.jpg`}
+                page={i + 1}
+                chapter={chapter}
+                eager={paged || i < Math.max(2, resumePage)}
+                onSettled={() => {
                   loaded.current.add(i + 1);
                   restoreIfReady();
                 }}
-                onError={() => {
-                  loaded.current.add(i + 1);
-                  restoreIfReady();
-                }}
-                decoding="async"
-                referrerPolicy="no-referrer"
                 onClick={
                   paged
                     ? (event) => {
@@ -313,7 +308,6 @@ function ReadPage() {
                     : undefined
                 }
                 className={cn(
-                  "block h-auto min-h-[40vh] bg-surface",
                   spread ? "w-1/2" : "w-full",
                   paged && "cursor-pointer",
                   paged && !shown.includes(i + 1) && "hidden",
@@ -356,4 +350,72 @@ function spreadGroup(page: number, pages: number): number[] {
   if (page <= 1) return [1];
   const start = page % 2 === 0 ? page : page - 1;
   return start + 1 <= pages ? [start, start + 1] : [start];
+}
+
+/**
+ * Une planche. Si elle ne charge pas, un bouton la remplace pour la relancer : l'adresse reçoit
+ * un paramètre d'essai pour contourner une réponse d'erreur mise en cache par le navigateur.
+ */
+function ScanImage({
+  src,
+  page,
+  chapter,
+  eager,
+  onSettled,
+  onClick,
+  className,
+}: {
+  src: string;
+  page: number;
+  chapter: number;
+  eager: boolean;
+  onSettled: () => void;
+  onClick?: (event: React.MouseEvent<HTMLImageElement>) => void;
+  className?: string;
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const alt = `Chapitre ${chapter}, page ${page}`;
+
+  if (failed) {
+    return (
+      <div
+        data-page={page}
+        className={cn(
+          "flex min-h-[40vh] flex-col items-center justify-center gap-3 bg-surface p-6 text-center",
+          className,
+        )}
+      >
+        <p className="text-[15px] text-muted">La page {page} n’a pas chargé.</p>
+        <Button
+          variant="subtle"
+          onClick={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        >
+          <RotateCcw className="size-4" />
+          Recharger la page {page}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={attempt ? `${src}?essai=${attempt}` : src}
+      alt={alt}
+      data-page={page}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onLoad={onSettled}
+      onError={() => {
+        setFailed(true);
+        onSettled();
+      }}
+      onClick={onClick}
+      className={cn("block h-auto min-h-[40vh] bg-surface", className)}
+    />
+  );
 }

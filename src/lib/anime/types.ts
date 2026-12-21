@@ -22,6 +22,8 @@ export interface ScanChapter {
 export interface ScanBook {
   /** Nom exact de l'œuvre côté source, utilisé dans l'adresse des planches. */
   name: string;
+  /** Nom du dossier des planches : le titre brut du site, espace finale comprise. */
+  folder: string;
   chapters: ScanChapter[];
 }
 
