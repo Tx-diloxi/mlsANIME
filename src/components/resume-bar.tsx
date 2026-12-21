@@ -25,7 +25,7 @@ export function ResumeBar() {
     <Link
       {...resumeTarget(last)}
       data-chrome
-      className="surface fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:right-4 md:left-[calc(var(--sidebar-w)+16px)]"
+      className="surface fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-[560px] items-center gap-3 overflow-hidden rounded-full p-2 transition-transform duration-[var(--motion-quick)] active:scale-[0.98] max-md:hidden md:bottom-28"
     >
       <img
         src={imageUrl(last.image)}

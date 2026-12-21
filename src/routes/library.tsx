@@ -1,3 +1,4 @@
+import { Lampion } from "@/components/lampion";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus } from "lucide-react";
@@ -93,7 +94,7 @@ function LibraryPage() {
   return (
     <div className="space-y-12 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
       <div className="flex items-end justify-between gap-4">
-        <h1 className="text-[40px]">Suivi</h1>
+        <h1 className="display-title">Suivi</h1>
         {favoriteList.length + resume.length + history.length ? (
           <Button
             variant={editing ? "subtle" : "soft"}
@@ -188,7 +189,14 @@ function LibraryPage() {
             ))}
           </ul>
         ) : (
-          <p className="px-1 text-sm text-muted">Rien à reprendre pour le moment</p>
+          <div className="flex items-center gap-4 px-1">
+            <Lampion
+              pose="rest"
+              label="Lampion dort, sa lumière baissée"
+              className="h-24 w-auto shrink-0"
+            />
+            <p className="text-sm text-muted">Rien à reprendre pour le moment</p>
+          </div>
         )}
         {resumeFold.toggle}
       </section>

@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { useReleaseNotifications } from "@/lib/release-notifications";
 import { Outlet, useRouterState } from "@tanstack/react-router";
-import { MobileHeader, MobileNav, Sidebar } from "@/components/sidebar";
+import { DesktopChrome, MobileHeader, MobileNav } from "@/components/sidebar";
 import { CommandPalette } from "@/components/command-palette";
 import { HealthBanner } from "@/components/health-banner";
 import { ResumeBar } from "@/components/resume-bar";
+import { LampionDefs } from "@/components/lampion";
 import { ThemeSync } from "@/components/theme-sync";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
@@ -34,15 +35,16 @@ export function AppShell() {
 
   return (
     <div className="relative min-h-[100dvh] bg-bg text-fg">
+      <LampionDefs />
       <ThemeSync />
-      <Sidebar />
-      <div className="relative z-[1] flex min-h-[100dvh] min-w-0 flex-col md:pl-[var(--sidebar-w)]">
+      <DesktopChrome />
+      <div className="relative z-[1] flex min-h-[100dvh] min-w-0 flex-col">
         <MobileHeader />
         <HealthBanner />
         {/* Clé sur le chemin : chaque page apparaît en fondu. */}
         <main
           key={pathname}
-          className="page-in page-view min-w-0 flex-1 pb-32 max-md:pb-[calc(var(--dock-h)+32px)] md:pt-4"
+          className="page-in page-view min-w-0 flex-1 pb-32 max-md:pb-[calc(var(--dock-h)+32px)] md:pt-[var(--chrome-h)] md:has-[[data-bleed]]:pt-0"
         >
           <Outlet />
         </main>

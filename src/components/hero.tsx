@@ -1,3 +1,4 @@
+import { posterTitleSize } from "@/lib/title-size";
 import { imageUrl } from "@/lib/image-url";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -99,7 +100,8 @@ export function Hero({ items }: { items: AnimeCard[] }) {
     <section
       aria-roledescription="carrousel"
       aria-label="À la une"
-      className="px-[var(--gutter)] max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:px-0"
+      data-bleed
+      className="max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
@@ -109,10 +111,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
         if (event.key === "ArrowLeft") setIndex((i) => clamp(i - 1));
       }}
     >
-      <div
-        ref={frame}
-        className="relative isolate overflow-hidden rounded-panel bg-elevated max-md:rounded-none"
-      >
+      <div ref={frame} className="relative isolate overflow-hidden bg-elevated">
         <div
           className={cn(
             "flex touch-pan-y select-none",
@@ -135,7 +134,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
           {items.map((item, i) => (
             <div
               key={item.slug}
-              className="relative flex min-h-[500px] w-full shrink-0 flex-col justify-end md:min-h-[460px]"
+              className="relative flex min-h-[88svh] w-full shrink-0 flex-col justify-end md:min-h-[92svh]"
               aria-hidden={i !== index}
               inert={i !== index}
             >
@@ -148,7 +147,7 @@ export function Hero({ items }: { items: AnimeCard[] }) {
                 draggable={false}
                 className="absolute inset-0 -z-20 size-full object-cover"
               />
-              <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,14,15,0.92)_0%,rgba(14,14,15,0.5)_50%,rgba(14,14,15,0)_85%),linear-gradient(to_bottom,rgba(14,14,15,0.4)_0%,rgba(14,14,15,0)_25%,rgba(14,14,15,0.88)_100%)]" />
+              <div className="absolute inset-0 -z-10 poster-scrim" />
               <HeroBody item={item} />
             </div>
           ))}
@@ -171,30 +170,28 @@ function HeroDots({
   setIndex: (i: number) => void;
 }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center md:right-6 md:left-auto md:justify-end">
-      <div
-        className="scrim pointer-events-auto flex h-11 items-center rounded-full px-2.5"
-        role="group"
-        aria-label="Choisir une affiche"
-      >
-        {items.map((item, i) => (
-          <button
-            key={item.slug}
-            type="button"
-            aria-label={`${item.title}, ${i + 1} sur ${items.length}`}
-            aria-current={i === index}
-            onClick={() => setIndex(i)}
-            className="group flex h-11 min-w-[20px] items-center justify-center"
-          >
-            <span
-              className={cn(
-                "block h-1.5 rounded-full transition-[width,background-color] duration-[var(--motion-fast)]",
-                i === index ? "w-7 bg-white" : "w-1.5 bg-white/55 group-hover:bg-white/80",
-              )}
-            />
-          </button>
-        ))}
-      </div>
+    <div
+      className="absolute bottom-[calc(var(--dock-h)+8px)] left-[var(--gutter)] flex items-center gap-2 md:bottom-12"
+      role="group"
+      aria-label="Choisir une affiche"
+    >
+      {items.map((item, i) => (
+        <button
+          key={item.slug}
+          type="button"
+          aria-label={`${item.title}, ${i + 1} sur ${items.length}`}
+          aria-current={i === index}
+          onClick={() => setIndex(i)}
+          className="group flex h-11 items-center"
+        >
+          <span
+            className={cn(
+              "block h-[3px] rounded-full transition-[width,background-color] duration-[var(--motion-fast)]",
+              i === index ? "w-14 bg-accent" : "w-7 bg-fg/35 group-hover:bg-fg/60",
+            )}
+          />
+        </button>
+      ))}
     </div>
   );
 }
@@ -209,35 +206,38 @@ function HeroBody({ item }: { item: AnimeCard }) {
   const meta = seasons ? `${seasons} saison${seasons > 1 ? "s" : ""} · VOSTFR et VF` : "";
 
   return (
-    <div className="flex flex-col items-start gap-3 p-6 max-md:pb-[72px] md:p-10">
-      <span className="text-[14px] font-medium text-white/80">À la une</span>
-      <h1 className="max-w-[16ch] text-[40px] leading-[1.02] text-balance text-white md:text-[64px]">
-        {item.title}
-      </h1>
-      {meta ? <p className="text-[14px] text-white/80">{meta}</p> : null}
-      {details.data?.description ? (
-        <p className="line-clamp-3 max-w-[540px] text-[16px] leading-[1.45] text-white/85">
-          {details.data.description}
-        </p>
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-3">
-        <Link
-          to="/anime/$slug"
-          params={{ slug: item.slug }}
-          search={{ season: "" }}
-          className={cn(buttonVariants({ variant: "media", size: "lg" }))}
-        >
-          <Play className="size-[18px] fill-current" />
-          Regarder
-        </Link>
-        <Link
-          to="/anime/$slug"
-          params={{ slug: item.slug }}
-          search={{ season: "" }}
-          className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "scrim text-white")}
-        >
-          Voir la fiche
-        </Link>
+    <div className="grid items-end gap-6 px-[var(--gutter)] pt-28 pb-[calc(var(--dock-h)+56px)] md:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] md:gap-16 md:pb-32">
+      <div className="min-w-0">
+        <h1 className={cn("leading-[0.88] text-balance text-white", posterTitleSize(item.title))}>
+          {item.title}
+        </h1>
+      </div>
+      <div className="flex flex-col items-start gap-4 md:pb-3">
+        {meta ? <p className="text-[15px] font-medium text-white/80">{meta}</p> : null}
+        {details.data?.description ? (
+          <p className="line-clamp-4 text-[16px] leading-[1.5] text-white/85">
+            {details.data.description}
+          </p>
+        ) : null}
+        <div className="mt-1 flex flex-wrap gap-3">
+          <Link
+            to="/anime/$slug"
+            params={{ slug: item.slug }}
+            search={{ season: "" }}
+            className={cn(buttonVariants({ variant: "media", size: "lg" }))}
+          >
+            <Play className="size-[18px] fill-current" />
+            Regarder
+          </Link>
+          <Link
+            to="/anime/$slug"
+            params={{ slug: item.slug }}
+            search={{ season: "" }}
+            className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "scrim text-white")}
+          >
+            Voir la fiche
+          </Link>
+        </div>
       </div>
     </div>
   );

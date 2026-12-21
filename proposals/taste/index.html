@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mlsANIME · proposition de design</title>
+<meta name="description" content="Proposition de refonte de mlsANIME : reprendre un épisode, chercher, suivre ses séries.">
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="opening.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<section class="ts-track" id="reprise" style="--button-color:var(--lamp);--button-text:#1a1305">
+  <nav class="menu" data-ts-menu aria-label="Navigation principale">
+    <a href="#reprise" rel="home">mlsANIME</a>
+    <a href="#recherche">Catalogue</a>
+    <a href="#suivi">Mes séries</a>
+    <a href="#planning">Planning</a>
+    <a href="#etat" data-ts-keep>État du service</a>
+  </nav>
+
+  <h1 class="title">Reprenez l’épisode là où la nuit vous a arrêté</h1>
+  <p class="context">Animes en VOSTFR et VF. Le site retient votre minute, votre langue et la vitesse de chaque série.</p>
+
+  <div class="work">
+    <svg id="scene" viewBox="0 0 640 400" role="img" aria-labelledby="scene-t scene-d">
+      <title id="scene-t">Image d’exemple</title>
+      <desc id="scene-d">Dessin d’une fenêtre sur des toits de ville. La lune se déplace d’un bord à l’autre quand on avance dans l’épisode.</desc>
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--sky-top, #101a33)"/>
+          <stop offset="1" stop-color="var(--sky-low, #3a3f66)"/>
+        </linearGradient>
+        <clipPath id="glass"><rect x="24" y="24" width="592" height="352" rx="6"/></clipPath>
+      </defs>
+      <rect width="640" height="400" fill="#0b0c10"/>
+      <g clip-path="url(#glass)">
+        <rect x="24" y="24" width="592" height="352" fill="url(#sky)"/>
+        <g fill="#efe9dd" opacity=".75">
+          <circle cx="90" cy="70" r="1.4"/><circle cx="170" cy="120" r="1"/><circle cx="260" cy="58" r="1.6"/>
+          <circle cx="360" cy="96" r="1"/><circle cx="470" cy="62" r="1.3"/><circle cx="560" cy="112" r="1"/>
+          <circle cx="410" cy="150" r="1"/><circle cx="130" cy="170" r="1.2"/>
+        </g>
+        <g id="moon">
+          <circle r="34" fill="#f4ecd8"/>
+          <circle cx="12" cy="-8" r="30" fill="var(--sky-top, #101a33)" opacity=".0"/>
+        </g>
+        <path d="M24 300 L24 250 L70 250 L70 220 L120 220 L120 262 L172 262 L172 200 L214 200 L214 240 L270 240 L270 276 L330 276 L330 214 L388 214 L388 252 L440 252 L440 190 L492 190 L492 236 L548 236 L548 262 L616 262 L616 376 L24 376 Z" fill="#171a26"/>
+        <path d="M24 336 L24 300 L96 300 L96 276 L150 276 L150 312 L226 312 L226 288 L300 288 L300 322 L372 322 L372 296 L430 296 L430 326 L516 326 L516 292 L616 292 L616 376 L24 376 Z" fill="#0d0f16"/>
+        <g fill="#f0b25c">
+          <rect x="132" y="228" width="6" height="8"/><rect x="186" y="214" width="6" height="8"/>
+          <rect x="346" y="228" width="6" height="8"/><rect x="458" y="204" width="6" height="8"/>
+          <rect x="344" y="244" width="6" height="8"/><rect x="506" y="246" width="6" height="8"/>
+          <rect x="108" y="288" width="6" height="8" opacity=".8"/><rect x="316" y="298" width="6" height="8" opacity=".8"/>
+          <rect x="442" y="306" width="6" height="8" opacity=".8"/>
+        </g>
+      </g>
+      <rect x="24" y="24" width="592" height="352" rx="6" fill="none" stroke="#2a2d38" stroke-width="2"/>
+      <path d="M320 24 V376 M24 200 H616" stroke="#0b0c10" stroke-width="10"/>
+    </svg>
+  </div>
+
+  <div class="action">
+    <a class="ts-button" href="#recherche">Parcourir le catalogue</a>
+  </div>
+
+  <div class="other" aria-label="Lecture de l’exemple">
+    <div class="seek">
+      <button type="button" id="play" aria-label="Lecture" aria-pressed="false"></button>
+      <input id="seek" type="range" min="0" max="1000" value="520" aria-label="Position dans l’épisode d’exemple" aria-valuetext="12:34 sur 24:10">
+      <output id="clock" for="seek">12:34 / 24:10</output>
+    </div>
+    <p class="note">Exemple d’épisode, VOSTFR. Espace lance ou arrête, ← et → déplacent de 5 secondes.</p>
+  </div>
+</section>
+
+<main class="flow">
+
+  <section class="band" id="recherche">
+    <div class="band-text">
+      <h2>Cherchez avec le titre que vous avez en tête</h2>
+      <p>Si le titre exact n’est pas dans le catalogue, la recherche interroge AniList pour retrouver l’adresse de la série. Filtres par genre, tri et années.</p>
+    </div>
+    <div class="band-work">
+      <label class="field" for="q">Titre</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Essayez « lune » ou « train »">
+      <ul id="results" class="list" aria-live="polite"></ul>
+      <p class="note">Démo avec des titres inventés.</p>
+    </div>
+  </section>
+
+  <section class="band flip" id="langue">
+    <div class="band-work">
+      <div class="seg" role="radiogroup" aria-label="Langue de lecture">
+        <button type="button" role="radio" aria-checked="true" data-lang="vostfr">VOSTFR</button>
+        <button type="button" role="radio" aria-checked="false" data-lang="vf">VF</button>
+      </div>
+      <p id="lang-out" class="big-line">Voix d’origine, sous-titres français.</p>
+    </div>
+    <div class="band-text">
+      <h2>Une langue par série, retenue pour la suite</h2>
+      <p>Choisissez VOSTFR ou VF sur la fiche. Les épisodes suivants s’ouvrent dans la même langue.</p>
+    </div>
+  </section>
+
+  <section class="band" id="lecteurs">
+    <div class="band-text">
+      <h2>Un lecteur tombe, le suivant prend le relais</h2>
+      <p>Tous les lecteurs d’un épisode sont proposés. Si l’un échoue, le site bascule sur le suivant. Les flux directs sont vérifiés avant d’être proposés.</p>
+      <button type="button" class="ghost" id="fail">Simuler une panne</button>
+      <button type="button" class="ghost" id="reset" hidden>Recommencer</button>
+    </div>
+    <div class="band-work">
+      <ol id="players" class="players">
+        <li data-state="on"><span>Sibnet</span><em>en lecture</em></li>
+        <li data-state="wait"><span>vidmoly</span><em>en attente</em></li>
+        <li data-state="wait"><span>ansembed</span><em>en attente</em></li>
+        <li data-state="wait"><span>embed4me</span><em>intégré, sans suivi de progression</em></li>
+      </ol>
+      <p class="note">Démo : l’ordre réel dépend de l’épisode.</p>
+    </div>
+  </section>
+
+  <section class="band flip" id="clavier">
+    <div class="band-work">
+      <dl class="keys">
+        <div><dt><kbd>Espace</kbd></dt><dd>Lecture, pause</dd></div>
+        <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Reculer, avancer de 5 s</dd></div>
+        <div><dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Reculer, avancer de 10 s</dd></div>
+        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Volume</dd></div>
+        <div><dt><kbd>M</kbd></dt><dd>Couper le son</dd></div>
+        <div><dt><kbd>F</kbd></dt><dd>Plein écran</dd></div>
+        <div><dt><kbd>I</kbd></dt><dd>Passer l’intro</dd></div>
+        <div><dt><kbd>N</kbd> <kbd>P</kbd></dt><dd>Épisode suivant, précédent</dd></div>
+        <div><dt><kbd>&lt;</kbd> <kbd>&gt;</kbd></dt><dd>Vitesse, retenue par série</dd></div>
+      </dl>
+    </div>
+    <div class="band-text">
+      <h2>Tout se fait au clavier</h2>
+      <p>Mini-lecteur pour continuer à parcourir pendant la lecture, qualité des flux adaptatifs, épisode suivant automatique.</p>
+    </div>
+  </section>
+
+  <section class="band" id="suivi">
+    <div class="band-text">
+      <h2>Quatre statuts, rien de plus</h2>
+      <p>À voir, En cours, Terminé, Abandonné. La bibliothèque garde vos favoris et votre reprise dans le navigateur.</p>
+    </div>
+    <div class="band-work">
+      <div class="seg wide" role="radiogroup" aria-label="Statut de la série d’exemple">
+        <button type="button" role="radio" aria-checked="false" data-s="À voir">À voir</button>
+        <button type="button" role="radio" aria-checked="true" data-s="En cours">En cours</button>
+        <button type="button" role="radio" aria-checked="false" data-s="Terminé">Terminé</button>
+        <button type="button" role="radio" aria-checked="false" data-s="Abandonné">Abandonné</button>
+      </div>
+      <p class="big-line" id="status-out">« Le dernier train de lune » est en cours.</p>
+      <p class="note">Série inventée pour l’exemple.</p>
+    </div>
+  </section>
+
+  <section class="band flip" id="planning">
+    <div class="band-work">
+      <ol class="week" aria-label="Semaine d’exemple">
+        <li><b>Lun</b></li>
+        <li class="has"><b>Mar</b><span>Épisode 8<br><small>Le dernier train de lune</small></span></li>
+        <li><b>Mer</b></li>
+        <li class="has"><b>Jeu</b><span>Épisode 3<br><small>Toits de verre</small></span></li>
+        <li><b>Ven</b></li>
+        <li class="has"><b>Sam</b><span>Épisode 12<br><small>Atelier des marées</small></span></li>
+        <li><b>Dim</b></li>
+      </ol>
+      <p class="note">Titres et jours inventés.</p>
+    </div>
+    <div class="band-text">
+      <h2>Vos séries, jour par jour</h2>
+      <p>Le calendrier « Mes séries » place les sorties de la semaine. Les notifications de sortie arrivent quand l’application est ouverte.</p>
+    </div>
+  </section>
+
+  <section class="band" id="scans">
+    <div class="band-text">
+      <h2>Les scans se lisent de droite à gauche</h2>
+      <p>Défilement continu ou page par page. Sur grand écran, la double page garde le sens de lecture d’origine.</p>
+    </div>
+    <div class="band-work">
+      <div class="spread" aria-label="Double page, sens de lecture de droite à gauche">
+        <div class="page p2"><span>Page 2</span></div>
+        <div class="page p1"><span>Page 1</span></div>
+      </div>
+      <p class="note">Schéma : la page 1 est à droite.</p>
+    </div>
+  </section>
+
+  <section class="band flip" id="etat">
+    <div class="band-work">
+      <ul class="health">
+        <li><span class="dot ok"></span>Source des épisodes<em>Joignable</em></li>
+        <li><span class="dot ok"></span>AniList<em>Joignable</em></li>
+        <li><span class="dot warn"></span>Lecteur vidmoly<em>Lent</em></li>
+      </ul>
+      <p class="note">Exemple. Le vrai contrôle est sur la page État.</p>
+    </div>
+    <div class="band-text">
+      <h2>Si la source casse, vous le voyez tout de suite</h2>
+      <p>Il n’existe pas d’API officielle : le catalogue est lu directement sur la source. La page État la contrôle en direct, avec un cache de 5 minutes, et un bandeau prévient sur tout le site quand elle est dégradée.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>mlsANIME · proposition de design, contenus d’exemple.</p>
+  <a href="#reprise">Revenir en haut</a>
+</footer>
+
+<script defer src="menu.js"></script>
+<script defer src="page.js"></script>
+</body>
+</html>

@@ -3,11 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AnimeCard } from "@/components/anime-card";
 import { Hero } from "@/components/hero";
-import { Rail } from "@/components/rail";
-import { SectionRow } from "@/components/section-row";
+import { EditorialRow, SectionRow } from "@/components/section-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { RecapCard, ResumeCard } from "@/components/home-cards";
+import { RecapCard, ResumeCard, ResumeEmpty } from "@/components/home-cards";
 import { fetchHome } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems } from "@/lib/anime/resume";
@@ -51,53 +50,41 @@ function Home() {
         </div>
       ) : null}
 
-      {resume[0] ? (
-        <ResumeCard item={resume[0]} />
-      ) : hydrated ? (
-        <p className="px-[var(--gutter)] text-[17px] text-muted">
-          Ouvre un anime pour le suivre : ta progression et ce que tu reprends apparaissent ici.
-        </p>
-      ) : null}
+      {resume[0] ? <ResumeCard item={resume[0]} /> : hydrated ? <ResumeEmpty /> : null}
 
       {today.length ? (
-        <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[24px]">Sort aujourd’hui</h2>
-          <Rail label="Sort aujourd’hui">
-            {today.map((item) => (
-              <AnimeCard
-                key={`${item.slug}-${item.time}-${item.lang}`}
-                anime={{
-                  slug: item.slug,
-                  title: item.title,
-                  image: item.image,
-                  banner: item.image,
-                }}
-                caption={`${item.label} · ${item.time}`}
-              />
-            ))}
-          </Rail>
-        </section>
+        <EditorialRow title="Sort aujourd’hui" count={today.length}>
+          {today.map((item) => (
+            <AnimeCard
+              key={`${item.slug}-${item.time}-${item.lang}`}
+              anime={{
+                slug: item.slug,
+                title: item.title,
+                image: item.image,
+                banner: item.image,
+              }}
+              caption={`${item.label} · ${item.time}`}
+            />
+          ))}
+        </EditorialRow>
       ) : null}
 
       {resume.length > 1 ? (
-        <section className="space-y-2">
-          <h2 className="px-[var(--gutter)] text-[24px]">Tes animes en cours</h2>
-          <Rail label="Tes animes en cours">
-            {resume.slice(1).map((item) => (
-              <AnimeCard
-                key={item.key}
-                anime={{
-                  slug: item.slug,
-                  title: item.title,
-                  image: item.image,
-                  banner: item.image,
-                }}
-                landscape
-                resume={item}
-              />
-            ))}
-          </Rail>
-        </section>
+        <EditorialRow title="Tes animes en cours" count={resume.length - 1}>
+          {resume.slice(1).map((item) => (
+            <AnimeCard
+              key={item.key}
+              anime={{
+                slug: item.slug,
+                title: item.title,
+                image: item.image,
+                banner: item.image,
+              }}
+              landscape
+              resume={item}
+            />
+          ))}
+        </EditorialRow>
       ) : null}
 
       {home.isLoading ? <HomeSkeleton /> : null}

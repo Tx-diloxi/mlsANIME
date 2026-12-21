@@ -1,9 +1,9 @@
+import { posterTitleSize } from "@/lib/title-size";
 import { imageUrl } from "@/lib/image-url";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Heart, RotateCcw, Play } from "lucide-react";
-import { CoverImage } from "@/components/cover-image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
@@ -117,87 +117,88 @@ function AnimePage() {
 
   return (
     <div>
-      <div className="relative mx-[var(--gutter)] mt-2 h-80 overflow-hidden rounded-panel max-md:mx-0 max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))] max-md:h-[288px] max-md:rounded-none">
+      <div
+        data-bleed
+        className="relative isolate flex min-h-[78svh] flex-col justify-end overflow-hidden max-md:-mt-[calc(var(--nav-h)+env(safe-area-inset-top))]"
+      >
         <img
           src={imageUrl(data.banner)}
           alt=""
           referrerPolicy="no-referrer"
           className={cn(
-            "size-full object-cover",
+            "absolute inset-0 -z-20 size-full object-cover",
             // Une vraie bannière reste nette ; une affiche portrait est floutée pour servir de fond.
             data.banner !== data.image
-              ? "object-top opacity-80"
-              : "scale-110 opacity-70 blur-[3px]",
+              ? "object-top opacity-90"
+              : "scale-110 opacity-60 blur-[6px]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-bg from-[3%] via-bg/20 via-45% to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/55 to-transparent md:hidden" />
-      </div>
+        <div className="absolute inset-0 -z-10 poster-scrim" />
 
-      <div className="-mt-44 flex gap-8 px-[calc(var(--gutter)+24px)] max-md:flex-col max-md:px-[calc(var(--gutter)+8px)]">
-        <CoverImage
-          src={imageUrl(data.image)}
-          alt={data.title}
-          seed={slug}
-          className="relative aspect-[2/3] w-52 shrink-0 rounded-card shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8)] max-md:w-32"
-        />
-        <div className="relative min-w-0 self-end">
-          <h1 className="text-[40px] md:text-[56px]">{data.title}</h1>
-          <p
-            className={cn(
-              "mt-3 max-w-2xl text-[14px] leading-relaxed text-muted",
-              !expanded && "line-clamp-3",
-            )}
-          >
-            {data.description}
-          </p>
-          {data.description.length > 180 ? (
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              className="mt-1 min-h-11 text-[14px] font-medium text-accent"
+        <div className="grid items-end gap-8 px-[var(--gutter)] pt-28 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(300px,460px)] md:gap-16 md:pb-14">
+          <h1 className={cn("display-title text-white", posterTitleSize(data.title))}>
+            {data.title}
+          </h1>
+          <div className="min-w-0">
+            <p
+              className={cn(
+                "max-w-2xl text-[15px] leading-relaxed text-white/85",
+                !expanded && "line-clamp-4",
+              )}
             >
-              {expanded ? "Réduire" : "Lire la suite"}
-            </button>
-          ) : null}
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            {scanTarget?.chapter != null && season ? (
-              <Button asChild>
-                <Link to="/read" search={{ slug, base: season.base, chapter: scanTarget.chapter }}>
-                  <Play className="size-4 fill-current" />
-                  {scanTarget.text}
-                </Link>
-              </Button>
+              {data.description}
+            </p>
+            {data.description.length > 180 ? (
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                className="mt-1 min-h-11 text-[14px] font-medium text-accent"
+              >
+                {expanded ? "Réduire" : "Lire la suite"}
+              </button>
             ) : null}
-            {playTarget ? (
-              <Button asChild>
-                <Link to="/watch" search={{ id: playTarget.id, lang: playTarget.lang }}>
-                  <Play className="size-4 fill-current" />
-                  {playTarget.text}
-                </Link>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {scanTarget?.chapter != null && season ? (
+                <Button asChild>
+                  <Link
+                    to="/read"
+                    search={{ slug, base: season.base, chapter: scanTarget.chapter }}
+                  >
+                    <Play className="size-4 fill-current" />
+                    {scanTarget.text}
+                  </Link>
+                </Button>
+              ) : null}
+              {playTarget ? (
+                <Button asChild>
+                  <Link to="/watch" search={{ id: playTarget.id, lang: playTarget.lang }}>
+                    <Play className="size-4 fill-current" />
+                    {playTarget.text}
+                  </Link>
+                </Button>
+              ) : null}
+              <Button
+                variant={hydrated && favorite ? "accent" : "subtle"}
+                onClick={() =>
+                  toggleFavorite({
+                    slug,
+                    title: data.title,
+                    image: data.image,
+                    banner: data.banner,
+                  })
+                }
+              >
+                <Heart className={cn("size-4", hydrated && favorite && "fill-current")} />
+                {hydrated && favorite ? "Dans les favoris" : "Ajouter aux favoris"}
               </Button>
-            ) : null}
-            <Button
-              variant={hydrated && favorite ? "accent" : "subtle"}
-              onClick={() =>
-                toggleFavorite({
-                  slug,
-                  title: data.title,
-                  image: data.image,
-                  banner: data.banner,
-                })
-              }
-            >
-              <Heart className={cn("size-4", hydrated && favorite && "fill-current")} />
-              {hydrated && favorite ? "Dans les favoris" : "Ajouter aux favoris"}
-            </Button>
-            <LangToggle lang={lang} onChange={setLang} available={available} />
-          </div>
-          {hydrated && favorite ? (
-            <div className="mt-3">
-              <StatusPicker slug={slug} />
+              <LangToggle lang={lang} onChange={setLang} available={available} />
             </div>
-          ) : null}
+            {hydrated && favorite ? (
+              <div className="mt-3">
+                <StatusPicker slug={slug} />
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -260,20 +261,23 @@ function AnimePage() {
         ) : null}
 
         <ul
-          className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2", isScan && "hidden")}
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)] border-t border-border md:grid-cols-2 md:gap-x-12",
+            isScan && "hidden",
+          )}
         >
           {list.map((ep, i) => {
             const p = hydrated ? progress[ep.id] : undefined;
             const isSeen = hydrated && (parseEpisodeId(ep.id)?.index ?? 0) < seen;
             const isLast = hydrated && last?.episodeId === ep.id;
             return (
-              <li key={ep.id} className="card-soft flex items-center pr-2">
+              <li key={ep.id} className="flex items-center border-b border-border pr-2">
                 <Link
                   to="/watch"
                   search={{ id: ep.id, lang }}
-                  className="flex min-h-[72px] min-w-0 flex-1 items-center gap-4 rounded-card px-5 py-2 active:bg-fill"
+                  className="flex min-h-[84px] min-w-0 flex-1 items-center gap-5 py-2 transition-colors hover:bg-fill-soft active:bg-fill"
                 >
-                  <span className="w-8 text-right text-sm tabular-nums text-subtle">
+                  <span className="w-[3ch] text-right text-[2rem] leading-none font-semibold tabular-nums text-subtle [font-stretch:78%] [font-family:var(--font-display)]">
                     {ep.label}
                   </span>
                   <span className="min-w-0 flex-1">

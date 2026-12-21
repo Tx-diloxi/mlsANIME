@@ -59,8 +59,8 @@ function SearchPage() {
 
   return (
     <div className="px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
-      <h1 className="mb-5 text-[40px]">Explorer</h1>
-      <div className="relative max-w-3xl">
+      <h1 className="display-title mb-10">Explorer</h1>
+      <div className="relative">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-5 z-[1] size-[22px] -translate-y-1/2 text-muted" />
         <Input
           value={query}
@@ -70,7 +70,7 @@ function SearchPage() {
             void navigate({ search: { q: next }, replace: true });
           }}
           placeholder="Rechercher un anime…"
-          className="pl-14"
+          className="h-20 rounded-none border-0 border-b-2 border-fg/25 bg-transparent pl-14 text-[clamp(1.5rem,3vw,2.5rem)] shadow-none focus-visible:border-accent focus-visible:ring-0"
           ref={inputRef}
         />
       </div>
@@ -95,14 +95,14 @@ function SearchPage() {
         </div>
       ) : (
         <div className="mt-10">
-          <h2 className="mb-4 text-[24px]">Parcourir par ambiance</h2>
+          <h2 className="mb-4 section-title">Parcourir par ambiance</h2>
           <MoodTiles active={genre} onPick={setGenre} />
         </div>
       )}
 
       {!searching ? (
         <div className="mt-10">
-          <h2 className="mb-4 text-[24px]">Filtrer</h2>
+          <h2 className="mb-4 section-title">Filtrer</h2>
           <div className="flex flex-col gap-3">
             <FilterRow label="Tri">
               {SORTS.map((o) => (
@@ -135,7 +135,7 @@ function SearchPage() {
             ) : null}
           </div>
 
-          <h2 className="mt-10 mb-5 text-[24px]">
+          <h2 className="mt-14 mb-5 section-title">
             {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Catalogue"}
           </h2>
           {catalogue.isLoading ? <GridSkeleton /> : null}

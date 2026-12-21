@@ -45,7 +45,7 @@ function PlanningPage() {
 
   return (
     <div className="px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="mb-5 text-[40px]">Calendrier</h1>
+      <h1 className="display-title mb-8">Calendrier</h1>
 
       {planning.isLoading ? <Skeleton className="h-11 w-full max-w-xl rounded-full" /> : null}
       {planning.isError ? (
@@ -87,20 +87,23 @@ function PlanningPage() {
       ) : null}
 
       {day ? (
-        <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
+        <ul className="mt-8 border-t border-border">
           {items.map((item) => {
             const tracked = hydrated && followed.has(item.slug);
             return (
               <li
                 key={`${item.slug}-${item.time}-${item.lang}-${item.label}`}
-                className="card-soft"
+                className="border-b border-border"
               >
                 <Link
                   to="/anime/$slug"
                   params={{ slug: item.slug }}
                   search={{ season: "" }}
-                  className="flex min-h-[88px] items-center gap-4 rounded-card px-3 py-3"
+                  className="group flex min-h-[96px] items-center gap-5 py-4 transition-colors hover:bg-fill-soft md:gap-10 md:px-2"
                 >
+                  <span className="w-[4.5ch] shrink-0 text-[clamp(1.75rem,4vw,3.5rem)] leading-none font-semibold text-accent tabular-nums [font-stretch:78%] [font-family:var(--font-display)]">
+                    {item.time}
+                  </span>
                   <CoverImage
                     src={item.image}
                     alt=""
@@ -108,22 +111,19 @@ function PlanningPage() {
                     className="aspect-[2/3] w-[52px] shrink-0 rounded-sm"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-medium">{item.title}</span>
+                    <span className="block truncate text-[clamp(1.05rem,1.6vw,1.5rem)] font-medium">
+                      {item.title}
+                    </span>
                     <span className="block truncate text-[14px] text-muted">
                       {item.label} · {langLabel(item.lang)}
                     </span>
                   </span>
-                  <span className="flex flex-col items-end">
-                    <span className="rounded-full bg-scan px-2.5 py-1 text-[13px] font-medium text-scan-fg tabular-nums">
-                      {item.time}
+                  {tracked ? (
+                    <span className="flex items-center gap-1.5 text-[13px] font-medium text-accent max-md:hidden">
+                      <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+                      Dans ton suivi
                     </span>
-                    {tracked ? (
-                      <span className="mt-1 flex items-center justify-end gap-1.5 text-[12px] font-medium text-accent">
-                        <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                        Dans ton suivi
-                      </span>
-                    ) : null}
-                  </span>
+                  ) : null}
                 </Link>
               </li>
             );

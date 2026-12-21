@@ -10,6 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Wordmark } from "@/components/lampion";
+import { useScrolled } from "@/lib/use-scrolled";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { useTodayFollowed } from "@/lib/use-today";
 import { cn } from "@/lib/utils";
@@ -37,13 +39,13 @@ function Logo({ className }: { className?: string }) {
       aria-label="mlsANIME, accueil"
       className={cn("wordmark flex min-h-11 items-center rounded-full", className)}
     >
-      <span>mls</span>ANIME
+      <Wordmark className="h-6 w-auto" />
     </Link>
   );
 }
 
-/** Champ de recherche de la barre latérale : valider ouvre Explorer avec la requête. */
-function SidebarSearch() {
+/** Champ de recherche de la barre du haut : valider ouvre Explorer avec la requête. */
+function HeaderSearch() {
   const navigate = useNavigate();
   const [value, setValue] = useState("");
   const [shortcut, setShortcut] = useState("Ctrl K");
@@ -55,7 +57,7 @@ function SidebarSearch() {
     void navigate({ to: "/search", search: { q: value.trim() } });
   };
   return (
-    <form onSubmit={submit} role="search" className="relative mb-2">
+    <form onSubmit={submit} role="search" className="relative">
       <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted" />
       <input
         type="search"
@@ -72,20 +74,45 @@ function SidebarSearch() {
   );
 }
 
-/** Barre latérale flottante en verre : navigation, recherche, favoris. Devient la barre d'onglets sous 768 px. */
-export function Sidebar() {
+/** Bureau : wordmark et recherche en haut, navigation dans un dock centré en bas. Plus de colonne latérale. */
+export function DesktopChrome() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
   const todayCount = useTodayFollowed().length;
+  const scrolled = useScrolled(40);
+  const overMedia = !scrolled && (pathname === "/" || pathname.startsWith("/anime/"));
 
   return (
-    <aside
-      data-chrome
-      className="fixed top-4 bottom-4 left-4 z-40 hidden w-[calc(var(--sidebar-w)-16px)] flex-col gap-1.5 rounded-panel bg-sidebar px-3 pt-5 pb-3 text-fg shadow-[var(--shadow-border)] md:flex"
-    >
-      <Logo className="px-3 pb-2" />
-      <SidebarSearch />
-      <nav className="flex flex-col gap-1.5" aria-label="Navigation principale">
+    <>
+      <header
+        data-chrome
+        className={cn(
+          "fixed inset-x-0 top-0 z-40 hidden h-20 items-center justify-between gap-6 px-[var(--gutter)] transition-colors duration-[var(--motion-fast)] md:flex",
+          scrolled ? "bg-bg shadow-[var(--shadow-border)]" : "",
+          overMedia && "text-white [&_.wordmark]:text-white",
+        )}
+      >
+        <Logo />
+        <div className="flex items-center gap-3">
+          <div className="w-[min(340px,32vw)]">
+            <HeaderSearch />
+          </div>
+          <Link
+            to="/library"
+            aria-label={`Favoris, ${favoriteCount} animes`}
+            className="flex h-11 items-center gap-2 rounded-full bg-fill px-4 text-[15px] font-medium transition-colors hover:bg-fill-hover"
+          >
+            <Heart className="size-[18px] fill-accent text-accent" />
+            <span className="tabular-nums">{favoriteCount}</span>
+          </Link>
+        </div>
+      </header>
+
+      <nav
+        data-chrome
+        aria-label="Navigation principale"
+        className="fixed bottom-6 left-1/2 z-40 hidden -translate-x-1/2 items-center gap-1 rounded-full bg-elevated p-1.5 shadow-[var(--shadow-border),0_12px_32px_rgba(0,0,0,0.45)] md:flex"
+      >
         {NAV.map(({ to, label, icon: Icon }) => {
           const active = isActive(pathname, to);
           return (
@@ -94,14 +121,19 @@ export function Sidebar() {
               to={to}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-12 items-center gap-3 rounded-full px-3.5 text-[16px] font-medium transition-colors duration-[var(--motion-quick)] hover:bg-fill-soft active:bg-fill",
-                active ? "bg-fill text-accent" : "text-fg/85",
+                "relative flex h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium transition-colors duration-[var(--motion-quick)]",
+                active ? "bg-accent text-accent-fg" : "text-fg/80 hover:bg-fill-soft hover:text-fg",
               )}
             >
-              <Icon className="size-[22px]" strokeWidth={1.8} />
-              {label}
+              <Icon className="size-5" strokeWidth={1.9} />
+              <span className="max-lg:sr-only">{label}</span>
               {to === "/planning" && todayCount > 0 ? (
-                <span className="ml-auto rounded-full bg-accent px-2 text-[12px] font-medium text-accent-fg tabular-nums">
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-[12px] font-semibold tabular-nums",
+                    active ? "bg-accent-fg text-accent" : "bg-accent text-accent-fg",
+                  )}
+                >
                   {todayCount}
                 </span>
               ) : null}
@@ -109,36 +141,14 @@ export function Sidebar() {
           );
         })}
       </nav>
-
-      <div className="mt-auto space-y-2">
-        <Link
-          to="/library"
-          className="flex h-14 items-center gap-3 rounded-full bg-fill-soft px-2.5 transition-colors hover:bg-fill"
-        >
-          <span className="flex size-9 items-center justify-center rounded-full bg-accent text-accent-fg">
-            <Heart className="size-[18px] fill-current" />
-          </span>
-          <span className="text-[15px] font-medium">Favoris</span>
-          <span className="ml-auto pr-2 text-muted tabular-nums">{favoriteCount}</span>
-        </Link>
-        <p className="px-3 text-[12px] leading-snug text-subtle">
-          Aucun contenu vidéo hébergé : seulement des liens publiés par des sites tiers.
-        </p>
-      </div>
-    </aside>
+    </>
   );
 }
 
 /** En-tête compact pour petits écrans : le wordmark, la recherche et les favoris. */
 export function MobileHeader() {
   const favoriteCount = useLibraryStore((s) => Object.keys(s.favorites).length);
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const scrolled = useScrolled(24);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   // Sur une grande image (accueil, fiche), l'en-tête reste blanc tant qu'on n'a pas défilé.
   const overMedia = !scrolled && (pathname === "/" || pathname.startsWith("/anime/"));

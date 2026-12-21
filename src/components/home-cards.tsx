@@ -1,7 +1,9 @@
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { imageUrl } from "@/lib/image-url";
 import { useMemo } from "react";
+import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
+import { Lampion } from "@/components/lampion";
 import { ResumeLink } from "@/components/resume-link";
 import { Button } from "@/components/ui/button";
 import { useLibraryStore } from "@/lib/anime/library-store";
@@ -65,6 +67,47 @@ export function RecapCard() {
             : ""}
           .
         </p>
+      </div>
+    </section>
+  );
+}
+
+/** Accueil sans rien à reprendre : Lampion salue, debout sur son sol vermillon. */
+export function ResumeEmpty() {
+  return (
+    <section className="px-[var(--gutter)]" aria-label="Reprendre">
+      <div className="relative isolate overflow-hidden rounded-panel bg-elevated max-md:rounded-card">
+        <div
+          aria-hidden="true"
+          className="absolute top-1/2 right-[6%] -z-10 size-[min(70vw,520px)] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,180,59,0.45),rgba(255,180,59,0))]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 -z-10 h-[34%] bg-brand [clip-path:polygon(0_40%,100%_0,100%_100%,0_100%)]"
+        />
+        <div className="flex flex-col gap-6 px-6 pt-8 pb-28 md:flex-row md:items-center md:justify-between md:px-12 md:py-10 md:pb-16">
+          <div className="max-w-md">
+            <h2 className="section-title md:text-[clamp(2rem,3.4vw,3.5rem)]">
+              Rien à reprendre pour le moment
+            </h2>
+            <p className="mt-3 text-[17px] text-muted">
+              Ouvre un anime pour le suivre : ta progression et ce que tu reprends apparaissent ici.
+            </p>
+            <Link
+              to="/search"
+              search={{ q: "" }}
+              className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-fg transition-transform active:scale-[0.97]"
+            >
+              <Play className="size-4 fill-current" />
+              Parcourir le catalogue
+            </Link>
+          </div>
+          <Lampion
+            pose="wave"
+            label="Lampion, une lanterne de papier orange, salue de la main"
+            className="mx-auto h-[220px] w-auto overflow-visible md:mx-0 md:mr-[6%] md:h-[300px]"
+          />
+        </div>
       </div>
     </section>
   );

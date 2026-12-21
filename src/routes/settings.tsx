@@ -310,7 +310,7 @@ function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 px-[var(--gutter)] pt-8 pb-16 max-md:pt-4">
-      <h1 className="text-[40px]">Réglages</h1>
+      <h1 className="display-title">Réglages</h1>
 
       <Group title="Apparence">
         <Row label="Thème" hint="Auto suit le réglage de ton appareil.">

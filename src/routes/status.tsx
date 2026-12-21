@@ -17,7 +17,7 @@ function StatusPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-5 pt-6">
-      <h1 className="text-2xl font-medium">État du service</h1>
+      <h1 className="display-title">État du service</h1>
       <p className="text-muted mt-1 text-sm">
         Contrôles en direct de la source (anime-sama) et d&apos;AniList. Le site dépend d&apos;un
         scraping : s&apos;il casse, ça se voit ici.
