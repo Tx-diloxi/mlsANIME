@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { X } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { fetchHealth } from "@/lib/anime/functions";
@@ -5,6 +7,10 @@ import { HEALTH_TTL_MS } from "@/lib/anime/health";
 
 /** Bandeau discret quand la source est dégradée ou en panne ; rien du tout si tout va bien. */
 export function HealthBanner() {
+  // Fermé pour la session (onglet) : revient au prochain lancement ou si l'état change.
+  const [closed, setClosed] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : window.sessionStorage.getItem("health-closed"),
+  );
   const health = useQuery({
     queryKey: ["health", false],
     queryFn: () => fetchHealth({ data: { wait: false } }),
@@ -14,7 +20,7 @@ export function HealthBanner() {
     retry: false,
   });
   const status = health.data?.status;
-  if (!status || status === "ok") return null;
+  if (!status || status === "ok" || closed === status) return null;
   return (
     <div
       role="status"
@@ -26,6 +32,17 @@ export function HealthBanner() {
       <Link to="/status" className="underline">
         Détails
       </Link>
+      <button
+        type="button"
+        aria-label="Fermer"
+        onClick={() => {
+          window.sessionStorage.setItem("health-closed", status);
+          setClosed(status);
+        }}
+        className="ml-1 inline-flex size-6 items-center justify-center rounded-full hover:bg-fg/10"
+      >
+        <X className="size-4" />
+      </button>
     </div>
   );
 }

@@ -530,3 +530,53 @@ body {
   line-height: 0.95;
   text-wrap: balance;
 }
+
+/* Lampion vivant : respiration, clignement, salut de la main, saut, zzz. */
+.lp-breathe,
+.lp-arm,
+.lp-hop,
+.lp-z {
+  transform-box: fill-box;
+}
+.lp-breathe {
+  transform-origin: 50% 100%;
+  animation: lp-breathe 3.4s ease-in-out infinite;
+}
+.lp-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lp-blink 4.8s infinite;
+}
+.lp-arm {
+  transform-origin: 0% 100%;
+  animation: lp-wave 1.6s ease-in-out infinite;
+}
+.lp-hop {
+  transform-origin: 50% 100%;
+  animation: lp-hop 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+.lp-z {
+  animation: lp-z 3.2s ease-in-out infinite;
+}
+@keyframes lp-breathe {
+  50% { transform: scale(1.025, 0.975); }
+}
+@keyframes lp-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes lp-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-16deg); }
+}
+@keyframes lp-hop {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.95); }
+  40% { transform: translateY(-14px) scale(0.97, 1.04); }
+}
+@keyframes lp-z {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(-6px); opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-breathe, .lp-eyes, .lp-arm, .lp-hop, .lp-z { animation: none; }
+}

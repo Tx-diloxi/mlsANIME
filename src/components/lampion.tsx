@@ -31,8 +31,8 @@ const RIG = `
   <g id="lp-cheeks" fill="#e8452c" opacity=".5"><ellipse cx="62" cy="112" rx="9" ry="5.5"/><ellipse cx="138" cy="112" rx="9" ry="5.5"/></g>
   <g id="lp-face-open">
     <use href="#lp-cheeks"/>
-    <g fill="#2b1a17"><ellipse cx="80" cy="98" rx="7" ry="9"/><ellipse cx="120" cy="98" rx="7" ry="9"/></g>
-    <g fill="#fff"><circle cx="78" cy="94" r="2.6"/><circle cx="118" cy="94" r="2.6"/></g>
+    <g class="lp-eyes"><g fill="#2b1a17"><ellipse cx="80" cy="98" rx="7" ry="9"/><ellipse cx="120" cy="98" rx="7" ry="9"/></g>
+    <g fill="#fff"><circle cx="78" cy="94" r="2.6"/><circle cx="118" cy="94" r="2.6"/></g></g>
     <path d="M91 112Q100 122 110 112" fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"/>
   </g>
   <g id="lp-face-joy">
@@ -51,18 +51,18 @@ const RIG = `
     <ellipse cx="102" cy="176" rx="66" ry="9" fill="#000" opacity=".28"/>
     <use href="#lp-foot" transform="translate(76 172) rotate(-6)"/><use href="#lp-foot" transform="translate(130 173) rotate(8)"/>
     <g transform="rotate(-6 100 168)">
-      <g fill="none" stroke-linecap="round"><path d="M160 112Q192 100 184 62" stroke="#2b1a17" stroke-width="13"/><path d="M40 118Q20 130 38 146" stroke="#2b1a17" stroke-width="13"/></g>
-      <use href="#lp-body"/><use href="#lp-face-open"/>
+      <g fill="none" stroke-linecap="round"><path class="lp-arm" d="M160 112Q192 100 184 62" stroke="#2b1a17" stroke-width="13"/><path d="M40 118Q20 130 38 146" stroke="#2b1a17" stroke-width="13"/></g>
+      <g class="lp-breathe"><use href="#lp-body"/><use href="#lp-face-open"/></g>
       <g fill="none" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M166 48Q176 40 188 42"/><path d="M198 54Q205 64 202 76"/></g>
     </g>
   </g>
   <g id="pose-cheer">
     <ellipse cx="100" cy="178" rx="44" ry="6" fill="#000" opacity=".2"/>
-    <g transform="translate(0 -28) translate(100 164) scale(.95 1.07) translate(-100 -164)">
+    <g class="lp-hop"><g transform="translate(0 -28) translate(100 164) scale(.95 1.07) translate(-100 -164)">
       <use href="#lp-foot" transform="translate(72 170) rotate(24)"/><use href="#lp-foot" transform="translate(128 170) rotate(-24)"/>
       <g fill="none" stroke-linecap="round"><path d="M42 108Q14 90 24 54" stroke="#2b1a17" stroke-width="13"/><path d="M158 108Q186 90 176 54" stroke="#2b1a17" stroke-width="13"/></g>
       <use href="#lp-body"/><use href="#lp-face-joy"/>
-    </g>
+    </g></g>
     <g fill="#ffd27a"><circle cx="38" cy="6" r="4"/><rect x="160" y="-6" width="8" height="8" rx="2" transform="rotate(20 164 -2)"/></g>
     <circle cx="190" cy="14" r="3" fill="#fdf3df"/><circle cx="16" cy="36" r="2.5" fill="#e8452c"/>
   </g>
@@ -70,10 +70,10 @@ const RIG = `
     <ellipse cx="100" cy="174" rx="78" ry="10" fill="#000" opacity=".3"/>
     <g transform="translate(100 168) scale(1.1 .86) translate(-100 -168) rotate(4 100 168)">
       <g fill="none" stroke-linecap="round"><path d="M40 122Q24 140 38 158" stroke="#2b1a17" stroke-width="13"/><path d="M160 122Q176 140 162 158" stroke="#2b1a17" stroke-width="13"/></g>
-      <use href="#lp-body"/><rect x="30" y="30" width="140" height="140" fill="#0b1f33" opacity=".38" clip-path="url(#lp-clip)"/><use href="#lp-face-sleep"/>
+      <g class="lp-breathe"><use href="#lp-body"/><rect x="30" y="30" width="140" height="140" fill="#0b1f33" opacity=".38" clip-path="url(#lp-clip)"/><use href="#lp-face-sleep"/></g>
     </g>
     <use href="#lp-foot" transform="translate(70 170) scale(1.05)"/><use href="#lp-foot" transform="translate(132 171) scale(1.05)"/>
-    <g font-family="Anybody, system-ui, sans-serif" font-weight="700" fill="#fdf3df"><text x="150" y="50" font-size="22" opacity=".85">z</text><text x="168" y="30" font-size="16" opacity=".6">z</text><text x="180" y="14" font-size="11" opacity=".4">z</text></g>
+    <g class="lp-z" font-family="Anybody, system-ui, sans-serif" font-weight="700" fill="#fdf3df"><text x="150" y="50" font-size="22" opacity=".85">z</text><text x="168" y="30" font-size="16" opacity=".6">z</text><text x="180" y="14" font-size="11" opacity=".4">z</text></g>
   </g>
 `;
 
