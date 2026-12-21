@@ -559,24 +559,102 @@ body {
   animation: lp-z 3.2s ease-in-out infinite;
 }
 @keyframes lp-breathe {
-  50% { transform: scale(1.025, 0.975); }
+  50% {
+    transform: scale(1.025, 0.975);
+  }
 }
 @keyframes lp-blink {
-  0%, 92%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.08); }
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.08);
+  }
 }
 @keyframes lp-wave {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-16deg); }
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-16deg);
+  }
 }
 @keyframes lp-hop {
-  0%, 100% { transform: translateY(0) scale(1.04, 0.95); }
-  40% { transform: translateY(-14px) scale(0.97, 1.04); }
+  0%,
+  100% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  40% {
+    transform: translateY(-14px) scale(0.97, 1.04);
+  }
 }
 @keyframes lp-z {
-  0%, 100% { transform: translateY(0); opacity: 0.9; }
-  50% { transform: translateY(-6px); opacity: 0.4; }
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.4;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lp-breathe, .lp-eyes, .lp-arm, .lp-hop, .lp-z { animation: none; }
+  .lp-breathe,
+  .lp-eyes,
+  .lp-arm,
+  .lp-hop,
+  .lp-z {
+    animation: none;
+  }
+}
+
+/* Lampion : regard qui suit le curseur (--lx / --ly posés par le composant), pose triste. */
+.lp-look {
+  transform: translate(calc(var(--lx, 0) * 1px), calc(var(--ly, 0) * 1px));
+  transition: transform 0.12s ease-out;
+}
+.lp-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lp-sway 4.2s ease-in-out infinite;
+}
+.lp-tear {
+  transform-box: fill-box;
+  animation: lp-tear 2.6s ease-in infinite;
+}
+@keyframes lp-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg) scale(1, 0.98);
+  }
+}
+@keyframes lp-tear {
+  0%,
+  30% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-sway,
+  .lp-tear {
+    animation: none;
+  }
+  .lp-look {
+    transition: none;
+  }
 }

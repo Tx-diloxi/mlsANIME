@@ -1,7 +1,8 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
+import { LampionDefs } from "@/components/lampion";
+import { EmptyState } from "@/components/empty-state";
 
-const FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
+const FALLBACK_MESSAGE = "Une erreur est survenue. Recharge la page.";
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
@@ -17,13 +18,13 @@ export function AppErrorComponent({ error }: ErrorComponentProps) {
         "bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50"
       }
     >
-      <span className="text-red-500" aria-hidden="true">
-        <TriangleAlert className="size-10" strokeWidth={2} />
-      </span>
-      <h1 className="text-lg font-medium">Something went wrong</h1>
-      <p className="max-w-md text-sm break-words text-zinc-500 dark:text-zinc-400">
-        {errorMessage(error)}
-      </p>
+      <LampionDefs />
+      <EmptyState
+        label="Lampion, triste, quelque chose a cassé"
+        title="Quelque chose s’est mal passé"
+      >
+        <span className="break-words">{errorMessage(error)}</span>
+      </EmptyState>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { memo, type SVGProps } from "react";
+import { memo, useEffect, useRef, useState, type SVGProps } from "react";
 
 /**
  * Lampion, la lanterne de papier de mlsANIME : défini une seule fois dans le document (voir AppShell),
@@ -31,8 +31,8 @@ const RIG = `
   <g id="lp-cheeks" fill="#e8452c" opacity=".5"><ellipse cx="62" cy="112" rx="9" ry="5.5"/><ellipse cx="138" cy="112" rx="9" ry="5.5"/></g>
   <g id="lp-face-open">
     <use href="#lp-cheeks"/>
-    <g class="lp-eyes"><g fill="#2b1a17"><ellipse cx="80" cy="98" rx="7" ry="9"/><ellipse cx="120" cy="98" rx="7" ry="9"/></g>
-    <g fill="#fff"><circle cx="78" cy="94" r="2.6"/><circle cx="118" cy="94" r="2.6"/></g></g>
+    <g class="lp-look"><g class="lp-eyes"><g fill="#2b1a17"><ellipse cx="80" cy="98" rx="7" ry="9"/><ellipse cx="120" cy="98" rx="7" ry="9"/></g>
+    <g fill="#fff"><circle cx="78" cy="94" r="2.6"/><circle cx="118" cy="94" r="2.6"/></g></g></g>
     <path d="M91 112Q100 122 110 112" fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"/>
   </g>
   <g id="lp-face-joy">
@@ -44,6 +44,14 @@ const RIG = `
     <use href="#lp-cheeks"/>
     <g fill="none" stroke="#2b1a17" stroke-width="3.6" stroke-linecap="round"><path d="M70 100Q80 108 90 100"/><path d="M110 100Q120 108 130 100"/></g>
     <ellipse cx="100" cy="116" rx="3.6" ry="4.2" fill="#2b1a17"/>
+  </g>
+  <g id="lp-face-sad">
+    <g class="lp-look"><g class="lp-eyes">
+      <g fill="#2b1a17"><ellipse cx="80" cy="102" rx="7" ry="9"/><ellipse cx="120" cy="102" rx="7" ry="9"/></g>
+      <g fill="#fff"><circle cx="78" cy="98" r="2.8"/><circle cx="118" cy="98" r="2.8"/></g>
+    </g></g>
+    <g fill="none" stroke="#2b1a17" stroke-width="3.4" stroke-linecap="round"><path d="M70 91L88 85"/><path d="M130 91L112 85"/><path d="M91 120Q100 110 110 120"/></g>
+    <path class="lp-tear" d="M66 108Q61 117 66 120Q71 117 66 108Z" fill="#8fd0ff"/>
   </g>
   <g id="lp-foot"><ellipse rx="17" ry="9.5" fill="#2b1a17"/><ellipse cx="-3" cy="-3" rx="9" ry="3.5" fill="#5a3a30" opacity=".8"/></g>
 
@@ -65,6 +73,14 @@ const RIG = `
     </g></g>
     <g fill="#ffd27a"><circle cx="38" cy="6" r="4"/><rect x="160" y="-6" width="8" height="8" rx="2" transform="rotate(20 164 -2)"/></g>
     <circle cx="190" cy="14" r="3" fill="#fdf3df"/><circle cx="16" cy="36" r="2.5" fill="#e8452c"/>
+  </g>
+  <g id="pose-sad">
+    <ellipse cx="100" cy="176" rx="60" ry="8" fill="#000" opacity=".26"/>
+    <use href="#lp-foot" transform="translate(78 172)"/><use href="#lp-foot" transform="translate(124 172)"/>
+    <g class="lp-sway">
+      <g fill="none" stroke-linecap="round"><path d="M40 118Q26 140 40 162" stroke="#2b1a17" stroke-width="13"/><path d="M160 118Q174 140 160 162" stroke="#2b1a17" stroke-width="13"/></g>
+      <use href="#lp-body"/><use href="#lp-face-sad"/>
+    </g>
   </g>
   <g id="pose-rest">
     <ellipse cx="100" cy="174" rx="78" ry="10" fill="#000" opacity=".3"/>
@@ -90,24 +106,75 @@ export const LampionDefs = memo(function LampionDefs() {
   );
 });
 
-export type LampionPose = "wave" | "cheer" | "rest";
+export type LampionPose = "wave" | "cheer" | "rest" | "sad";
 
 const VIEWBOX: Record<LampionPose, string> = {
   wave: "-10 -30 230 230",
   cheer: "-10 -40 220 230",
   rest: "-10 20 230 170",
+  sad: "-10 10 220 180",
 };
 
-/** Lampion dans l'une de ses trois poses : salue (accueil), saute (bonne nouvelle), dort (rien à reprendre). */
+/** Poses où il a les yeux ouverts : ses yeux suivent le curseur, et un clic le rend content. */
+const ALIVE: LampionPose[] = ["wave", "sad"];
+const LOOK_RANGE = 4;
+
+/**
+ * Lampion dans l'une de ses poses : salue (accueil), saute (bonne nouvelle, chargement), dort (rien à
+ * reprendre), triste (erreur, rien trouvé). Salut et tristesse : les yeux suivent le curseur ; un clic
+ * le fait sauter de joie.
+ */
 export function Lampion({
   pose,
   label,
   className,
   ...rest
 }: { pose: LampionPose; label: string } & Omit<SVGProps<SVGSVGElement>, "viewBox">) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [joy, setJoy] = useState(false);
+  const alive = ALIVE.includes(pose);
+
+  useEffect(() => {
+    if (!alive || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const onMove = (event: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const svg = ref.current;
+        if (!svg) return;
+        const box = svg.getBoundingClientRect();
+        const dx = event.clientX - (box.left + box.width / 2);
+        const dy = event.clientY - (box.top + box.height / 2);
+        const dist = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, dist / 240);
+        svg.style.setProperty("--lx", String((dx / dist) * LOOK_RANGE * k));
+        svg.style.setProperty("--ly", String((dy / dist) * LOOK_RANGE * k));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [alive]);
+
+  useEffect(() => {
+    if (!joy) return;
+    const id = window.setTimeout(() => setJoy(false), 1200);
+    return () => window.clearTimeout(id);
+  }, [joy]);
+
   return (
-    <svg viewBox={VIEWBOX[pose]} role="img" aria-label={label} className={className} {...rest}>
-      <use href={`#pose-${pose}`} />
+    <svg
+      ref={ref}
+      viewBox={VIEWBOX[joy ? "cheer" : pose]}
+      role="img"
+      aria-label={label}
+      className={alive ? `${className ?? ""} cursor-pointer` : className}
+      onClick={alive ? () => setJoy(true) : undefined}
+      {...rest}
+    >
+      <use href={`#pose-${joy ? "cheer" : pose}`} />
     </svg>
   );
 }

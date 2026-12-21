@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, Heart, RotateCcw, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LampionLoading } from "@/components/empty-state";
 import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
 import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/library-store";
 import { parseEpisodeId } from "@/lib/anime/format";
@@ -64,6 +65,7 @@ function AnimePage() {
   if (anime.isLoading) {
     return (
       <div className="space-y-4 px-[var(--gutter)] py-8">
+        <LampionLoading text="Lampion ouvre la fiche…" />
         <Skeleton className="h-64 w-full rounded-card" />
         <Skeleton className="h-8 w-72" />
       </div>

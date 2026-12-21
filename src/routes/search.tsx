@@ -10,6 +10,7 @@ import { fetchCatalogue, fetchSearch } from "@/lib/anime/functions";
 import { Chip } from "@/components/ui/chip";
 import type { CatalogueSort, CatalogueType } from "@/lib/anime/types";
 import { MOODS, MoodTiles } from "@/components/mood-tiles";
+import { EmptyState, LampionLoading } from "@/components/empty-state";
 import { useDebounced } from "@/lib/use-debounced";
 
 export const Route = createFileRoute("/search")({
@@ -50,7 +51,14 @@ function SearchPage() {
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       fetchCatalogue({
-        data: { page: pageParam, genre, type: type || undefined, tri, anneeMin: years.min, anneeMax: years.max },
+        data: {
+          page: pageParam,
+          genre,
+          type: type || undefined,
+          tri,
+          anneeMin: years.min,
+          anneeMax: years.max,
+        },
       }),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: !searching,
@@ -78,9 +86,19 @@ function SearchPage() {
 
       {searching ? (
         <div className="mt-10">
-          {results.isFetching ? <GridSkeleton /> : null}
+          {results.isFetching ? (
+            <>
+              <LampionLoading />
+              <GridSkeleton />
+            </>
+          ) : null}
           {results.isError ? (
-            <p className="text-sm text-muted">La recherche a échoué. Réessaie dans un instant.</p>
+            <EmptyState
+              label="Lampion, triste, la recherche a échoué"
+              title="La recherche a échoué"
+            >
+              Réessaie dans un instant.
+            </EmptyState>
           ) : null}
           {results.data && !results.isFetching ? (
             results.data.length ? (
@@ -90,7 +108,9 @@ function SearchPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted">Aucun anime trouvé pour « {debounced.trim()} ».</p>
+              <EmptyState label="Lampion, triste, ne trouve rien" title="Rien trouvé">
+                Aucun anime pour « {debounced.trim()} ». Essaie une autre orthographe.
+              </EmptyState>
             )
           ) : null}
         </div>
@@ -147,12 +167,24 @@ function SearchPage() {
           <h2 className="mt-14 mb-5 section-title">
             {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Catalogue"}
           </h2>
-          {catalogue.isLoading ? <GridSkeleton /> : null}
+          {catalogue.isLoading ? (
+            <>
+              <LampionLoading text="Lampion feuillette le catalogue…" />
+              <GridSkeleton />
+            </>
+          ) : null}
           {catalogue.isError ? (
-            <p className="text-sm text-muted">Impossible de charger le catalogue</p>
+            <EmptyState
+              label="Lampion, triste, n'arrive pas à charger"
+              title="Catalogue injoignable"
+            >
+              Impossible de charger le catalogue pour le moment.
+            </EmptyState>
           ) : null}
           {catalogue.data && !catalogue.data.pages[0]?.items.length ? (
-            <p className="text-sm text-muted">Aucun anime pour ces filtres.</p>
+            <EmptyState label="Lampion, triste, ne trouve rien" title="Rien pour ces filtres">
+              Essaie d’en retirer un.
+            </EmptyState>
           ) : null}
           <div className={GRID}>
             {catalogue.data?.pages

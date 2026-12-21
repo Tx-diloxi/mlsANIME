@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
+import { Lampion } from "@/components/lampion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { fetchHealth } from "@/lib/anime/functions";
@@ -24,14 +25,23 @@ export function HealthBanner() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(var(--dock-h)+8px)] z-30 mx-auto flex w-auto max-w-md flex-wrap items-center justify-center gap-x-1.5 rounded-2xl bg-elevated px-4 py-2.5 text-center text-sm text-muted shadow-[var(--shadow-border)] md:bottom-6 md:max-w-xl"
+      className="fixed inset-x-4 bottom-[calc(var(--dock-h)+8px)] z-30 mx-auto flex w-auto max-w-md items-center justify-center gap-2 rounded-2xl bg-elevated px-4 py-2.5 text-center text-sm text-muted shadow-[var(--shadow-border)] md:bottom-6 md:max-w-xl"
     >
-      {status === "down"
-        ? "La source des vidéos est momentanément indisponible."
-        : "Certains lecteurs sont momentanément indisponibles."}
-      <Link to="/status" className="underline">
-        Détails
-      </Link>
+      {status === "down" ? (
+        <Lampion
+          pose="sad"
+          label="Lampion, triste"
+          className="h-9 w-auto shrink-0 overflow-visible"
+        />
+      ) : null}
+      <p className="min-w-0 flex-1">
+        {status === "down"
+          ? "La source des vidéos est momentanément indisponible."
+          : "Certains lecteurs sont momentanément indisponibles."}{" "}
+        <Link to="/status" className="underline">
+          Détails
+        </Link>
+      </p>
       <button
         type="button"
         aria-label="Fermer"
@@ -39,7 +49,7 @@ export function HealthBanner() {
           window.sessionStorage.setItem("health-closed", status);
           setClosed(status);
         }}
-        className="ml-1 inline-flex size-6 items-center justify-center rounded-full hover:bg-fg/10"
+        className="inline-flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-fg/10"
       >
         <X className="size-4" />
       </button>
