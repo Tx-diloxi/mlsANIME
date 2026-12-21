@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCatalogue, fetchSearch } from "@/lib/anime/functions";
 import { Chip } from "@/components/ui/chip";
-import type { CatalogueSort } from "@/lib/anime/types";
+import type { CatalogueSort, CatalogueType } from "@/lib/anime/types";
 import { MOODS, MoodTiles } from "@/components/mood-tiles";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -31,6 +31,7 @@ function SearchPage() {
     if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
   }, []);
   const [genre, setGenre] = useState("");
+  const [type, setType] = useState<CatalogueType | "">("");
   const [tri, setTri] = useState<CatalogueSort>("pertinence");
   const [yearKey, setYearKey] = useState("all");
   const years = YEARS.find((y) => y.key === yearKey) ?? YEARS[0];
@@ -45,17 +46,17 @@ function SearchPage() {
 
   // Catalogue, avec genre, tri et années choisis (sans filtre : le catalogue entier).
   const catalogue = useInfiniteQuery({
-    queryKey: ["catalogue", genre, tri, yearKey],
+    queryKey: ["catalogue", genre, type, tri, yearKey],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       fetchCatalogue({
-        data: { page: pageParam, genre, tri, anneeMin: years.min, anneeMax: years.max },
+        data: { page: pageParam, genre, type: type || undefined, tri, anneeMin: years.min, anneeMax: years.max },
       }),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: !searching,
     staleTime: 10 * 60_000,
   });
-  const filtered = Boolean(genre) || tri !== "pertinence" || yearKey !== "all";
+  const filtered = Boolean(genre) || Boolean(type) || tri !== "pertinence" || yearKey !== "all";
 
   return (
     <div className="px-[var(--gutter)] pt-6 pb-16 max-md:pt-2">
@@ -104,6 +105,13 @@ function SearchPage() {
         <div className="mt-10">
           <h2 className="mb-4 section-title">Filtrer</h2>
           <div className="flex flex-col gap-3">
+            <FilterRow label="Type">
+              {TYPES.map((o) => (
+                <Chip key={o.value} active={type === o.value} onClick={() => setType(o.value)}>
+                  {o.label}
+                </Chip>
+              ))}
+            </FilterRow>
             <FilterRow label="Tri">
               {SORTS.map((o) => (
                 <Chip key={o.value} active={tri === o.value} onClick={() => setTri(o.value)}>
@@ -125,6 +133,7 @@ function SearchPage() {
                   size="sm"
                   onClick={() => {
                     setGenre("");
+                    setType("");
                     setTri("pertinence");
                     setYearKey("all");
                   }}
@@ -177,6 +186,13 @@ function GridSkeleton() {
     </div>
   );
 }
+
+const TYPES: { value: CatalogueType | ""; label: string }[] = [
+  { value: "", label: "Tout" },
+  { value: "Anime", label: "Animes" },
+  { value: "Scans", label: "Scans" },
+  { value: "Film", label: "Films" },
+];
 
 const SORTS: { value: CatalogueSort; label: string }[] = [
   { value: "pertinence", label: "Pertinence" },

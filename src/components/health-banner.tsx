@@ -18,11 +18,11 @@ export function HealthBanner() {
   return (
     <div
       role="status"
-      className="bg-elevated text-muted px-4 py-2 text-center text-sm max-md:text-xs"
+      className="fixed inset-x-4 bottom-[calc(var(--dock-h)+8px)] z-30 mx-auto flex w-auto max-w-md flex-wrap items-center justify-center gap-x-1.5 rounded-2xl bg-elevated px-4 py-2.5 text-center text-sm text-muted shadow-[var(--shadow-border)] md:bottom-6 md:max-w-xl"
     >
       {status === "down"
         ? "La source des vidéos est momentanément indisponible."
-        : "Certains lecteurs sont momentanément indisponibles."}{" "}
+        : "Certains lecteurs sont momentanément indisponibles."}
       <Link to="/status" className="underline">
         Détails
       </Link>

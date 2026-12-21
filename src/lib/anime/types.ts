@@ -61,10 +61,13 @@ export interface StreamSource {
 /** Filtres du catalogue (tous facultatifs). */
 export interface CatalogueFilters {
   genre?: string;
+  type?: CatalogueType;
   tri?: CatalogueSort;
   anneeMin?: number;
   anneeMax?: number;
 }
+
+export type CatalogueType = "Anime" | "Scans" | "Film";
 
 export type CatalogueSort = "pertinence" | "recent" | "ancien" | "titre" | "note";
 

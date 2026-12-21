@@ -61,7 +61,7 @@ export const thumb = (slug: string) =>
 
 /* ───────────────────────────── cartes catalogue ───────────────────────────── */
 
-export function parseCards(html: string): AnimeCard[] {
+export function parseCards(html: string, keepAll = false): AnimeCard[] {
   const out: AnimeCard[] = [];
   const seen = new Set<string>();
   const cardRe = /<a[^>]*href="([^"*]*catalogue\/[^"*]+)"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -78,8 +78,8 @@ export function parseCards(html: string): AnimeCard[] {
           .split(",")
           .map((x) => x.trim().toLowerCase())
       : [];
-    if (types.length && !types.some((x) => x === "anime" || x === "film")) continue;
-    if (/\/scans?(?:\/|$)/i.test(href)) continue;
+    if (!keepAll && types.length && !types.some((x) => x === "anime" || x === "film")) continue;
+    if (!keepAll && /\/scans?(?:\/|$)/i.test(href)) continue;
 
     const slug = (href.split("?")[0].match(/\/catalogue\/([^/?#]+)/i) || [])[1];
     if (!slug || seen.has(slug)) continue;
@@ -110,7 +110,7 @@ export function parseCards(html: string): AnimeCard[] {
 
 /** Vrai si la page du catalogue annonce une page suivante. */
 export function hasNextPage(html: string, page: number): boolean {
-  return new RegExp(`[?&]page=${page + 1}(?:[&"'\\s]|$)`).test(html);
+  return new RegExp(`(?:[?&;]|&amp;)page(?:=|%3D)${page + 1}(?:[&"'\\s#]|&amp;|$)`).test(html);
 }
 
 /* ───────────────────────────── fiche + saisons ───────────────────────────── */

@@ -90,6 +90,8 @@ export async function getCataloguePage(
   const query = new URLSearchParams({ page: String(n) });
   const genre = filters.genre?.trim().slice(0, 40);
   if (genre) query.append("genre[]", genre);
+  const type = filters.type && ["Anime", "Scans", "Film"].includes(filters.type) ? filters.type : "";
+  if (type) query.append("type[]", type);
   if (filters.tri && SORTS.has(filters.tri) && filters.tri !== "pertinence") {
     query.set("tri", filters.tri);
   }
@@ -100,7 +102,7 @@ export async function getCataloguePage(
   const key = query.toString();
   return cached(`catalogue:${key}`, 5 * 60_000, async () => {
     const res = await getText(`${SITE}/catalogue/?${key}`);
-    return { items: parseCards(res.text).slice(0, 50), page: n, hasMore: hasNextPage(res.text, n) };
+    return { items: parseCards(res.text, type === "Scans" || type === "Film").slice(0, 50), page: n, hasMore: hasNextPage(res.text, n) };
   });
 }
 
@@ -114,6 +116,14 @@ export async function getHome(): Promise<HomeSection[]> {
       image: p.image,
       banner: p.banner,
     }));
+    // Les vignettes d'anime-sama sont portrait : on cherche une vraie bannière pour les premières.
+    await Promise.all(
+      cards.slice(0, 8).map(async (card) => {
+        if (POPULAR.some((p) => p.slug === card.slug)) return;
+        const info = await queryAniList(card.title);
+        if (info?.banner) card.banner = info.banner;
+      }),
+    );
     const sections: HomeSection[] = [];
     if (cards.length) {
       sections.push({

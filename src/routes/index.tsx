@@ -30,7 +30,13 @@ function Home() {
   const featured = useMemo(() => {
     const seen = new Set<string>();
     const out: AnimeCardData[] = [];
-    for (const section of home.data ?? []) {
+    const sections = home.data ?? [];
+    // On privilégie les nouveautés d'anime-sama ; les grands classiques ne servent qu'en dernier recours.
+    const ordered = [
+      ...sections.filter((s) => s.id !== "classics"),
+      ...sections.filter((s) => s.id === "classics"),
+    ];
+    for (const section of ordered) {
       for (const item of section.items) {
         if (seen.has(item.slug) || !item.banner || item.banner === item.image) continue;
         seen.add(item.slug);
