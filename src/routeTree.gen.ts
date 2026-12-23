@@ -21,6 +21,7 @@ import { Route as AnimeSlugRouteImport } from './routes/anime.$slug'
 import { Route as ApiHealthRouteImport } from './routes/api.health'
 import { Route as ApiImgRouteImport } from './routes/api.img'
 import { Route as ApiProxyRouteImport } from './routes/api.proxy'
+import { Route as ToonakiSlugRouteImport } from './routes/toonaki.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -82,6 +83,11 @@ const ApiProxyRoute = ApiProxyRouteImport.update({
   path: '/api/proxy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToonakiSlugRoute = ToonakiSlugRouteImport.update({
+  id: '/toonaki/$slug',
+  path: '/toonaki/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/toonaki/$slug': typeof ToonakiSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/toonaki/$slug': typeof ToonakiSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/img': typeof ApiImgRoute
   '/api/proxy': typeof ApiProxyRoute
+  '/toonaki/$slug': typeof ToonakiSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/toonaki/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/toonaki/$slug'
   id:
     | '__root__'
     | '/'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/img'
     | '/api/proxy'
+    | '/toonaki/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +196,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiImgRoute: typeof ApiImgRoute
   ApiProxyRoute: typeof ApiProxyRoute
+  ToonakiSlugRoute: typeof ToonakiSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiProxyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/toonaki/$slug': {
+      id: '/toonaki/$slug'
+      path: '/toonaki/$slug'
+      fullPath: '/toonaki/$slug'
+      preLoaderRoute: typeof ToonakiSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiImgRoute: ApiImgRoute,
   ApiProxyRoute: ApiProxyRoute,
+  ToonakiSlugRoute: ToonakiSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

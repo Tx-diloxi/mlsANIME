@@ -8,6 +8,7 @@ import {
   getPlanning,
   resolveStreams,
 } from "./anime-sama.server";
+import { getToonakiHome, getToonakiSeries } from "./toonaki.server";
 import { plural } from "@/lib/utils";
 import { HEALTH_TTL_MS, type HealthCheck, type HealthReport, type HealthStatus } from "./health";
 
@@ -125,6 +126,28 @@ const PROBES: Probe[] = [
       });
       expect(res.ok, `HTTP ${res.status}`);
       return "joignable";
+    },
+  },
+  {
+    id: "toonaki-home",
+    label: "Toonaki (nouveautés)",
+    core: false,
+    run: async () => {
+      const sections = await getToonakiHome();
+      const count = sections.reduce((n, s) => n + s.items.length, 0);
+      expect(count > 0, "aucune vignette Toonaki");
+      return plural(count, "vignette");
+    },
+  },
+  {
+    id: "toonaki-series",
+    label: "Toonaki (fiche)",
+    core: false,
+    run: async () => {
+      const series = await getToonakiSeries("solo-ex-rank-summoner-6934");
+      expect(series.title, "titre manquant");
+      expect(series.chapters.length > 0, "aucun chapitre");
+      return plural(series.chapters.length, "chapitre");
     },
   },
 ];

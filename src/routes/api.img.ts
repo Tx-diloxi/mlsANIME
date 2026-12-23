@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { isProxiedImageHost } from "@/lib/image-url";
-import { SITE } from "@/lib/anime/site";
+import { imageReferer, isProxiedImageHost } from "@/lib/image-url";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
@@ -21,7 +20,7 @@ export const Route = createFileRoute("/api/img")({
         let upstream: Response;
         try {
           upstream = await fetch(target, {
-            headers: { Referer: `${SITE}/`, Accept: "image/*" },
+            headers: { Referer: imageReferer(target.toString()), Accept: "image/*" },
             redirect: "error",
             signal: AbortSignal.timeout(15000),
           });

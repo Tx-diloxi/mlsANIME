@@ -431,7 +431,10 @@ function SettingsPage() {
 
       <Group title="À propos">
         <Row label="mlsANIME" hint="Les données restent sur cet appareil." />
-        <Row label="État du service" hint="Vérifie que la source des vidéos répond.">
+        <Row
+          label="État du service"
+          hint="Vérifie que les sources (anime-sama et Toonaki) répondent."
+        >
           <Link to="/status" className="chip">
             Voir
           </Link>

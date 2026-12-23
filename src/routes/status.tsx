@@ -19,8 +19,8 @@ function StatusPage() {
     <div className="mx-auto w-full max-w-2xl px-5 pt-6">
       <h1 className="display-title">État du service</h1>
       <p className="text-muted mt-1 text-sm">
-        Contrôles en direct de la source (anime-sama) et d&apos;AniList. Le site dépend d&apos;un
-        scraping : s&apos;il casse, ça se voit ici.
+        Contrôles en direct des sources (anime-sama et Toonaki) et d&apos;AniList. Le site dépend de
+        scraping : si une source casse, ça se voit ici.
       </p>
 
       {health.isPending ? (

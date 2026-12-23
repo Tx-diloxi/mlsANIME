@@ -54,6 +54,34 @@ export const fetchPlanning = createServerFn({ method: "GET" }).handler(async () 
   return getPlanning();
 });
 
+/** Deuxième source : catalogue, recherche et fiches Toonaki. */
+export const fetchToonakiHome = createServerFn({ method: "GET" }).handler(async () => {
+  const { getToonakiHome } = await import("./toonaki.server");
+  return getToonakiHome();
+});
+
+export const fetchToonakiCatalogue = createServerFn({ method: "GET" })
+  .validator((data: { page: number } & CatalogueFilters) => data)
+  .handler(async ({ data }) => {
+    const { getToonakiCatalogue } = await import("./toonaki.server");
+    const { page, ...filters } = data;
+    return getToonakiCatalogue(page, filters);
+  });
+
+export const fetchToonakiSearch = createServerFn({ method: "GET" })
+  .validator((data: { query: string }) => data)
+  .handler(async ({ data }) => {
+    const { searchToonaki } = await import("./toonaki.server");
+    return searchToonaki(data.query);
+  });
+
+export const fetchToonakiSeries = createServerFn({ method: "GET" })
+  .validator((data: { slug: string }) => data)
+  .handler(async ({ data }) => {
+    const { getToonakiSeries } = await import("./toonaki.server");
+    return getToonakiSeries(data.slug);
+  });
+
 /** Rapport de santé. `wait: false` : dernier rapport connu, sans attendre (bandeau). */
 export const fetchHealth = createServerFn({ method: "GET" })
   .validator((data: { wait: boolean }) => data)

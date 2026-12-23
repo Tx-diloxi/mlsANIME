@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Palette as PaletteIcon, Search, Settings } from "lucide-react";
-import { fetchSearch } from "@/lib/anime/functions";
+import { fetchSearch, fetchToonakiSearch } from "@/lib/anime/functions";
+import { toonakiRawSlug } from "@/lib/anime/sources";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems, resumeTarget } from "@/lib/anime/resume";
 import { useSettingsStore } from "@/lib/settings-store";
@@ -52,6 +53,11 @@ function PaletteDialog({ close }: { close: () => void }) {
     queryFn: () => fetchSearch({ data: { query } }),
     enabled: query.length > 1,
   });
+  const toonaki = useQuery({
+    queryKey: ["toonaki-search", query],
+    queryFn: () => fetchToonakiSearch({ data: { query } }),
+    enabled: query.length > 1,
+  });
 
   const go = (fn: () => void) => () => {
     close();
@@ -59,9 +65,10 @@ function PaletteDialog({ close }: { close: () => void }) {
   };
 
   const resumable = resumeItems(progress, reading);
+  const matches = [...(results.data ?? []), ...(toonaki.data ?? [])].slice(0, 6);
   const entries: Entry[] =
     query.length > 1
-      ? (results.data ?? []).slice(0, 6).map((a) => {
+      ? matches.map((a) => {
           const last = resumable.find((r) => r.slug === a.slug);
           return {
             key: a.slug,
@@ -70,11 +77,16 @@ function PaletteDialog({ close }: { close: () => void }) {
             run: go(() =>
               last
                 ? void navigate(resumeTarget(last))
-                : void navigate({
-                    to: "/anime/$slug",
-                    params: { slug: a.slug },
-                    search: { season: "" },
-                  }),
+                : a.source === "toonaki"
+                  ? void navigate({
+                      to: "/toonaki/$slug",
+                      params: { slug: toonakiRawSlug(a.slug) },
+                    })
+                  : void navigate({
+                      to: "/anime/$slug",
+                      params: { slug: a.slug },
+                      search: { season: "" },
+                    }),
             ),
           };
         })
@@ -148,10 +160,14 @@ function PaletteDialog({ close }: { close: () => void }) {
           className="h-16 w-full border-b border-border bg-transparent px-6 text-[17px] outline-none placeholder:text-muted"
         />
         <ul className="max-h-[50vh] overflow-y-auto p-2">
-          {query.length > 1 && results.isFetching ? (
+          {query.length > 1 && (results.isFetching || toonaki.isFetching) ? (
             <li className="px-3 py-3 text-[14px] text-muted">Recherche…</li>
           ) : null}
-          {query.length > 1 && results.data && !results.data.length ? (
+          {query.length > 1 &&
+          !results.isFetching &&
+          !toonaki.isFetching &&
+          !results.data?.length &&
+          !toonaki.data?.length ? (
             <li className="px-3 py-3 text-[14px] text-muted">Aucun résultat</li>
           ) : null}
           {entries.map((entry, i) => {
