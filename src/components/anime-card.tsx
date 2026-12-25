@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { CoverImage } from "@/components/cover-image";
 import { ResumeLink } from "@/components/resume-link";
-import { toonakiRawSlug } from "@/lib/anime/sources";
 import type { ResumeItem } from "@/lib/anime/resume";
 import type { AnimeCard as AnimeCardData } from "@/lib/anime/types";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -38,7 +37,7 @@ export function AnimeCard({
         : "w-[clamp(140px,11vw,240px)] shrink-0",
   );
   const ratio = progress ?? resume?.ratio;
-  const text = caption ?? anime.caption ?? resume?.caption;
+  const text = caption ?? resume?.caption;
   const hasBanner = Boolean(anime.banner) && anime.banner !== anime.image;
   const body = (
     <>
@@ -90,21 +89,11 @@ export function AnimeCard({
     </>
   );
 
-  if (resume) {
-    return (
-      <ResumeLink item={resume} className={size}>
-        {body}
-      </ResumeLink>
-    );
-  }
-  if (anime.source === "toonaki") {
-    return (
-      <Link to="/toonaki/$slug" params={{ slug: toonakiRawSlug(anime.slug) }} className={size}>
-        {body}
-      </Link>
-    );
-  }
-  return (
+  return resume ? (
+    <ResumeLink item={resume} className={size}>
+      {body}
+    </ResumeLink>
+  ) : (
     <Link to="/anime/$slug" params={{ slug: anime.slug }} search={{ season: "" }} className={size}>
       {body}
     </Link>

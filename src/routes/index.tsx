@@ -7,7 +7,7 @@ import { EditorialRow, SectionRow } from "@/components/section-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { RecapCard, ResumeCard, ResumeEmpty } from "@/components/home-cards";
-import { fetchHome, fetchToonakiHome } from "@/lib/anime/functions";
+import { fetchHome } from "@/lib/anime/functions";
 import { useLibraryStore } from "@/lib/anime/library-store";
 import { resumeItems } from "@/lib/anime/resume";
 import { useTodayFollowed } from "@/lib/use-today";
@@ -20,7 +20,6 @@ const HERO_COUNT = 6;
 
 function Home() {
   const home = useQuery({ queryKey: ["home"], queryFn: () => fetchHome() });
-  const toonaki = useQuery({ queryKey: ["toonaki-home"], queryFn: () => fetchToonakiHome() });
   const progress = useLibraryStore((s) => s.progress);
   const reading = useLibraryStore((s) => s.reading);
   const today = useTodayFollowed();
@@ -108,7 +107,7 @@ function Home() {
         </div>
       ) : null}
 
-      {[...(home.data ?? []), ...(toonaki.data ?? [])].map((section) => (
+      {home.data?.map((section) => (
         <SectionRow key={section.id} section={section} />
       ))}
 

@@ -1,14 +1,8 @@
-import type { SourceId } from "./sources";
-
 export interface AnimeCard {
   slug: string;
   title: string;
   image: string;
   banner: string;
-  /** Source d'origine ; absente = anime-sama (rétrocompatibilité des favoris). */
-  source?: SourceId;
-  /** Sous-titre court sous le titre (ex. « Chapitre 48 »). */
-  caption?: string;
 }
 
 export interface Season {
@@ -100,22 +94,4 @@ export interface PlanningDay {
   date: string;
   today: boolean;
   items: PlanningItem[];
-}
-
-export interface ToonakiChapter {
-  number: number;
-  /** Adresse du chapitre sur toonaki.com (lecture sur le site d'origine). */
-  url: string;
-  /** Ex. « il y a 3 j », quand la page des nouveautés le donne. */
-  age?: string;
-}
-
-export interface ToonakiSeries extends AnimeCard {
-  source: "toonaki";
-  description: string;
-  author: string;
-  genres: string[];
-  /** Nombre de chapitres annoncé par la fiche (peut être supérieur à `chapters.length`). */
-  totalChapters?: number;
-  chapters: ToonakiChapter[];
 }

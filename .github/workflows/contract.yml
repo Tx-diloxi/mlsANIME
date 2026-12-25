@@ -1,6 +1,6 @@
-name: Contrat des sources
+name: Contrat de la source
 
-# Vérifie chaque jour qu'anime-sama et Toonaki répondent toujours comme les scrapers l'attendent.
+# Vérifie chaque jour que la source (anime-sama) répond toujours comme le scraper l'attend.
 # En cas d'échec, GitHub notifie l'auteur du workflow et une issue est ouverte.
 on:
   schedule:
@@ -27,7 +27,7 @@ jobs:
         if: failure() && github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
-          TITLE: "Une source a changé : le contrat échoue"
+          TITLE: "La source a changé : le contrat échoue"
         run: |
           # Une seule issue ouverte à la fois : les échecs suivants n'en créent pas d'autre.
           if [ -z "$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number')" ]; then
