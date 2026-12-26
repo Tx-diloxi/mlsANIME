@@ -208,9 +208,21 @@ function HeroBody({ item }: { item: AnimeCard }) {
   return (
     <div className="grid items-end gap-6 px-[var(--gutter)] pt-28 pb-[calc(var(--dock-h)+56px)] md:grid-cols-[minmax(0,1fr)_minmax(300px,400px)] md:gap-16 md:pb-32">
       <div className="min-w-0">
-        <h1 className={cn("leading-[0.88] text-balance text-white", posterTitleSize(item.title))}>
-          {item.title}
-        </h1>
+        {item.logo ? (
+          <>
+            <h1 className="sr-only">{item.title}</h1>
+            <img
+              src={item.logo}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="max-h-[clamp(60px,9vw,132px)] max-w-full object-contain object-left drop-shadow-[0_6px_28px_rgba(0,0,0,0.75)]"
+            />
+          </>
+        ) : (
+          <h1 className={cn("leading-[0.88] text-balance text-white", posterTitleSize(item.title))}>
+            {item.title}
+          </h1>
+        )}
       </div>
       <div className="flex flex-col items-start gap-4 md:pb-3">
         {meta ? <p className="text-[15px] font-medium text-white/80">{meta}</p> : null}

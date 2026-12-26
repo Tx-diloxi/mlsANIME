@@ -20,6 +20,7 @@ Les planches et couvertures passent par `/api/img`, qui ajoute le `Referer` exig
 - Lecteur de scans : défilement ou page par page, sens de lecture droite → gauche, double page sur grand écran
 - Suivi : statuts (À voir, En cours, Terminé, Abandonné), calendrier « Mes séries », notifications de sorties (app ouverte)
 - Fiche d'un anime : synopsis, saisons, épisodes
+- **Titres à l'affiche** : la une et la fiche affichent le logo officiel du titre (lettres de l'affiche, resolu via TMDB et mis en cache 24 h) quand il existe, avec repli sur le titre en texte
 - Lecture en VOSTFR ou VF
 - Sélecteur de lecteurs : tous les lecteurs d'un épisode sont proposés, et le site bascule sur le suivant si un lecteur échoue
 - Bibliothèque : favoris et reprise de lecture (toutes les sources), stockés dans le navigateur

@@ -10,6 +10,8 @@ export interface AnimeCard {
   source?: SourceId;
   /** Sous-titre court sous le titre (ex. « Chapitre 1180 »). */
   caption?: string;
+  /** Logo officiel du titre (lettres de l'affiche), quand il est disponible. */
+  logo?: string;
 }
 
 export interface Season {

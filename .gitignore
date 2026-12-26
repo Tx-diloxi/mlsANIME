@@ -6,6 +6,7 @@ node_modules/
 .nitro/
 dist/
 .tanstack/
+.cache/
 .claude/commands.log
 qa/screens/
 .taste-skill/

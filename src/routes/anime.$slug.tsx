@@ -138,9 +138,21 @@ function AnimePage() {
         <div className="absolute inset-0 -z-10 poster-scrim" />
 
         <div className="grid items-end gap-8 px-[var(--gutter)] pt-28 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(300px,460px)] md:gap-16 md:pb-14">
-          <h1 className={cn("display-title text-white", posterTitleSize(data.title))}>
-            {data.title}
-          </h1>
+          {data.logo ? (
+            <>
+              <h1 className="sr-only">{data.title}</h1>
+              <img
+                src={data.logo}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="max-h-[clamp(72px,10vw,160px)] max-w-full object-contain object-left drop-shadow-[0_8px_32px_rgba(0,0,0,0.8)]"
+              />
+            </>
+          ) : (
+            <h1 className={cn("display-title text-white", posterTitleSize(data.title))}>
+              {data.title}
+            </h1>
+          )}
           <div className="min-w-0">
             <p
               className={cn(

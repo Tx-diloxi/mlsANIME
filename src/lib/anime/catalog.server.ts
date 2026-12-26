@@ -60,7 +60,29 @@ export async function getAllHome(): Promise<HomeSection[]> {
       }
     }),
   );
-  return [...(await getHome()), ...extras.flat()];
+  const sections = [...(await getHome()), ...extras.flat()];
+  // Logos de l'affiche pour les 6 cartes de la une (cache 24 h, repli sur le texte).
+  const featured: AnimeCard[] = [];
+  const seen = new Set<string>();
+  for (const section of sections) {
+    for (const item of section.items) {
+      if (!item.banner || item.banner === item.image || seen.has(item.title)) continue;
+      seen.add(item.title);
+      featured.push(item);
+      if (featured.length >= 6) break;
+    }
+    if (featured.length >= 6) break;
+  }
+  const { getAnimeTitleLogo } = await import("./title-logo.server");
+  const logos = new Map(
+    await Promise.all(
+      featured.map(async (item) => [item.title, await getAnimeTitleLogo(item.title)] as const),
+    ),
+  );
+  return sections.map((s) => ({
+    ...s,
+    items: s.items.map((item) => ({ ...item, logo: logos.get(item.title) ?? undefined })),
+  }));
 }
 
 export async function getCatalogue(
@@ -97,11 +119,12 @@ export async function searchAll(query: string, source?: SourceId): Promise<Anime
 export async function getDetails(slug: string): Promise<AnimeDetails> {
   const source = sourceFromSlug(slug);
   const raw = rawSlug(slug);
-  if (source === "anime-sama") {
-    return { ...(await getAnimeDetails(raw)), source: "anime-sama" };
-  }
-  const list = await adapters();
-  return list[source].getSeries(raw);
+  const details: AnimeDetails =
+    source === "anime-sama"
+      ? { ...(await getAnimeDetails(raw)), source: "anime-sama" }
+      : await (await adapters())[source].getSeries(raw);
+  const { getAnimeTitleLogo } = await import("./title-logo.server");
+  return { ...details, logo: (await getAnimeTitleLogo(details.title)) ?? undefined };
 }
 
 export async function getSeasonEpisodes(slug: string, base: string): Promise<Episode[]> {
