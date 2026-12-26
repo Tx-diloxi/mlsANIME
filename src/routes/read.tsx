@@ -13,7 +13,8 @@ import {
 import { SITE } from "@/lib/anime/site";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchAnime, fetchScans } from "@/lib/anime/functions";
+import { fetchAnime, fetchScanPages, fetchScans } from "@/lib/anime/functions";
+import { sourceFromSlug } from "@/lib/anime/sources";
 import { readingKey, useLibraryStore } from "@/lib/anime/library-store";
 import { useSettingsStore } from "@/lib/settings-store";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -153,10 +154,18 @@ function ReadPage() {
     }
   }, [slug, base, chapter, animeTitle, animeImage, markRead]);
 
+  const source = sourceFromSlug(slug);
   const book = useQuery({
     queryKey: ["scans", slug, base],
     queryFn: () => fetchScans({ data: { slug, base } }),
     enabled: Boolean(slug),
+  });
+  // Les sources récentes publient une liste explicite d'images par chapitre.
+  const explicitPages = useQuery({
+    queryKey: ["scan-pages", slug, base, chapter],
+    queryFn: () => fetchScanPages({ data: { slug, base, chapter } }),
+    enabled: Boolean(slug) && source !== "anime-sama",
+    staleTime: 10 * 60_000,
   });
 
   const chapters = book.data?.chapters ?? [];
@@ -170,14 +179,14 @@ function ReadPage() {
   }, [chapter]);
 
   const go = (n: number) => void navigate({ search: { slug, base, chapter: n } });
-  const pages = current?.pages ?? 0;
+  const pages = source === "anime-sama" ? (current?.pages ?? 0) : (explicitPages.data?.length ?? 0);
   const shown = spread ? spreadGroup(page, pages) : [page];
 
   // Les premières planches du chapitre suivant se chargent d'avance : le passage est immédiat.
   const nextNumber = next?.number;
   const bookName = book.data?.name;
   useEffect(() => {
-    if (nextNumber == null || !bookName) return;
+    if (source !== "anime-sama" || nextNumber == null || !bookName) return;
     const timer = window.setTimeout(() => {
       for (let p = 1; p <= 3; p++) {
         const img = new Image();
@@ -186,7 +195,7 @@ function ReadPage() {
       }
     }, 2000);
     return () => window.clearTimeout(timer);
-  }, [nextNumber, bookName]);
+  }, [source, nextNumber, bookName]);
 
   const step = (direction: 1 | -1) => {
     if (paged) {
@@ -280,16 +289,24 @@ function ReadPage() {
           spread && rtl && "flex-row-reverse",
         )}
       >
-        {book.isLoading ? <Skeleton className="aspect-[2/3] w-full rounded-none" /> : null}
-        {book.isError ? <p className="p-8 text-sm text-muted">Scans indisponibles</p> : null}
+        {book.isLoading || (source !== "anime-sama" && explicitPages.isLoading) ? (
+          <Skeleton className="aspect-[2/3] w-full rounded-none" />
+        ) : null}
+        {book.isError || explicitPages.isError ? (
+          <p className="p-8 text-sm text-muted">Scans indisponibles</p>
+        ) : null}
         {book.data && !current ? (
           <p className="p-8 text-sm text-muted">Chapitre introuvable</p>
         ) : null}
         {current
-          ? Array.from({ length: current.pages }, (_, i) => (
+          ? Array.from({ length: pages }, (_, i) => (
               <ScanImage
                 key={`${chapter}-${i + 1}`}
-                src={`${SCAN_ORIGIN}/${encodeURIComponent(book.data!.folder)}/${chapter}/${i + 1}.jpg`}
+                src={
+                  source === "anime-sama"
+                    ? `${SCAN_ORIGIN}/${encodeURIComponent(book.data!.folder)}/${chapter}/${i + 1}.jpg`
+                    : (explicitPages.data?.[i] ?? "")
+                }
                 page={i + 1}
                 chapter={chapter}
                 eager={paged || i < Math.max(2, resumePage)}

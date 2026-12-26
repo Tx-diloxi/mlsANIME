@@ -1,5 +1,6 @@
 import { POPULAR } from "./popular";
 import { parseEpisodeId } from "./format";
+import { cached, clearSourceCache, getSourceText, USER_AGENT } from "./http";
 import { SITE } from "./site";
 import {
   absolute,
@@ -38,43 +39,11 @@ import type {
 
 // Port serveur du module Anime-Sama v1.1.2 : scraping d'anime-sama, pas d'API officielle.
 export const ANILIST_URL = "https://graphql.anilist.co";
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36";
+export { clearSourceCache };
+const getText = (url: string, referer = `${SITE}/`, timeoutMs = 10000) =>
+  getSourceText(url, referer, timeoutMs);
 const PANEL_LANGS = ["vostfr", "vf", "vf1", "vf2"] as const;
 const DUB_LANGS = ["vf", "vf1", "vf2"];
-
-/* ───────────────────────────── cache + HTTP ───────────────────────────── */
-
-/** Vide le cache : les contrôles de santé doivent lire la source, pas la mémoire. */
-export function clearSourceCache() {
-  cache.clear();
-}
-
-const cache = new Map<string, { at: number; value: unknown }>();
-async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
-  const value = await load();
-  cache.set(key, { at: Date.now(), value });
-  return value;
-}
-
-async function getText(url: string, referer = SITE + "/", timeoutMs = 10000) {
-  try {
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": USER_AGENT,
-        Accept: "text/html,application/xhtml+xml,application/json,*/*",
-        "Accept-Language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
-        Referer: referer,
-      },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-    return { status: res.status, text: res.status < 400 ? await res.text() : "" };
-  } catch {
-    return { status: 0, text: "" };
-  }
-}
 
 /** Hôtes parqués 15 min après un 403/429 (comme le module d'origine). */
 const parked = new Map<string, number>();
@@ -472,7 +441,7 @@ async function resolveCandidate(c: {
 /** Tous les lecteurs d'un épisode : flux directs vérifiés d'abord, puis lecteurs intégrés (iframe). */
 export async function resolveStreams(id: string, lang: Lang): Promise<StreamSource[]> {
   const parsed = parseEpisodeId(id);
-  if (!parsed || parsed.index < 1) return [];
+  if (!parsed || parsed.source !== "anime-sama" || parsed.index < 1) return [];
   const { slug, base, lang: sourceLang, index } = parsed;
 
   const sourceArrays = await arraysFor(slug, `${base}/${sourceLang}`);

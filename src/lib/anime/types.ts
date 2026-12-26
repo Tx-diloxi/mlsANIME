@@ -1,8 +1,15 @@
+import type { SourceId } from "./sources";
+export type { SourceId } from "./sources";
+
 export interface AnimeCard {
   slug: string;
   title: string;
   image: string;
   banner: string;
+  /** Source d'origine ; absente = anime-sama (rétrocompatibilité des favoris). */
+  source?: SourceId;
+  /** Sous-titre court sous le titre (ex. « Chapitre 1180 »). */
+  caption?: string;
 }
 
 export interface Season {
@@ -17,6 +24,8 @@ export interface Season {
 export interface ScanChapter {
   number: number;
   pages: number;
+  /** Pour les sources à liste de planches explicite, adresses absolues des planches. */
+  urls?: string[];
 }
 
 export interface ScanBook {
@@ -65,6 +74,8 @@ export interface CatalogueFilters {
   tri?: CatalogueSort;
   anneeMin?: number;
   anneeMax?: number;
+  /** Filtre par source ; absent = anime-sama pour le catalogue, toutes pour la recherche. */
+  source?: SourceId;
 }
 
 export type CatalogueType = "Anime" | "Scans" | "Film";

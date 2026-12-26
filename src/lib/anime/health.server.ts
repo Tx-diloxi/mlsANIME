@@ -8,6 +8,8 @@ import {
   getPlanning,
   resolveStreams,
 } from "./anime-sama.server";
+import { probeExtraSource } from "./catalog.server";
+import { SOURCES } from "./sources";
 import { plural } from "@/lib/utils";
 import { HEALTH_TTL_MS, type HealthCheck, type HealthReport, type HealthStatus } from "./health";
 
@@ -127,6 +129,12 @@ const PROBES: Probe[] = [
       return "joignable";
     },
   },
+  ...(["sushiscan", "manga-scantrad", "poseidon", "animoflix"] as const).map((id) => ({
+    id: `source-${id}`,
+    label: SOURCES[id].name,
+    core: false,
+    run: () => probeExtraSource(id),
+  })),
 ];
 
 export function overall(checks: HealthCheck[]): HealthStatus {

@@ -1,3 +1,5 @@
+import { EPISODE_SOURCE_PREFIX, type SourceId } from "./sources";
+
 export function formatTime(seconds?: number): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return "—";
   const total = Math.floor(seconds);
@@ -16,13 +18,30 @@ export function hashHue(input: string): number {
 }
 
 export interface ParsedEpisodeId {
+  /** Identifiant de la source, déduit du préfixe. */
+  source: SourceId;
+  /** Clé de série utilisée par le stockage local (préfixée pour les sources récentes). */
   slug: string;
+  /** Slug brut côté site source (sans préfixe). */
+  raw: string;
   base: string;
   lang: string;
   index: number;
 }
 
 export function parseEpisodeId(id: string): ParsedEpisodeId | null {
-  const m = /^as:([a-z0-9-]+):([a-z0-9_-]+(?:\/[a-z0-9_-]+)*)\/(vostfr|vf[12]?):(\d+)$/i.exec(id);
-  return m ? { slug: m[1], base: m[2], lang: m[3], index: Number(m[4]) } : null;
+  const m =
+    /^([a-z]{2}):([a-z0-9-]+):([a-z0-9_-]+(?:\/[a-z0-9_-]+)*)\/(vostfr|vf[12]?):(\d+)$/i.exec(id);
+  if (!m) return null;
+  const source = EPISODE_SOURCE_PREFIX[m[1].toLowerCase()];
+  if (!source) return null;
+  const raw = m[2];
+  return {
+    source,
+    slug: source === "anime-sama" ? raw : `${m[1].toLowerCase()}:${raw}`,
+    raw,
+    base: m[3],
+    lang: m[4],
+    index: Number(m[5]),
+  };
 }

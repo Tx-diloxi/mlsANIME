@@ -7,11 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchCatalogue, fetchSearch } from "@/lib/anime/functions";
+import { SOURCES, SOURCE_IDS, type SourceId } from "@/lib/anime/sources";
 import { Chip } from "@/components/ui/chip";
 import type { CatalogueSort, CatalogueType } from "@/lib/anime/types";
 import { MOODS, MoodTiles } from "@/components/mood-tiles";
 import { EmptyState, LampionLoading } from "@/components/empty-state";
 import { useDebounced } from "@/lib/use-debounced";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/search")({
 });
 
 const GRID = "grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-x-4 gap-y-7";
+const EXTRA_SOURCES = SOURCE_IDS.filter((id) => id !== "anime-sama");
 
 function SearchPage() {
   const { q: initial } = Route.useSearch();
@@ -35,19 +38,22 @@ function SearchPage() {
   const [type, setType] = useState<CatalogueType | "">("");
   const [tri, setTri] = useState<CatalogueSort>("pertinence");
   const [yearKey, setYearKey] = useState("all");
+  const [source, setSource] = useState<SourceId | "all">("all");
   const years = YEARS.find((y) => y.key === yearKey) ?? YEARS[0];
   const debounced = useDebounced(query, 350);
   const searching = debounced.trim().length > 1;
 
   const results = useQuery({
-    queryKey: ["search", debounced.trim()],
-    queryFn: () => fetchSearch({ data: { query: debounced } }),
+    queryKey: ["search", debounced.trim(), source],
+    queryFn: () =>
+      fetchSearch({ data: { query: debounced, source: source === "all" ? undefined : source } }),
     enabled: searching,
   });
 
-  // Catalogue, avec genre, tri et années choisis (sans filtre : le catalogue entier).
+  // Catalogue de la source choisie (anime-sama quand « Toutes » est actif).
+  const catalogueSource: SourceId = source === "all" ? "anime-sama" : source;
   const catalogue = useInfiniteQuery({
-    queryKey: ["catalogue", genre, type, tri, yearKey],
+    queryKey: ["catalogue", catalogueSource, genre, type, tri, yearKey],
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       fetchCatalogue({
@@ -58,10 +64,25 @@ function SearchPage() {
           tri,
           anneeMin: years.min,
           anneeMax: years.max,
+          source: catalogueSource,
         },
       }),
     getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
     enabled: !searching,
+    staleTime: 10 * 60_000,
+  });
+
+  // En « Toutes », premiere page du catalogue des autres sources.
+  const extras = useQuery({
+    queryKey: ["extra-catalogues", genre, tri],
+    queryFn: async () =>
+      Promise.all(
+        EXTRA_SOURCES.map(async (id) => ({
+          id,
+          page: await fetchCatalogue({ data: { page: 1, tri, source: id } }),
+        })),
+      ),
+    enabled: !searching && source === "all",
     staleTime: 10 * 60_000,
   });
   const filtered = Boolean(genre) || Boolean(type) || tri !== "pertinence" || yearKey !== "all";
@@ -78,10 +99,27 @@ function SearchPage() {
             setQuery(next);
             void navigate({ search: { q: next }, replace: true });
           }}
-          placeholder="Rechercher un anime…"
+          placeholder="Rechercher un anime ou un scan…"
           className="h-20 rounded-none border-0 border-b-2 border-fg/25 bg-transparent pl-14 text-[clamp(1.5rem,3vw,2.5rem)] shadow-none focus-visible:border-accent focus-visible:ring-0"
           ref={inputRef}
         />
+      </div>
+      <div
+        role="group"
+        aria-label="Source"
+        className="-mx-1 mt-5 flex items-center gap-2 overflow-x-auto px-1 pb-1"
+      >
+        <span className="w-14 shrink-0 text-[14px] font-medium text-muted">Source</span>
+        {(
+          [
+            { value: "all", label: "Toutes" },
+            ...SOURCE_IDS.map((id) => ({ value: id, label: SOURCES[id].name })),
+          ] as const
+        ).map((o) => (
+          <Chip key={o.value} active={source === o.value} onClick={() => setSource(o.value)}>
+            {o.label}
+          </Chip>
+        ))}
       </div>
 
       {searching ? (
@@ -109,7 +147,7 @@ function SearchPage() {
               </div>
             ) : (
               <EmptyState label="Lampion, triste, ne trouve rien" title="Rien trouvé">
-                Aucun anime pour « {debounced.trim()} ». Essaie une autre orthographe.
+                Aucun résultat pour « {debounced.trim()} ». Essaie une autre orthographe.
               </EmptyState>
             )
           ) : null}
@@ -125,13 +163,15 @@ function SearchPage() {
         <div className="mt-10">
           <h2 className="mb-4 section-title">Filtrer</h2>
           <div className="flex flex-col gap-3">
-            <FilterRow label="Type">
-              {TYPES.map((o) => (
-                <Chip key={o.value} active={type === o.value} onClick={() => setType(o.value)}>
-                  {o.label}
-                </Chip>
-              ))}
-            </FilterRow>
+            {source === "anime-sama" ? (
+              <FilterRow label="Type">
+                {TYPES.map((o) => (
+                  <Chip key={o.value} active={type === o.value} onClick={() => setType(o.value)}>
+                    {o.label}
+                  </Chip>
+                ))}
+              </FilterRow>
+            ) : null}
             <FilterRow label="Tri">
               {SORTS.map((o) => (
                 <Chip key={o.value} active={tri === o.value} onClick={() => setTri(o.value)}>
@@ -139,14 +179,16 @@ function SearchPage() {
                 </Chip>
               ))}
             </FilterRow>
-            <FilterRow label="Sortie">
-              {YEARS.map((y) => (
-                <Chip key={y.key} active={yearKey === y.key} onClick={() => setYearKey(y.key)}>
-                  {y.label}
-                </Chip>
-              ))}
-            </FilterRow>
-            {filtered ? (
+            {source === "anime-sama" ? (
+              <FilterRow label="Sortie">
+                {YEARS.map((y) => (
+                  <Chip key={y.key} active={yearKey === y.key} onClick={() => setYearKey(y.key)}>
+                    {y.label}
+                  </Chip>
+                ))}
+              </FilterRow>
+            ) : null}
+            {filtered || source !== "all" ? (
               <div>
                 <Button
                   variant="subtle"
@@ -156,6 +198,7 @@ function SearchPage() {
                     setType("");
                     setTri("pertinence");
                     setYearKey("all");
+                    setSource("all");
                   }}
                 >
                   Réinitialiser les filtres
@@ -165,7 +208,11 @@ function SearchPage() {
           </div>
 
           <h2 className="mt-14 mb-5 section-title">
-            {genre ? (MOODS.find((m) => m.genre === genre)?.label ?? genre) : "Catalogue"}
+            {source !== "all"
+              ? `Catalogue ${SOURCES[source].name}`
+              : genre
+                ? (MOODS.find((m) => m.genre === genre)?.label ?? genre)
+                : "Catalogue"}
           </h2>
           {catalogue.isLoading ? (
             <>
@@ -203,6 +250,24 @@ function SearchPage() {
               {catalogue.isFetchingNextPage ? "Chargement…" : "Voir plus"}
             </Button>
           ) : null}
+
+          {source === "all"
+            ? extras.data?.map(({ id, page }) =>
+                page.items.length ? (
+                  <div key={id} className="mt-14 border-t border-border pt-10">
+                    <div className="mb-5 flex items-baseline justify-between gap-3">
+                      <h2 className="section-title">{SOURCES[id].name}</h2>
+                      <Chip onClick={() => setSource(id)}>Voir tout</Chip>
+                    </div>
+                    <div className={GRID}>
+                      {page.items.slice(0, 12).map((anime) => (
+                        <AnimeCard key={anime.slug} anime={anime} fluid />
+                      ))}
+                    </div>
+                  </div>
+                ) : null,
+              )
+            : null}
         </div>
       ) : null}
     </div>
@@ -246,7 +311,7 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
     <div
       role="group"
       aria-label={label}
-      className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1"
+      className={cn("-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1")}
     >
       <span className="w-14 shrink-0 text-[14px] font-medium text-muted">{label}</span>
       {children}

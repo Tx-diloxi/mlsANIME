@@ -36,8 +36,8 @@ export function HealthBanner() {
       ) : null}
       <p className="min-w-0 flex-1">
         {status === "down"
-          ? "La source des vidéos est momentanément indisponible."
-          : "Certains lecteurs sont momentanément indisponibles."}{" "}
+          ? "La source anime-sama est momentanément indisponible."
+          : "Certaines sources ou lecteurs sont momentanément indisponibles."}{" "}
         <Link to="/status" className="underline">
           Détails
         </Link>

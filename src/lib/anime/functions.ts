@@ -1,57 +1,65 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { CatalogueFilters, Lang } from "./types";
+import type { CatalogueFilters, Lang, SourceId } from "./types";
 
 export const fetchHome = createServerFn({ method: "GET" }).handler(async () => {
-  const { getHome } = await import("./anime-sama.server");
-  return getHome();
+  const { getAllHome } = await import("./catalog.server");
+  return getAllHome();
 });
 
 export const fetchCatalogue = createServerFn({ method: "GET" })
   .validator((data: { page: number } & CatalogueFilters) => data)
   .handler(async ({ data }) => {
-    const { getCataloguePage } = await import("./anime-sama.server");
+    const { getCatalogue } = await import("./catalog.server");
     const { page, ...filters } = data;
-    return getCataloguePage(page, filters);
+    return getCatalogue(page, filters);
   });
 
 export const fetchSearch = createServerFn({ method: "GET" })
-  .validator((data: { query: string }) => data)
+  .validator((data: { query: string; source?: SourceId }) => data)
   .handler(async ({ data }) => {
-    const { searchAnime } = await import("./anime-sama.server");
-    return searchAnime(data.query);
+    const { searchAll } = await import("./catalog.server");
+    return searchAll(data.query, data.source);
   });
 
 export const fetchAnime = createServerFn({ method: "GET" })
   .validator((data: { slug: string }) => data)
   .handler(async ({ data }) => {
-    const { getAnimeDetails } = await import("./anime-sama.server");
-    return getAnimeDetails(data.slug);
+    const { getDetails } = await import("./catalog.server");
+    return getDetails(data.slug);
   });
 
 export const fetchEpisodes = createServerFn({ method: "GET" })
   .validator((data: { slug: string; base: string }) => data)
   .handler(async ({ data }) => {
-    const { getEpisodes } = await import("./anime-sama.server");
-    return getEpisodes(data.slug, data.base);
+    const { getSeasonEpisodes } = await import("./catalog.server");
+    return getSeasonEpisodes(data.slug, data.base);
   });
 
 export const fetchStreams = createServerFn({ method: "GET" })
   .validator((data: { id: string; lang: Lang }) => data)
   .handler(async ({ data }) => {
-    const { resolveStreams } = await import("./anime-sama.server");
-    return resolveStreams(data.id, data.lang);
+    const { getStreams } = await import("./catalog.server");
+    return getStreams(data.id, data.lang);
   });
 
 export const fetchScans = createServerFn({ method: "GET" })
   .validator((data: { slug: string; base: string }) => data)
   .handler(async ({ data }) => {
-    const { getScanBook } = await import("./anime-sama.server");
-    return getScanBook(data.slug, data.base);
+    const { getBook } = await import("./catalog.server");
+    return getBook(data.slug, data.base);
+  });
+
+/** Planches d'un chapitre pour les sources à liste d'images explicite. */
+export const fetchScanPages = createServerFn({ method: "GET" })
+  .validator((data: { slug: string; base: string; chapter: number }) => data)
+  .handler(async ({ data }) => {
+    const { getChapterPages } = await import("./catalog.server");
+    return getChapterPages(data.slug, data.base, data.chapter);
   });
 
 export const fetchPlanning = createServerFn({ method: "GET" }).handler(async () => {
-  const { getPlanning } = await import("./anime-sama.server");
-  return getPlanning();
+  const { getAllPlanning } = await import("./catalog.server");
+  return getAllPlanning();
 });
 
 /** Rapport de santé. `wait: false` : dernier rapport connu, sans attendre (bandeau). */
