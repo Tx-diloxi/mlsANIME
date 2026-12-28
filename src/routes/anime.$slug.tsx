@@ -7,7 +7,7 @@ import { Check, Heart, RotateCcw, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LampionLoading } from "@/components/empty-state";
-import { fetchAnime, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
+import { fetchAnime, fetchAnimeLogo, fetchEpisodes, fetchScans } from "@/lib/anime/functions";
 import { readingKey, useLibraryStore, type WatchProgress } from "@/lib/anime/library-store";
 import { parseEpisodeId } from "@/lib/anime/format";
 import { seenIndex } from "@/lib/anime/progress";
@@ -34,6 +34,17 @@ function AnimePage() {
     queryKey: ["anime", slug],
     queryFn: () => fetchAnime({ data: { slug } }),
   });
+
+  // Si la résolution TMDB a échoué au chargement de la fiche, on retente une fois.
+  const logoFallback = useQuery({
+    queryKey: ["anime-logo", anime.data?.title],
+    queryFn: () => fetchAnimeLogo({ data: { title: anime.data?.title ?? "" } }),
+    enabled: Boolean(anime.data?.title) && !anime.data?.logo,
+    staleTime: 0,
+    gcTime: 0,
+    retry: false,
+  });
+  const logo = anime.data?.logo ?? logoFallback.data ?? undefined;
 
   const seasons = anime.data?.seasons ?? [];
   const season = seasons.find((s) => s.base === seasonParam) ?? seasons[0];
@@ -138,11 +149,11 @@ function AnimePage() {
         <div className="absolute inset-0 -z-10 poster-scrim" />
 
         <div className="grid items-end gap-8 px-[var(--gutter)] pt-28 pb-10 md:grid-cols-[minmax(0,1fr)_minmax(300px,460px)] md:gap-16 md:pb-14">
-          {data.logo ? (
+          {logo ? (
             <>
               <h1 className="sr-only">{data.title}</h1>
               <img
-                src={data.logo}
+                src={logo}
                 alt=""
                 referrerPolicy="no-referrer"
                 className="max-h-[clamp(72px,10vw,160px)] max-w-full object-contain object-left drop-shadow-[0_8px_32px_rgba(0,0,0,0.8)]"

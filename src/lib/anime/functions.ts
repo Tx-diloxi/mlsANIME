@@ -28,6 +28,14 @@ export const fetchAnime = createServerFn({ method: "GET" })
     return getDetails(data.slug);
   });
 
+/** Repli côté fiche : retente la résolution du logo si elle a échoué au premier chargement. */
+export const fetchAnimeLogo = createServerFn({ method: "GET" })
+  .validator((data: { title: string }) => data)
+  .handler(async ({ data }) => {
+    const { getAnimeTitleLogo } = await import("./title-logo.server");
+    return getAnimeTitleLogo(data.title);
+  });
+
 export const fetchEpisodes = createServerFn({ method: "GET" })
   .validator((data: { slug: string; base: string }) => data)
   .handler(async ({ data }) => {

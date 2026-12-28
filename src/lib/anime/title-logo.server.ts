@@ -96,15 +96,19 @@ function paced<T>(work: () => Promise<T>): Promise<T> {
 
 async function readJina(url: string): Promise<string> {
   return paced(async () => {
-    try {
-      const res = await fetch(`https://r.jina.ai/${url}`, {
-        headers: { Accept: "text/plain" },
-        signal: AbortSignal.timeout(20000),
-      });
-      return res.ok ? await res.text() : "";
-    } catch {
-      return "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(`https://r.jina.ai/${url}`, {
+          headers: { Accept: "text/plain" },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (res.ok) return await res.text();
+      } catch {
+        /* nouvelle tentative */
+      }
+      if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
     }
+    return "";
   });
 }
 
@@ -124,15 +128,41 @@ async function findTmdb(title: string): Promise<{ id: number; type: "tv" | "movi
   return null;
 }
 
+/** Essaie le titre original/anglais d'AniList quand le titre localisé ne matche pas sur TMDB. */
+async function findTmdbWithAliases(title: string): Promise<{ id: number; type: "tv" | "movie" } | null> {
+  const direct = await findTmdb(title);
+  if (direct) return direct;
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        query: "query($q:String){Media(search:$q,type:ANIME){title{english romaji}}}",
+        variables: { q: title },
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const names = (await res.json())?.data?.Media?.title ?? {};
+    for (const alias of [names.english, names.romaji]) {
+      if (!alias || alias.toLowerCase() === title.toLowerCase()) continue;
+      const found = await findTmdb(alias);
+      if (found) return found;
+    }
+  } catch {
+    /* AniList indisponible : on s'arrête là */
+  }
+  return null;
+}
+
 /** Logo de l'affiche d'un anime, ou null si TMDB n'en publie pas. */
 export async function getAnimeTitleLogo(title: string): Promise<string | null> {
   const clean = title.trim();
   if (clean.length < 2) return null;
   return cached(
     `logo:${clean.toLowerCase()}`,
-    (result: string | null) => (result ? 24 * 60 * 60_000 : 15 * 60_000),
+    (result: string | null) => (result ? 24 * 60 * 60_000 : 3 * 60_000),
     async () => {
-      const tmdb = await findTmdb(clean);
+      const tmdb = await findTmdbWithAliases(clean);
       if (!tmdb) return null;
       let list: Logo[] = [];
       for (const lang of ["fr-FR", "en-US"]) {
